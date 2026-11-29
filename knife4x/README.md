@@ -9,10 +9,10 @@ Go 公共库只依赖标准库 `net/http`，消费已有 OpenAPI 3 JSON，不生
 
 ## 安装与体验
 
-Go 1.22+ 接入版本为 `v0.12.0`（tag `knife4x/go/v0.12.0`）：
+Go 1.22+ 接入版本为 `v0.12.1`（tag `knife4x/go/v0.12.1`）：
 
 ```bash
-go get github.com/songxychn/knife4j-next/knife4x/go@v0.12.0
+go get github.com/songxychn/knife4j-next/knife4x/go@v0.12.1
 ```
 
 最小标准库程序见 [Go module README](go/README.md)。仓库内也可运行独立 Gin 示例
@@ -32,7 +32,7 @@ go run .
 在 Axum 项目中添加依赖：
 
 ```bash
-cargo add knife4x@0.12.0 --features axum
+cargo add knife4x@0.12.1 --features axum
 ```
 
 从仓库根目录运行 `cargo run --locked --manifest-path knife4x/examples/axum/Cargo.toml`，打开 `/doc.html`。配置、鉴权和 utoipa 迁移见 [Rust 接入手册](../docs/knife4x/rust.md)，打包与正式发布见 [Rust 发布清单](rust/RELEASE.md)。

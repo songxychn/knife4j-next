@@ -7,10 +7,10 @@ Knife4x 将 Knife4j Next 的 OpenAPI 3 控制台编入 Rust 服务。它从宿�
 在 Axum 项目目录执行：
 
 ```bash
-cargo add knife4x@0.12.0 --features axum
+cargo add knife4x@0.12.1 --features axum
 ```
 
-只使用框架无关核心时，执行 `cargo add knife4x@0.12.0`。
+只使用框架无关核心时，执行 `cargo add knife4x@0.12.1`。
 
 ## 在仓库内体验
 
