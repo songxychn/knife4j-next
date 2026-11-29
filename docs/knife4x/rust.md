@@ -12,10 +12,10 @@ Rust crate 将共享 React UI 编入服务的二进制文件。应用负责提�
 在已有 Axum 服务中，从 crates.io 添加 `knife4x` 和可选的 `axum` feature：
 
 ```bash
-cargo add knife4x@0.12.0 --features axum
+cargo add knife4x@0.12.1 --features axum
 ```
 
-其他宿主可以使用 `cargo add knife4x@0.12.0` 安装框架无关核心。
+其他宿主可以使用 `cargo add knife4x@0.12.1` 安装框架无关核心。
 
 ## 运行 Axum 示例
 

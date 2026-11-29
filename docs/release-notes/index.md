@@ -12,9 +12,25 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.0`。Knife4x Go / Rust 同版发布及 Rust 首版变更见 [Knife4x 0.12.0](../knife4x/releases.md#v0-12-0)。
+Java 当前版本为 `5.9.1`，Knife4x Go / Rust 当前版本为 `0.12.1`（见 [Knife4x 0.12.1](../knife4x/releases.md#v0-12-1)）。
 
-### 5.9.0 <Badge type="tip" text="最新版本" />
+### 5.9.1 <Badge type="tip" text="最新版本" />
+
+Java `5.9.1` 与 Knife4x Go / Rust `0.12.1` 同步更新共享 OpenAPI 3 React UI，并纳入 OAS2 Vue3 兼容维护修复。
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 为文档静态资源启用内容哈希，避免升级后浏览器缓存导致新旧静态资源混用。（[#1100](https://github.com/songxychn/knife4j-next/pull/1100)）
+- 在设置页与文档中明确 `tagsSorter` / `operationsSorter` 的排序语义与保序配置说明。（[#1108](https://github.com/songxychn/knife4j-next/pull/1108)）
+
+**OAS2 兼容 UI（`knife4j-openapi2-ui` / Vue 3）**
+
+- 对齐上游 Vue2 的 OAS2 兼容行为，修复 Vue 3 / Ant Design Vue 4 / vue-i18n / Pinia 迁移回归，覆盖参数过滤、模型字段与 format 解析、XML 请求序列化、路由与标签斜杠转义、文件拖拽上传、OAuth2 请求体传参及离线 HTML 导出等。（[#1106](https://github.com/songxychn/knife4j-next/pull/1106)）
+- 修复 Markdown 代码块未转义 HTML 的问题，改为仅在包含图表时按需加载 Mermaid，并清理未使用的状态、依赖、预压缩 `.gz` 产物及全局 `String.prototype` 扩展。（[#1101](https://github.com/songxychn/knife4j-next/pull/1101)、[#1102](https://github.com/songxychn/knife4j-next/pull/1102)、[#1103](https://github.com/songxychn/knife4j-next/pull/1103)）
+
+Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 的支持范围沿用上一版。（[兼容矩阵](https://knife4jnext.com/reference/compatibility)）
+
+### 5.9.0
 
 Java `5.9.0` 与 Knife4x Go `v0.11.0` 同步更新 OpenAPI 3 调试页。
 
@@ -898,7 +914,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.0</version>
+    <version>5.9.1</version>
 </dependency>
 ```
 

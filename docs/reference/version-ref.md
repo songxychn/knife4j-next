@@ -8,6 +8,7 @@ title: 版本对照
 
 | knife4j-next 版本 | Spring Boot 2.x | Spring Boot 3.x | Spring Boot 4.x | 说明 |
 | --- | --- | --- | --- | --- |
+| `5.9.1` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
 | `5.9.0` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 声明式响应提取、调试布局和全局参数交互 |
 | `5.8.5` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 请求参数表显示 Schema 标题 |
 | `5.8.4` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | Java 文档鉴权和 starter 修复、OAS3 Schema 属性标题显示 |
@@ -61,7 +62,7 @@ title: 版本对照
 | `5.0.0` | ✅ 2.7.18 | ✅ 3.4.0 ~ 3.5.0 | ❌ | 首个正式稳定版本 |
 
 > knife4j-next 从 `5.0.0` 起采用独立 [SemVer](https://semver.org/lang/zh-CN/) 版本号，与上游 knife4j 版本号无关。
-> `5.9.0` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.0`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.0`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.0` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.0`。
+> `5.9.1` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.1`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.1`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.1` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.1`。
 
 ## 5.7.7 依赖更新
 
@@ -138,9 +139,13 @@ Java 修复文档 Basic Auth、Jackson 依赖、OAS3 定制器与 CORS 问题。
 
 共享 React UI 新增声明式响应提取、可折叠和调整大小的请求与响应区域，以及已继承全局参数的查看和管理入口。适用于 Java `5.9.0` 和 Knife4x Go `v0.11.0`。详见[发布说明](../release-notes/)。
 
+## 5.9.1 静态资源哈希与 OAS2 Vue3 修复
+
+共享 React UI 为静态资源启用内容哈希以防升级后新旧资源混用，并明确排序配置说明；适用于 Java `5.9.1` 与 Knife4x Go / Rust `0.12.1`。Java OAS2 Vue 3 UI 对齐上游 Vue 2 兼容行为、修复 Markdown 代码块转义并按需加载 Mermaid。详见[发布说明](../release-notes/)。
+
 ## 核心依赖版本
 
-以下为 `knife4j-next 5.9.0` 内部管理的依赖版本，用户一般不需要手动指定。
+以下为 `knife4j-next 5.9.1` 内部管理的依赖版本，用户一般不需要手动指定。
 
 ### Boot 2.x（非 Jakarta）线
 
@@ -193,7 +198,8 @@ Java 修复文档 Basic Auth、Jackson 依赖、OAS3 定制器与 CORS 问题。
 
 | upstream 版本 | knife4j-next 版本 | 说明 |
 | --- | --- | --- |
-| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.0` | OAS3 声明式响应提取、调试布局和全局参数交互 |
+| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.1` | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
+| `4.5.0` | `5.9.0` | OAS3 声明式响应提取、调试布局和全局参数交互 |
 | `4.5.0` | `5.8.5` | OAS3 请求参数表显示 Schema 标题 |
 | `4.5.0` | `5.8.4` | Java 文档鉴权和 starter 修复、OAS3 Schema 属性标题显示 |
 | `4.5.0` | `5.8.3` | Polaris 修复、Go 宿主配置与 Bun 构建维护 |

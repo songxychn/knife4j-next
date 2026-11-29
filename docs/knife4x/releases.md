@@ -6,6 +6,11 @@ title: Knife4x 版本记录
 
 从 `0.12.0` 起，Go module 与 Rust crate 同版发布。接入方式见 [Go 快速开始](./index.md) 和 [Rust 快速开始](./rust.md)。
 
+## v0.12.1
+
+- 同步共享 React UI：为文档静态资源启用内容哈希，避免升级后浏览器缓存导致新旧静态资源混用；在设置页明确 `tagsSorter` / `operationsSorter` 的排序语义与保序配置说明。（[#1100](https://github.com/songxychn/knife4j-next/pull/1100)、[#1108](https://github.com/songxychn/knife4j-next/pull/1108)）
+- Go module 与 Rust crate 公共 API、配置与路由语义不变，Go 公共库继续支持 Go 1.22+，独立 Gin 示例使用 Go 1.26+。
+
 ## v0.12.0
 
 - **Rust 首版**：`knife4x` crate 提供框架无关核心和可选的 Axum 适配，支持单文档、多分组、子路径、Basic Auth、界面默认值和附加 Markdown。迁移示例演示了如何沿用 utoipa 生成的 JSON 和现有业务路由。
