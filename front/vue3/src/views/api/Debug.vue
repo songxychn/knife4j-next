@@ -169,7 +169,7 @@
                                       class="knife4j-api-send" style="width:80px;" type="primary">{{ $t('debug.form.upload') }}</a-button>
                           </a-input-group>
                           <div class="knife4j-file-drop-zone" v-if="record.type == 'file'">
-                            <span class="knife4j-file-drop-text">或拖拽文件到此处上传</span>
+                            <span class="knife4j-file-drop-text">{{ $t('debug.form.dragTip') }}</span>
                           </div>
                         </div>
                       </div>
@@ -3194,7 +3194,7 @@ export default {
           var contentDisposition = KUtils.propValue("content-disposition", headers, "");
           if (resp.responseType == "blob" || KUtils.strNotBlank(contentDisposition)) {
             // 针对OpenAPI3的规范,由于统一添加了blob类型，此处需要判断
-            if (KUtils.assertProducesJson(res.data.type)) {
+            if (res.data instanceof Blob && KUtils.assertProducesJson(res.data.type)) {
               // 服务端返回JSON数据,Blob对象转为JSON
               const reader = new FileReader();
               reader.onload = e => {
@@ -3470,23 +3470,21 @@ export default {
       event.stopPropagation();
       // 移除拖拽样式
       event.currentTarget.classList.remove('knife4j-file-drag-over');
-      const files = event.dataTransfer.files;
+      const files = event.dataTransfer && event.dataTransfer.files;
       if (files && files.length > 0) {
-        const fileStr = [];
-        for (let i = 0; i < files.length; i++) {
-          fileStr.push(files[i].name);
-        }
-        const fileStrValue = fileStr.join(',');
+        const selectedFiles = record.multipart ? Array.from(files) : [files[0]];
+        const fileStrValue = selectedFiles.map(file => file.name).join(',');
+        const isNewRow = record.new;
         // 更新表单数据
         this.formData.forEach(form => {
           if (form.id === record.id) {
             form.content = fileStrValue;
-            form.target = { files: files };
+            form.target = { files: selectedFiles };
             form.new = false;
           }
         });
         // 如果是新行，添加新行
-        if (record.new) {
+        if (isNewRow) {
           this.addNewLineFormValue();
         }
         this.initFormSelections(record.id);

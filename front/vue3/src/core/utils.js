@@ -976,9 +976,9 @@ const utils = {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
     const sanitizeTag = name => {
-      const raw = String(name || '').trim().replace(/[^A-Za-z0-9_.:-]/g, '_');
+      const raw = String(name || '').trim().replace(/[^\p{L}\p{N}_.:-]/gu, '_');
       if (!raw) return 'root';
-      return /^[A-Za-z_:]/.test(raw) ? raw : '_' + raw;
+      return /^[\p{L}_:]/u.test(raw) ? raw : '_' + raw;
     };
     const renderNode = (tag, val, depth) => {
       const indent = '  '.repeat(depth);

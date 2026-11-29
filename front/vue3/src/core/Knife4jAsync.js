@@ -1329,15 +1329,7 @@ SwaggerBootstrapUi.prototype.basicInfoOAS3 = function (menu) {
       that.currentInstance.version = version;
       that.currentInstance.termsOfService = termsOfService;
       // that.currentInstance.basePath = menu['basePath'];
-      let _tempBasePath = KUtils.getValue(menu, 'basePath', '/', true);
-      // 2022.12.5 aggregation组件聚合openapi3存在404的问题
-      if (_tempBasePath == '/') {
-        let dkCode = KUtils.getDesktopCode();
-        if (dkCode != 'ROOT') {
-          _tempBasePath = '/' + dkCode;
-        }
-      }
-      that.currentInstance.basePath = _tempBasePath;
+      that.currentInstance.basePath = KUtils.getValue(menu, 'basePath', '/', true);
     } else {
       title = that.currentInstance.title;
     }
@@ -1865,7 +1857,10 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS3 = function (menu, swud,
                     }
                     // 判断是否存在枚举
                     if (items.hasOwnProperty('enum')) {
-                      spropObj.description = KUtils.enumAvalibleLabel(that.i18nInstance, items['enum'], spropObj.description);
+                      if (spropObj.description != '') {
+                        spropObj.description += ',';
+                      }
+                      spropObj.description = spropObj.description + '可用值:' + items['enum'].join(',');
                     }
                     var regex = new RegExp(KUtils.oasmodel(oas2), 'ig');
                     if (regex.test(ref)) {
@@ -1883,12 +1878,6 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS3 = function (menu, swud,
                     } else {
                       // schema基础类型显示
                       spropObj.refType = items['type'];
-                      if (KUtils.checkIsBasicType(spropObj.refType)) {
-                        let _formatName = KUtils.numberFormat(propobj);
-                        if (KUtils.checkUndefined(_formatName)) {
-                          spropObj.refType = spropObj.refType + '(' + _formatName + ')';
-                        }
-                      }
                     }
                   }
                 }
@@ -2298,9 +2287,9 @@ SwaggerBootstrapUi.prototype.getSwaggerModelRefType = function (propobj, oas2) {
               refType = RegExp.$1;
             }
           }
+        } else {
+          refType = type;
         }
-      } else {
-        refType = type;
       }
     } else {
       if (type == 'array') {
@@ -4022,7 +4011,7 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
               }
             } else {
               // 处理当前数据的ignore/include规则
-              if (KUtils.checkUndefined(swpinfo.ignoreParameters) || KUtils.checkUndefined(swpinfo.includeParameters)) {
+              if (KUtils.strNotBlank(tmpJsonValue) && (KUtils.checkUndefined(swpinfo.ignoreParameters) || KUtils.checkUndefined(swpinfo.includeParameters))) {
                 let _tmpIgnoreValue = KUtils.ignoreJsonValue(KUtils.json5parse(tmpJsonValue), swpinfo.ignoreParameters, swpinfo.includeParameters);
                 swpinfo.requestValue = KUtils.json5stringify(_tmpIgnoreValue);
               }
@@ -4520,10 +4509,9 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.refType;
                         var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
-                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
                         resParam.parentTypes.push(p.refType);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
                       }
                     }
                   } else {
@@ -4538,10 +4526,9 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                             resParam.type = p.refType;
                           }
                           var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
-                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                          deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
                           resParam.parentTypes.push(p.refType);
-                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                          deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
                         }
                       } else {
                         resParam.schemaValue = p.type;
@@ -4549,26 +4536,9 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.type;
                         var deepDef = that.getDefinitionByName(p.type, swpinfo.oas2);
-                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
-                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
                         resParam.parentTypes.push(p.type);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
-                      }
-                    } else {
-                      if (p.refType != null) {
-                        if (!KUtils.checkIsBasicType(p.refType)) {
-                          resParam.schemaValue = p.refType;
-                          resParam.schema = true;
-                          // 存在引用类型,修改默认type
-                          if (p.type != 'array') {
-                            resParam.type = p.refType;
-                          }
-                          var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
-                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
-                          resParam.parentTypes.push(p.refType);
-                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
-                        }
+                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
                       }
                     }
                   }

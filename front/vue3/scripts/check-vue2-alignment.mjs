@@ -143,9 +143,11 @@ check('GlobalHeader clearLocalCache calls localStore.clear()', () => {
   assert.match(globalHeaderSrc, /localStore\.clear\(\)/)
 })
 
-check('BasicLayout.vue restores tab pagekey, inlineCollapsed and childrenEmitMethod dispatch', () => {
+check('BasicLayout.vue restores tab pagekey, avoids invalid Menu collapsed/inlineCollapsed under Sider and fixes childrenEmitMethod dispatch', () => {
   assert.match(basicLayoutSrc, /:pagekey="pane\.key"/)
-  assert.match(basicLayoutSrc, /:inlineCollapsed="state\.collapsed"/)
+  const menuTagMatch = basicLayoutSrc.match(/<a-menu\b[^>]*>/)
+  assert.ok(menuTagMatch, 'expected <a-menu> tag in BasicLayout.vue')
+  assert.doesNotMatch(menuTagMatch[0], /:collapsed=|inlineCollapsed=/)
   assert.doesNotMatch(basicLayoutSrc, /state\[type\]\(data\)/)
 })
 
@@ -210,7 +212,7 @@ check('KUtils.appendBasePath applies 60% threshold for mixed custom paths', () =
   assert.equal(KUtils.appendBasePath({ '/api/a': {}, '/other/b': {}, '/other/c': {} }, '/api'), false)
 })
 
-check('KUtils.jsonToXml serializes nested objects, arrays and XML entities', () => {
+check('KUtils.jsonToXml serializes nested objects, arrays, Unicode tags and XML entities', () => {
   assert.equal(typeof KUtils.jsonToXml, 'function')
   const xml = KUtils.jsonToXml({ id: 1, name: 'a & <b > c', tags: ['x', 'y'], nested: { ok: true } }, 'Order')
   assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8" standalone="yes"\?>/)
@@ -221,6 +223,9 @@ check('KUtils.jsonToXml serializes nested objects, arrays and XML entities', () 
   assert.match(xml, /<tags>y<\/tags>/)
   assert.match(xml, /<nested>\s*<ok>true<\/ok>\s*<\/nested>/)
   assert.match(xml, /<\/Order>$/)
+
+  const unicodeXml = KUtils.jsonToXml({ 名称: '测试' }, '订单')
+  assert.match(unicodeXml, /<订单>\s*<名称>测试<\/名称>\s*<\/订单>/)
 })
 
 check('ScriptGenerator emits description block comments when present and omits when absent', () => {
@@ -344,6 +349,17 @@ check('Knife4jAsync OAS2 XML request serializes XML string and ignoreParameters 
           responses: { '200': { description: 'OK' } },
         },
       },
+      '/json-empty-body': {
+        post: {
+          tags: ['Orders'],
+          summary: 'Create Empty JSON',
+          operationId: 'createEmptyJson',
+          consumes: ['application/json'],
+          'x-ignoreParameters': [{ secret: true }],
+          parameters: [{ name: 'body', in: 'body', schema: { type: 'string' } }],
+          responses: { '200': { description: 'OK' } },
+        },
+      },
     },
   }
   swagger.currentInstance.swaggerData = oas2Doc
@@ -361,6 +377,10 @@ check('Knife4jAsync OAS2 XML request serializes XML string and ignoreParameters 
   const parsedJson = JSON.parse(jsonApi.requestValue)
   assert.equal(parsedJson.keep, 'yes')
   assert.equal('secret' in parsedJson, false, 'x-ignoreParameters should filter secret from requestValue')
+
+  const emptyJsonApi = swagger.currentInstance.paths.find(p => p.operationId === 'createEmptyJson')
+  swagger.initApiInfoAsync(emptyJsonApi)
+  assert.equal(emptyJsonApi.requestValue, null, 'empty body txtValue must not become string "null"')
 })
 
 check('Knife4jAsync sanitizes slash in tags and honors apiInfo.showUrl', () => {
@@ -408,6 +428,17 @@ check('Knife4jAsync OAS2 model parsing handles required, items.enum, title, form
         type: 'object',
         description: 'ParentModelDesc',
         properties: {
+          id: {
+            type: 'integer',
+            format: 'int64',
+          },
+          createdAt: {
+            type: 'string',
+            format: 'date-time',
+          },
+          extra: {
+            type: 'object',
+          },
           status: {
             type: 'string',
             required: true,
@@ -453,6 +484,9 @@ check('Knife4jAsync OAS2 model parsing handles required, items.enum, title, form
   )
   assert.equal(treeModel.description, 'ParentModelDesc')
   const byName = Object.fromEntries(treeModel.params.map(p => [p.name, p]))
+  assert.equal(byName.id.type, 'integer(int64)', 'top-level integer format must be preserved')
+  assert.equal(byName.createdAt.type, 'string(date-time)', 'top-level string format must be preserved')
+  assert.equal(byName.extra.type, 'object')
   assert.equal(byName.status.require, true)
   assert.match(byName.status.description, /^StatusTitle:/)
   assert.match(byName.status.description, /Avalible:ON,OFF/)
@@ -500,16 +534,19 @@ check('Batch 2 static contracts: oauth2, doc.html, localStore, BasicLayout, Docu
   assert.match(documentSrc, /param\.description\s*=\s*model\.description/)
   assert.match(documentSrc, /childrenParamArray\s*=\s*respdata\.filter/)
 
-  // Debug.vue & knife4j.less drag-and-drop upload, assertProducesJson, filename trim, header placeholder, global header require
+  // Debug.vue & knife4j.less drag-and-drop upload, Blob+assertProducesJson guard, filename trim, header placeholder, global header require
   assert.match(debugSrc, /handleFileDrop/)
+  assert.match(debugSrc, /const isNewRow = record\.new/)
+  assert.match(debugSrc, /record\.multipart \? Array\.from\(files\) : \[files\[0\]\]/)
+  assert.match(debugSrc, /\$t\(['"]debug\.form\.dragTip['"]\)/)
   assert.match(debugSrc, /knife4j-file-upload-area/)
   assert.match(knife4jLessSrc, /\.knife4j-file-upload-area/)
-  assert.match(debugSrc, /KUtils\.assertProducesJson\(res\.data\.type\)/)
+  assert.match(debugSrc, /res\.data instanceof Blob && KUtils\.assertProducesJson\(res\.data\.type\)/)
   assert.match(debugSrc, /_hdvalue\.toLowerCase\(\)\.trim\(\)/)
   assert.match(debugSrc, /record\.description\s*!=\s*null\s*&&\s*record\.description\s*!=\s*['"]['"]\s*\)\s*\?\s*record\.description/)
   assert.doesNotMatch(debugSrc, /content:\s*param\.value,\s*\n\s*require:\s*false/)
 
-  // Knife4jAsync.js timeout 60000 (analysisGroup + analysisApi), $ paths + mdfolder.num, desktop basePath fallback, allOf/deepDef guards
+  // Knife4jAsync.js timeout 60000 (analysisGroup + analysisApi), $ paths + mdfolder.num, desktop code helper, allOf/deepDef guards
   const timeout60kMatches = knife4jAsyncSrc.match(/timeout:\s*60000/g) || []
   assert.equal(timeout60kMatches.length, 2, 'analysisGroup and analysisApi must use 60000ms timeout')
   assert.match(knife4jAsyncSrc, /path:\s*'GlobalParameters\$'\s*\+\s*groupName/)

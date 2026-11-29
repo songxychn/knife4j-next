@@ -460,6 +460,7 @@ const langOptions = {
     params: 'リクエストパラメータ',
     form: {
       upload: 'ファイルの選択',
+      dragTip: 'またはファイルをここにドラッグしてアップロード',
       itemText: 'テキスト',
       itemFile: 'ファイル'
     },

@@ -18,7 +18,7 @@
           </a-select>
         </div>
         <div :class="settings.enableGroup ? 'knife4j-menu' : 'knife4j-menu-all'">
-          <a-menu key="Menu" theme="dark" mode="inline" :inlineCollapsed="state.collapsed"
+          <a-menu key="Menu" theme="dark" mode="inline"
                   @openChange="handleOpenChange"
                   @select="selected" :openKeys="state.openKeys" :selectedKeys="state.selectedKeys"
                   style="padding: 2px 0; width: 100%">

@@ -461,6 +461,7 @@ const langOptions = {
     params: '请求参数',
     form:{
       upload:'选择文件',
+      dragTip:'或拖拽文件到此处上传',
       itemText:'文本',
       itemFile:'文件'
     },

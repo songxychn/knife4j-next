@@ -458,6 +458,7 @@ const langOptions = {
     params: 'Params',
     form:{
       upload:'Upload',
+      dragTip:'Or drag file here to upload',
       itemText:'text',
       itemFile:'file'
     },
