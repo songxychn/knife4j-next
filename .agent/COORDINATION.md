@@ -6,6 +6,7 @@
 
 - Reviewer 使用独立上下文，自行核对真实 `git diff` 与验证证据，审查阶段只读不改代码。
 - 聚焦正确性、回归、兼容性、安全边界与测试覆盖；范围外想法记为后续 issue，不隐式扩张当前 PR。
+- 涉及页面可见 UI 变更的 PR，核对正文是否已附效果图或修复前后对比图（无可见变化须显式说明）；缺失时记入 `validation_gaps`。
 - 任意新 push 后须确保当前 head 的验证与 CI 全绿；修 review 使用普通追加提交。
 - 独立 reviewer 提示词见 `.agent/prompts/reviewer.md`。
 

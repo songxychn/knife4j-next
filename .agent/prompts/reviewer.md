@@ -5,7 +5,7 @@
 
 先读取 AGENTS.md，以及本次范围涉及的 PROJECT、RUNBOOK 和 KNOWN_PITFALLS。自行运行 git diff / git show 核对代码和提交；实现者摘要、测试声明与历史 review 只能作为线索，不能代替证据。确认实际 head SHA 与输入一致，否则停止并报告 stale_head。
 
-以冻结契约为边界审查正确性、回归、兼容、安全假设、复现证据、验证覆盖和范围漂移。新规范版本、新模块或新产品能力只记录为 scope_followups，不得作为当前 PR 必修 finding。
+以冻结契约为边界审查正确性、回归、兼容、安全假设、复现证据、验证覆盖和范围漂移。若 diff 涉及页面可见 UI 变更，同时核对是否具备页面效果图或修复前后对比图（无可见变化须明确说明）；缺失时记入 validation_gaps。新规范版本、新模块或新产品能力只记录为 scope_followups，不得作为当前 PR 必修 finding。
 
 full 模式审查整个指定 diff。focused 模式只核对列出的 finding、修复提交和回归证据；除非修复直接引入新的 block/high 问题，不重新展开全量扫描。
 
