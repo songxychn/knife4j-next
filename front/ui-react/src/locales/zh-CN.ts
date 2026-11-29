@@ -1037,12 +1037,14 @@ const zhCN = {
   'settings.hostEmptyError': '请先填写 Host 地址',
   // 侧边栏排序（对应 springdoc.swagger-ui.tags-sorter / operations-sorter）
   'settings.tagsSorter': '分组排序（tagsSorter）',
-  'settings.tagsSorter.desc': '默认跟随 springdoc.swagger-ui.tags-sorter；选择后覆盖后端配置。',
+  'settings.tagsSorter.desc':
+    '默认跟随 springdoc.swagger-ui.tags-sorter；支持按名称字母序或保持原序，选择后覆盖后端配置。',
+  'settings.tagsSorter.alpha': '按名称字母序（alpha）',
   'settings.operationsSorter': '接口排序（operationsSorter）',
   'settings.operationsSorter.desc':
     '默认跟随 springdoc.swagger-ui.operations-sorter；支持按路径字母序、HTTP 方法顺序或保持原序。',
+  'settings.operationsSorter.alpha': '按路径字母序（alpha）',
   'settings.sorter.auto': '自动（跟随后端）',
-  'settings.sorter.alpha': '字母序（alpha）',
   'settings.sorter.method': '按方法（method）',
   'settings.sorter.preserve': '保持原序',
   'settings.localData.title': '清理 Knife4j 本地数据',

@@ -242,11 +242,11 @@ export default function Settings() {
           <Text>{t('settings.tagsSorter')}</Text>
           <Select
             value={settings.tagsSorter}
-            style={{ width: 200 }}
+            style={{ width: 240 }}
             onChange={(val) => setSetting('tagsSorter', val)}
             options={[
               { value: 'auto', label: t('settings.sorter.auto') },
-              { value: 'alpha', label: t('settings.sorter.alpha') },
+              { value: 'alpha', label: t('settings.tagsSorter.alpha') },
               { value: 'preserve', label: t('settings.sorter.preserve') },
             ]}
           />
@@ -265,11 +265,11 @@ export default function Settings() {
           <Text>{t('settings.operationsSorter')}</Text>
           <Select
             value={settings.operationsSorter}
-            style={{ width: 200 }}
+            style={{ width: 240 }}
             onChange={(val) => setSetting('operationsSorter', val)}
             options={[
               { value: 'auto', label: t('settings.sorter.auto') },
-              { value: 'alpha', label: t('settings.sorter.alpha') },
+              { value: 'alpha', label: t('settings.operationsSorter.alpha') },
               { value: 'method', label: t('settings.sorter.method') },
               { value: 'preserve', label: t('settings.sorter.preserve') },
             ]}

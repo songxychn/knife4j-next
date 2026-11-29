@@ -206,8 +206,8 @@ knife4j:
 | --- | --- | --- | --- |
 | `knife4j.gateway.enabled` | `boolean` | `false` | 启用 Gateway 聚合 |
 | `knife4j.gateway.strategy` | `MANUAL` / `DISCOVER` | `MANUAL` | 聚合策略 |
-| `knife4j.gateway.tagsSorter` | `alpha` / `order` | `alpha` | Tag 排序规则 |
-| `knife4j.gateway.operationsSorter` | `alpha` / `order` | `alpha` | Operation 排序规则 |
+| `knife4j.gateway.tagsSorter` | `alpha` / `order` | `alpha` | Tag 排序规则：`alpha` 按 `tag.name` 字母序；`order` 优先按 `x-order` 排序，未声明 `x-order` 时保留 `/v3/api-docs` 原序 |
+| `knife4j.gateway.operationsSorter` | `alpha` / `order` | `alpha` | Operation 排序规则：`alpha` 按接口 `path` 字母序；`order` 优先按 `x-order` 排序，未声明 `x-order` 时保留 `/v3/api-docs` 原序 |
 | `knife4j.gateway.basic` | Object | — | Basic 认证（同 `knife4j.basic`） |
 | `knife4j.gateway.discover` | Object | — | 服务发现配置 |
 | `knife4j.gateway.routes` | List | — | 手动路由配置 |
@@ -359,8 +359,8 @@ Polaris 启动条件要求配置地址（`service-url` 或 `serviceUrl`）。仅
 | `knife4j.openapiv3.url` | `String` | `"/v3/api-docs"` | OpenAPI 数据源 URL |
 | `knife4j.openapiv3.oauth2RedirectUrl` | `String` | `""` | OAuth2 重定向 URL |
 | `knife4j.openapiv3.validatorUrl` | `String` | `""` | Validator URL |
-| `knife4j.openapiv3.tagsSorter` | `alpha` / `order` | `alpha` | Tag 排序规则（since 4.5.0） |
-| `knife4j.openapiv3.operationsSorter` | `alpha` / `order` | `alpha` | Operation 排序规则（since 4.5.0） |
+| `knife4j.openapiv3.tagsSorter` | `alpha` / `order` | `alpha` | Tag 排序规则（since 4.5.0）：`alpha` 按 `tag.name` 字母序；`order` 优先按 `x-order` 排序，未声明时保留 `/v3/api-docs` 原序 |
+| `knife4j.openapiv3.operationsSorter` | `alpha` / `order` | `alpha` | Operation 排序规则（since 4.5.0）：`alpha` 按接口 `path` 字母序；`order` 优先按 `x-order` 排序，未声明时保留 `/v3/api-docs` 原序 |
 
 ### `knife4j.basic-auth.*`（聚合版）
 
@@ -453,6 +453,8 @@ springdoc:
   swagger-ui:
     tags-sorter: alpha
 ```
+
+`springdoc.swagger-ui.tags-sorter: alpha` 按 `tag.name` 字母序排序，`operations-sorter: alpha` 按接口 `path` 字母序排序（而非 `summary` 或 `operationId`）；若希望保持服务端 `/v3/api-docs` 返回的原始顺序，移除对应的 `alpha` 配置（或改为 `order`，也可在页面「个性化设置」中切换为「保持原序」）。
 
 `@ApiSupport.order` 的 Tag 排序增强会按 `springdoc.packages-to-scan` 和 `springdoc.group-configs[].packages-to-scan` 扫描 Controller；如果没有配置扫描包，operation 级 `x-order` 仍会写入，但 Tag 级排序可能无法推断。
 
