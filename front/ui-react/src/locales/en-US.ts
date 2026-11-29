@@ -1132,12 +1132,13 @@ const enUS = {
   // Sidebar sorting (mirrors springdoc.swagger-ui.tags-sorter / operations-sorter)
   'settings.tagsSorter': 'Tag sort (tagsSorter)',
   'settings.tagsSorter.desc':
-    'Defaults to springdoc.swagger-ui.tags-sorter; selecting a value overrides the backend config.',
+    'Defaults to springdoc.swagger-ui.tags-sorter; supports alphabetic by name or preserve, and selecting a value overrides the backend config.',
+  'settings.tagsSorter.alpha': 'Alphabetic by name (alpha)',
   'settings.operationsSorter': 'Operation sort (operationsSorter)',
   'settings.operationsSorter.desc':
     'Defaults to springdoc.swagger-ui.operations-sorter; supports alphabetic by path, HTTP method order, or preserve.',
+  'settings.operationsSorter.alpha': 'Alphabetic by path (alpha)',
   'settings.sorter.auto': 'Auto (follow backend)',
-  'settings.sorter.alpha': 'Alphabetic (alpha)',
   'settings.sorter.method': 'By HTTP method',
   'settings.sorter.preserve': 'Preserve source order',
   'settings.localData.title': 'Clear Knife4j Local Data',

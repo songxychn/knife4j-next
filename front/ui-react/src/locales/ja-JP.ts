@@ -1137,12 +1137,13 @@ const jaJP = {
   // Sidebar sorting (mirrors springdoc.swagger-ui.tags-sorter / operations-sorter)
   'settings.tagsSorter': 'タグの並び順（tagsSorter）',
   'settings.tagsSorter.desc':
-    'デフォルトは springdoc.swagger-ui.tags-sorter に従います。選択するとバックエンド設定を上書きします。',
+    'デフォルトは springdoc.swagger-ui.tags-sorter に従います。名前のアルファベット順または元の順序を維持から選択でき、選択するとバックエンド設定を上書きします。',
+  'settings.tagsSorter.alpha': '名前のアルファベット順（alpha）',
   'settings.operationsSorter': 'API の並び順（operationsSorter）',
   'settings.operationsSorter.desc':
     'デフォルトは springdoc.swagger-ui.operations-sorter に従います。パスのアルファベット順、HTTP メソッド順、元の順序を維持から選べます。',
+  'settings.operationsSorter.alpha': 'パスのアルファベット順（alpha）',
   'settings.sorter.auto': '自動（バックエンドに従う）',
-  'settings.sorter.alpha': 'アルファベット順（alpha）',
   'settings.sorter.method': 'メソッド別（method）',
   'settings.sorter.preserve': '元の順序を維持',
   'settings.localData.title': 'Knife4j のローカルデータをクリア',

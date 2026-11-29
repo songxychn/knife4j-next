@@ -121,8 +121,8 @@ knife4j:
   gateway:
     enabled: true
     strategy: DISCOVER
-    tags-sorter: alpha        # tag 排序，可选 alpha / order
-    operations-sorter: alpha  # 接口排序，可选 alpha / method / order
+    tags-sorter: alpha        # tag 排序：alpha（按名称字母序）/ order（优先 x-order，未声明时保留原序）
+    operations-sorter: alpha  # 接口排序：alpha（按路径字母序）/ order（优先 x-order，未声明时保留原序）
     discover:
       enabled: true
       version: OpenAPI3       # 或 Swagger2
