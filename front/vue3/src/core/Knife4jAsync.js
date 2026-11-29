@@ -39,6 +39,7 @@ import { KNIFE4J_ROUTE_PROXY_HEADER } from './routeProxyHeader.js';
 import { marked } from './markdown.js';
 import async from 'async';
 import Knife4jOAS3ResponseExampleReader from './oas3/OAS3ResponseExampleReader';
+import { Knife4jOAS2AdditionalModel, Knife4jOAS2AdditionalModelClassFinder } from './oas2/OAS2AdditionalModel';
 import Constants from '@/store/constants';
 import uniqueId from 'lodash/uniqueId';
 import isObject from 'lodash/isObject';
@@ -344,16 +345,7 @@ SwaggerBootstrapUi.prototype.analysisGroup = function () {
   try {
     var headers = {};
     if (that.desktop) {
-      var loc = window.location.pathname;
-      // 默认根目录
-      var code = 'ROOT';
-      var reg = new RegExp('(?:/(.*?))?/doc.html', 'ig');
-      if (reg.exec(loc)) {
-        var c = RegExp.$1;
-        if (KUtils.strNotBlank(c)) {
-          code = c;
-        }
-      }
+      var code = KUtils.getDesktopCode();
       headers = {
         'knife4j-gateway-code': code
       };
@@ -362,7 +354,7 @@ SwaggerBootstrapUi.prototype.analysisGroup = function () {
     that.ajax({
       url: that.url,
       type: 'get',
-      timeout: 20000,
+      timeout: 60000,
       dataType: 'json',
       headers: headers
     }, data => {
@@ -742,7 +734,7 @@ SwaggerBootstrapUi.prototype.analysisApi = function (instance, forceReload = fal
       var requestConfig = {
         url: api,
         dataType: 'json',
-        timeout: 20000,
+        timeout: 60000,
         type: 'get',
         // # 发送一个语言的header头给后端
         transformResponse: [function (data) {
@@ -1124,7 +1116,14 @@ SwaggerBootstrapUi.prototype.openDocuments = function (data) {
             currentInstanceMarkdownFileMap[mdf.id] = KUtils.getValue(mdFile, 'content', '', true);
           })
         }
-        that.currentInstance.markdownFiles.push(swuFileTag);
+        // openapi3规范无法自定义group分组名称，故前端做区分
+        if (KUtils.checkUndefined(mdTag.group)) {
+          if (mdTag.group == that.currentInstance.name) {
+            that.currentInstance.markdownFiles.push(swuFileTag);
+          }
+        } else {
+          that.currentInstance.markdownFiles.push(swuFileTag);
+        }
       })
       // 离线文件缓存到本地local,先删除后更新
       var currentCacheFilesKey = that.currentInstance.id + 'markdownFiles';
@@ -1164,13 +1163,24 @@ SwaggerBootstrapUi.prototype.openV3Documents = function (data) {
             currentInstanceMarkdownFileMap[mdf.id] = mdContentTmp;
           })
         }
-        that.currentInstance.markdownFiles.push(swuFileTag);
+        // openapi3规范无法自定义group分组名称，故前端做区分
+        if (KUtils.checkUndefined(mdTag.group)) {
+          if (mdTag.group == that.currentInstance.name) {
+            that.currentInstance.markdownFiles.push(swuFileTag);
+          }
+        } else {
+          that.currentInstance.markdownFiles.push(swuFileTag);
+        }
       })
       // 离线文件缓存到本地local,先删除后更新
       var currentCacheFilesKey = that.currentInstance.id + 'markdownFiles';
       that.localStore.removeItem(currentCacheFilesKey);
       that.localStore.setItem(currentCacheFilesKey, currentInstanceMarkdownFileMap);
+    } else {
+      this.openDocuments(data);
     }
+  } else {
+    this.openDocuments(data);
   }
 }
 /***
@@ -1319,7 +1329,15 @@ SwaggerBootstrapUi.prototype.basicInfoOAS3 = function (menu) {
       that.currentInstance.version = version;
       that.currentInstance.termsOfService = termsOfService;
       // that.currentInstance.basePath = menu['basePath'];
-      that.currentInstance.basePath = KUtils.getValue(menu, 'basePath', '/', true);
+      let _tempBasePath = KUtils.getValue(menu, 'basePath', '/', true);
+      // 2022.12.5 aggregation组件聚合openapi3存在404的问题
+      if (_tempBasePath == '/') {
+        let dkCode = KUtils.getDesktopCode();
+        if (dkCode != 'ROOT') {
+          _tempBasePath = '/' + dkCode;
+        }
+      }
+      that.currentInstance.basePath = _tempBasePath;
     } else {
       title = that.currentInstance.title;
     }
@@ -1431,10 +1449,7 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS2 = function (menu, swud,
               // 判断是否包含枚举
               if (propobj.hasOwnProperty('enum')) {
                 spropObj.enum = propobj['enum'];
-                if (spropObj.description != '') {
-                  spropObj.description += ',';
-                }
-                spropObj.description = spropObj.description + '可用值:' + spropObj.enum.join(',');
+                spropObj.description = KUtils.enumAvalibleLabel(that.i18nInstance, spropObj.enum, spropObj.description);
               }
               if (spropObj.type == 'string') {
                 // spropObj.example = String(KUtils.propValue('example', propobj, ''));
@@ -1474,7 +1489,8 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS2 = function (menu, swud,
                       var addpties = propobj['additionalProperties'];
                       that.log('------解析map-=-----------additionalProperties,defName:' + name);
                       // 判断是否additionalProperties中还包含additionalProperties属性
-                      var addtionalName = this.deepAdditionalProperties(addpties, oas2);
+                      let addtionalClassFinder = new Knife4jOAS2AdditionalModelClassFinder(addpties, oas2);
+                      let addtionalName = addtionalClassFinder.findClassName();
                       // console.log('递归类型---'+addtionalName)
                       // 判断是否有ref属性,如果有,存在引用类,否则默认是{}object的情况
                       if (KUtils.strNotBlank(addtionalName)) {
@@ -1489,9 +1505,8 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS2 = function (menu, swud,
                         } else {
                           addTempValue = that.findRefDefinition(addtionalName, definitions, true, globalArr, name, oas2);
                         }
-                        propValue = {
-                          'additionalProperties1': addTempValue
-                        };
+                        let addionalModel = new Knife4jOAS2AdditionalModel(addpties, addtionalName, addTempValue);
+                        propValue = addionalModel.additionalMapValue(null);
                         // console.log(propValue)
                         spropObj.type = addtionalName;
                         spropObj.refType = addtionalName;
@@ -1564,10 +1579,7 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS2 = function (menu, swud,
                     }
                     // 判断是否存在枚举
                     if (items.hasOwnProperty('enum')) {
-                      if (spropObj.description != '') {
-                        spropObj.description += ',';
-                      }
-                      spropObj.description = spropObj.description + '可用值:' + items['enum'].join(',');
+                      spropObj.description = KUtils.enumAvalibleLabel(that.i18nInstance, items['enum'], spropObj.description);
                     }
                     var regex = new RegExp(KUtils.oasmodel(oas2), 'ig');
                     if (regex.test(ref)) {
@@ -1585,6 +1597,12 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS2 = function (menu, swud,
                     } else {
                       // schema基础类型显示
                       spropObj.refType = items['type'];
+                      if (KUtils.checkIsBasicType(spropObj.refType)) {
+                        let _formatName = KUtils.numberFormat(propobj);
+                        if (KUtils.checkUndefined(_formatName)) {
+                          spropObj.refType = spropObj.refType + '(' + _formatName + ')';
+                        }
+                      }
                     }
                   }
                 }
@@ -1847,10 +1865,7 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS3 = function (menu, swud,
                     }
                     // 判断是否存在枚举
                     if (items.hasOwnProperty('enum')) {
-                      if (spropObj.description != '') {
-                        spropObj.description += ',';
-                      }
-                      spropObj.description = spropObj.description + '可用值:' + items['enum'].join(',');
+                      spropObj.description = KUtils.enumAvalibleLabel(that.i18nInstance, items['enum'], spropObj.description);
                     }
                     var regex = new RegExp(KUtils.oasmodel(oas2), 'ig');
                     if (regex.test(ref)) {
@@ -1868,6 +1883,12 @@ SwaggerBootstrapUi.prototype.analysisDefinitionAsyncOAS3 = function (menu, swud,
                     } else {
                       // schema基础类型显示
                       spropObj.refType = items['type'];
+                      if (KUtils.checkIsBasicType(spropObj.refType)) {
+                        let _formatName = KUtils.numberFormat(propobj);
+                        if (KUtils.checkUndefined(_formatName)) {
+                          spropObj.refType = spropObj.refType + '(' + _formatName + ')';
+                        }
+                      }
                     }
                   }
                 }
@@ -2022,7 +2043,7 @@ SwaggerBootstrapUi.prototype.analysisDefinitionRefTableModel = function (instanc
     })
     // console.log('当前实例')
     // console.log(instance)
-    for (name in instance.swaggerTreeTableModels) {
+    for (var name in instance.swaggerTreeTableModels) {
       if (name == treeTableModel.name) {
         originalTreeTableModel = instance.swaggerTreeTableModels[name];
         if (!originalTreeTableModel.init) {
@@ -2042,6 +2063,8 @@ SwaggerBootstrapUi.prototype.analysisDefinitionRefTableModel = function (instanc
                 // console.log('def');
                 // 根据def的properties解析
                 if (KUtils.checkUndefined(def)) {
+                  // response对象的值赋值一个description
+                  originalTreeTableModel.description = KUtils.propValue('description', def, '');
                   if (def.hasOwnProperty('properties')) {
                     var props = def['properties'];
                     // console.log(props)
@@ -2074,7 +2097,8 @@ SwaggerBootstrapUi.prototype.analysisDefinitionRefTableModel = function (instanc
                         }
                       }
                       // refp.in = minfo.in;
-                      if (KUtils.checkUndefined(p.require)) {
+                      // https://gitee.com/xiaoym/knife4j/issues/I5TMAW
+                      if (KUtils.checkUndefined(p.required)) {
                         refp.require = p.required;
                       } else {
                         if (requiredArrs.includes(pkey)) {
@@ -2093,51 +2117,60 @@ SwaggerBootstrapUi.prototype.analysisDefinitionRefTableModel = function (instanc
                       var description = KUtils.propValue('description', p, '');
                       // 判断是否包含枚举
                       if (p.hasOwnProperty('enum')) {
-                        if (description != '') {
-                          description += ',';
-                        }
-                        description = description + '可用值:' + p.enum.join(',');
+                        description = KUtils.enumAvalibleLabel(that.i18nInstance, p.enum, description);
+                      } else if (p.items && p.items.hasOwnProperty('enum')) {
+                        // 处理枚举列表类型的参数
+                        description = KUtils.enumAvalibleLabel(that.i18nInstance, p.items.enum, description);
                       }
                       refp.description = KUtils.replaceMultipLineStr(description);
+                      // 增加title的属性支持
+                      if (KUtils.checkUndefined(p.title)) {
+                        if (KUtils.checkUndefined(refp.description) && refp.description != '') {
+                          refp.description = p.title + ':' + refp.description;
+                        } else {
+                          refp.description = p.title;
+                        }
+                      }
                       that.validateJSR303(refp, p);
-                      // models添加所有属性
-                      originalTreeTableModel.params.push(refp);
                       // 判断类型是否基础类型
                       if (KUtils.checkUndefined(p.refType) && !KUtils.checkIsBasicType(p.refType)) {
-                        // //console('schema类型--------------' + p.refType)
                         refp.schemaValue = p.refType;
                         refp.schema = true;
-                        // console.log(refp)
                         // 属性名称不同,或者ref类型不同
                         var deepDef = that.getOriginalDefinitionByName(p.refType, definitions);
-                        // console.log('find-deepdef')
-                        // console.log(deepDef)
+                        // 判断description,如果是class，再赋值一次
+                        if (!KUtils.strNotBlank(refp.description)) {
+                          refp.description = KUtils.propValue('description', deepDef, '');
+                        }
                         if (KUtils.checkUndefined(deepDef)) {
                           if (!refp.parentTypes.includes(p.refType)) {
                             deepSwaggerModelsTreeTableRefParameter(refp, definitions, deepDef, originalTreeTableModel, that, oas2);
                           }
                         }
-
-                        /*  if (!checkDeepTypeAppear(refp.parentTypes, p.refType)) {
-                           deepTreeTableRefParameter(refp, that, deepDef, apiInfo);
-                         } */
                       } else {
                         if (p.type == 'array') {
-                          if (p.refType != null && p.refType != undefined && p.refType != '') {
+                          if (KUtils.checkUndefined(p.refType)) {
                             // 修复针对schema类型的参数,显示类型为schema类型
                             refp.schemaValue = p.refType;
                             // 属性名称不同,或者ref类型不同
                             var deepDef = that.getOriginalDefinitionByName(p.refType, definitions);
-                            // console.log('find-deepdef')
-                            // console.log(deepDef)
                             if (KUtils.checkUndefined(deepDef)) {
                               if (!refp.parentTypes.includes(p.refType)) {
                                 deepSwaggerModelsTreeTableRefParameter(refp, definitions, deepDef, originalTreeTableModel, that, oas2);
                               }
                             }
+                            // 判断是否是基础类型
+                            if (KUtils.checkIsBasicType(p.refType)) {
+                              let _formatName = KUtils.numberFormat(p);
+                              if (KUtils.checkUndefined(_formatName)) {
+                                refp.schemaValue = refp.schemaValue + '(' + _formatName + ')';
+                              }
+                            }
                           }
                         }
                       }
+                      // models添加所有属性
+                      originalTreeTableModel.params.push(refp);
                     }
                   } else if (def.hasOwnProperty('additionalProperties')) {
                     // map类型
@@ -2177,7 +2210,7 @@ SwaggerBootstrapUi.prototype.analysisDefinitionRefTableModel = function (instanc
                     refp.name = pkey;
                     refp.type = def.type;
                     refp.example = def.example;
-                    description = '可用值:' + def['enum'].join(',');
+                    description = KUtils.enumAvalibleLabel(that.i18nInstance, def['enum'], def.description);
                     refp.description = KUtils.replaceMultipLineStr(description);
                     // models添加所有属性
                     originalTreeTableModel.params.push(refp);
@@ -2205,6 +2238,7 @@ SwaggerBootstrapUi.prototype.getOriginalDefinitionByName = function (name, defin
   for (var key in definitions) {
     if (key == name) {
       def['properties'] = definitions[key];
+      def['description'] = KUtils.propValue('description', definitions[key], '');
       break;
     }
   }
@@ -2242,7 +2276,8 @@ SwaggerBootstrapUi.prototype.getSwaggerModelRefType = function (propobj, oas2) {
         if (propobj.hasOwnProperty('additionalProperties')) {
           var addpties = propobj['additionalProperties'];
           // 判断是否additionalProperties中还包含additionalProperties属性
-          var addtionalName = this.deepAdditionalProperties(addpties, oas2);
+          let addtionalClassFinder = new Knife4jOAS2AdditionalModelClassFinder(addpties, oas2);
+          let addtionalName = addtionalClassFinder.findClassName();
           // console.log('递归类型---'+addtionalName)
           // 判断是否有ref属性,如果有,存在引用类,否则默认是{}object的情况
           if (KUtils.strNotBlank(addtionalName)) {
@@ -2263,9 +2298,9 @@ SwaggerBootstrapUi.prototype.getSwaggerModelRefType = function (propobj, oas2) {
               refType = RegExp.$1;
             }
           }
-        } else {
-          refType = type;
         }
+      } else {
+        refType = type;
       }
     } else {
       if (type == 'array') {
@@ -2317,7 +2352,7 @@ function deepSwaggerModelsTreeTableRefParameter(parentRefp, definitions, deepDef
           // https://gitee.com/xiaoym/knife4j/issues/I51G01
           // 获取当前Schema的介绍信息,如果存在，就赋值
           let tmpDescriptionValue = KUtils.propValue('description', def, null);
-          if (tmpDescriptionValue != null) {
+          if (tmpDescriptionValue != null && !KUtils.strNotBlank(parentRefp.description)) {
             parentRefp.description = tmpDescriptionValue;
           }
           if (def.hasOwnProperty('properties')) {
@@ -2344,8 +2379,13 @@ function deepSwaggerModelsTreeTableRefParameter(parentRefp, definitions, deepDef
                   refp.type = p.refType;
                 }
               }
+              // 判断format
+              var _format = KUtils.propValue('format', p, null);
+              if (KUtils.checkUndefined(_format)) {
+                refp.type = refp.type + '(' + _format + ')';
+              }
               // refp.in = minfo.in;
-              if (KUtils.checkUndefined(p.require)) {
+              if (KUtils.checkUndefined(p.required)) {
                 refp.require = p.required;
               } else {
                 if (requiredArrs.includes(pkey)) {
@@ -2363,10 +2403,15 @@ function deepSwaggerModelsTreeTableRefParameter(parentRefp, definitions, deepDef
               var description = KUtils.propValue('description', p, '');
               // 判断是否包含枚举
               if (p.hasOwnProperty('enum')) {
-                if (description != '') {
-                  description += ',';
+                description = KUtils.enumAvalibleLabel(that.i18nInstance, p.enum, description);
+              }
+              // 增加title属性的支持
+              if (KUtils.checkUndefined(p.title)) {
+                if (KUtils.checkUndefined(description) && description != '') {
+                  description = p.title + ':' + description;
+                } else {
+                  description = p.title;
                 }
-                description = description + '可用值:' + p.enum.join(',');
               }
               refp.description = KUtils.replaceMultipLineStr(description);
               // KUtils.validateJSR303(refp, p);
@@ -3226,7 +3271,7 @@ SwaggerBootstrapUi.prototype.createDetailMenu = function (addFlag) {
         i18n: 'globalsettings',
         tabName: this.getI18n().menu.globalsettings + '(' + groupName + ')',
         component: 'GlobalParameters',
-        path: 'GlobalParameters-' + groupName
+        path: 'GlobalParameters$' + groupName
       },
       {
         groupName: groupName,
@@ -3238,7 +3283,7 @@ SwaggerBootstrapUi.prototype.createDetailMenu = function (addFlag) {
         i18n: 'officeline',
         tabName: this.getI18n().menu.officeline + '(' + groupName + ')',
         component: 'OfficelineDocument',
-        path: 'OfficelineDocument-' + groupName
+        path: 'OfficelineDocument$' + groupName
       },
       {
         groupName: groupName,
@@ -3266,7 +3311,8 @@ SwaggerBootstrapUi.prototype.createDetailMenu = function (addFlag) {
         name: mdTag.name,
         i18n: 'other',
         icon: 'icon-APIwendang',
-        path: groupName + '-' + mdid + '-omd',
+        // https://gitee.com/xiaoym/knife4j/issues/I8EKAQ
+        path: groupName + '$' + mdid + '$omd',
         children: []
       };
       if (KUtils.arrNotEmpty(mdTag.children)) {
@@ -3281,6 +3327,8 @@ SwaggerBootstrapUi.prototype.createDetailMenu = function (addFlag) {
           });
         })
       }
+      // 自定义文档显示数量
+      mdfolder.num = mdfolder.children.length;
       // console.log(mdfolder)
       menuArr.push(mdfolder);
     })
@@ -3704,12 +3752,14 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
             // 获取多引用类型的名称
             const allOf = schema['allOf'];
             const newName = that.analysisAllOfOAS2(allOf);
-            // 重新赋值
-            rptype = newName;
-            swpinfo.responseParameterRefName = rptype;
-            swaggerResp.responseParameterRefName = rptype;
-            definitionType = rptype;
-            swaggerResp.schema = rptype;
+            if (newName) {
+              // 重新赋值
+              rptype = newName;
+              swpinfo.responseParameterRefName = rptype;
+              swaggerResp.responseParameterRefName = rptype;
+              definitionType = rptype;
+              swaggerResp.schema = rptype;
+            }
           }
         }
         if (rptype != null) {
@@ -3764,9 +3814,10 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.refType;
                         var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         resParam.parentTypes.push(p.refType);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                       }
                     }
                   } else {
@@ -3781,9 +3832,10 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
                             resParam.type = p.refType;
                           }
                           var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                          deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                           resParam.parentTypes.push(p.refType);
-                          deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         }
                       } else {
                         resParam.schemaValue = p.type;
@@ -3791,9 +3843,26 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.type;
                         var deepDef = that.getDefinitionByName(p.type, swpinfo.oas2);
-                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         resParam.parentTypes.push(p.type);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                      }
+                    } else {
+                      if (p.refType != null) {
+                        if (!KUtils.checkIsBasicType(p.refType)) {
+                          resParam.schemaValue = p.refType;
+                          resParam.schema = true;
+                          // 存在引用类型,修改默认type
+                          if (p.type != 'array') {
+                            resParam.type = p.refType;
+                          }
+                          var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
+                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                          resParam.parentTypes.push(p.refType);
+                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                        }
                       }
                     }
                   }
@@ -3948,12 +4017,14 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS2 = function (swpinfo) {
               // 是Xml请求
               if (KUtils.strNotBlank(tmpJsonValue)) {
                 var tmpJsonObject = KUtils.json5parse(tmpJsonValue);
-                // var builder = new xml2js.Builder({
-                //   rootName: tmpRootXmlName
-                // });
-                // var obj = builder.buildObject(tmpJsonObject);
-                swpinfo.requestValue = tmpJsonObject;
+                swpinfo.requestValue = KUtils.jsonToXml(tmpJsonObject, tmpRootXmlName);
                 swpinfo.xmlRequest = true;
+              }
+            } else {
+              // 处理当前数据的ignore/include规则
+              if (KUtils.checkUndefined(swpinfo.ignoreParameters) || KUtils.checkUndefined(swpinfo.includeParameters)) {
+                let _tmpIgnoreValue = KUtils.ignoreJsonValue(KUtils.json5parse(tmpJsonValue), swpinfo.ignoreParameters, swpinfo.includeParameters);
+                swpinfo.requestValue = KUtils.json5stringify(_tmpIgnoreValue);
               }
             }
 
@@ -4449,9 +4520,10 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.refType;
                         var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         resParam.parentTypes.push(p.refType);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                       }
                     }
                   } else {
@@ -4466,9 +4538,10 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                             resParam.type = p.refType;
                           }
                           var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                          deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                           resParam.parentTypes.push(p.refType);
-                          deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         }
                       } else {
                         resParam.schemaValue = p.type;
@@ -4476,9 +4549,26 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
                         // 存在引用类型,修改默认type
                         resParam.type = p.type;
                         var deepDef = that.getDefinitionByName(p.type, swpinfo.oas2);
-                        deepResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                        deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
                         resParam.parentTypes.push(p.type);
-                        deepTreeTableResponseRefParameter(swaggerResp, that, deepDef, resParam);
+                        deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                      }
+                    } else {
+                      if (p.refType != null) {
+                        if (!KUtils.checkIsBasicType(p.refType)) {
+                          resParam.schemaValue = p.refType;
+                          resParam.schema = true;
+                          // 存在引用类型,修改默认type
+                          if (p.type != 'array') {
+                            resParam.type = p.refType;
+                          }
+                          var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
+                          let _tmpSchemaValue = deepDef != null ? deepDef : p;
+                          deepResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                          resParam.parentTypes.push(p.refType);
+                          deepTreeTableResponseRefParameter(swaggerResp, that, _tmpSchemaValue, resParam);
+                        }
                       }
                     }
                   }
@@ -4642,13 +4732,8 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
             if (xmlRequest) {
               // 是Xml请求
               if (KUtils.strNotBlank(tmpJsonValue)) {
-                var c = KUtils.json5parse(tmpJsonValue);
-                // var builder = new xml2js.Builder({
-                //   rootName: tmpRootXmlName
-                // });
-                // var obj = builder.buildObject(tmpJsonObject);
-                // swpinfo.requestValue = builder.buildObject(tmpJsonObject);
-                swpinfo.requestValue = tmpJsonObject;
+                var tmpJsonObject = KUtils.json5parse(tmpJsonValue);
+                swpinfo.requestValue = KUtils.jsonToXml(tmpJsonObject, tmpRootXmlName);
                 swpinfo.xmlRequest = true;
               }
             }
@@ -4770,8 +4855,9 @@ SwaggerBootstrapUi.prototype.initApiInfoAsyncOAS3 = function (swpinfo) {
  * @param {*} apiInfo 对象
  * @param {*} appendBaePathFlag 是否追加basePath
  */
-SwaggerBootstrapUi.prototype.createApiInfoInstance = function (path, mtype, apiInfo, appendBaePathFlag) {
+SwaggerBootstrapUi.prototype.createApiInfoInstance = function (pathKey, mtype, apiInfo, appendBaePathFlag) {
   var that = this;
+  const path = apiInfo && apiInfo.showUrl ? apiInfo.showUrl : pathKey;
 
   var swpinfo = new SwaggerBootstrapUiApiInfo();
   // console.log(that.currentInstance)
@@ -4891,7 +4977,14 @@ SwaggerBootstrapUi.prototype.createApiInfoInstance = function (path, mtype, apiI
     if (KUtils.strBlank(swpinfo.summary)) {
       swpinfo.summary = apiInfo.operationId;
     }
-    swpinfo.tags = apiInfo.tags;
+    // 处理tags，预防存在带/的情况，导致与Knife4j的路由冲突
+    let _apiTags = [];
+    if (KUtils.arrNotEmpty(apiInfo.tags)) {
+      apiInfo.tags.forEach(_tag => {
+        _apiTags.push(KUtils.toString(_tag, '').replace(/\//g, '-'));
+      })
+    }
+    swpinfo.tags = _apiTags;
     // 读取扩展属性
     this.readApiInfoInstanceExt(swpinfo, apiInfo);
     // operationId
@@ -4914,7 +5007,8 @@ SwaggerBootstrapUi.prototype.createApiInfoInstance = function (path, mtype, apiI
     // that.currentInstance.paths.push(swpinfo);
     for (var i = 0; i < apiInfo.tags.length; i++) {
       var tagName = apiInfo.tags[i];
-      that.mergeApiInfoSelfTags(tagName);
+      let _tagName = KUtils.toString(tagName, '').replace(/\//g, '-');
+      that.mergeApiInfoSelfTags(_tagName);
     }
   }
   // 二次截取判断start
@@ -5049,7 +5143,7 @@ SwaggerBootstrapUi.prototype.readOpenApiSpeci = function (path, swpinfo, apiInfo
 SwaggerBootstrapUi.prototype.readOpenApiSpeciOAS2 = function (apiInfo, swaggerData) {
   var definitionCopy = {};
   var apiStr = KUtils.json5stringify(apiInfo);
-  var reg = new RegExp('\'#/definitions/(.*?)\'', 'ig');
+  var reg = new RegExp('"#/definitions/(.*?)"', 'ig');
   let result;
   var definitions = swaggerData['definitions'];
   var modelArrays = new Array();
@@ -5081,9 +5175,9 @@ function readOpenAPIModel(model, modelArrays, definitions, oas2) {
       // 找子属性的model
       var reg;
       if (oas2) {
-        reg = new RegExp('\'#/definitions/(.*?)\'', 'ig');
+        reg = new RegExp('"#/definitions/(.*?)"', 'ig');
       } else {
-        reg = new RegExp('\'#/components/schemas/(.*?)\'', 'ig');
+        reg = new RegExp('"#/components/schemas/(.*?)"', 'ig');
       }
       let result;
       while ((result = reg.exec(defStr)) != null) {
@@ -5106,7 +5200,7 @@ function readOpenAPIModel(model, modelArrays, definitions, oas2) {
 SwaggerBootstrapUi.prototype.readOpenApiSpeciOAS3 = function (apiInfo, swaggerData) {
   var definitionCopy = {};
   var apiStr = KUtils.json5stringify(apiInfo);
-  var reg = new RegExp('\'#/components/schemas/(.*?)\'', 'ig');
+  var reg = new RegExp('"#/components/schemas/(.*?)"', 'ig');
   let result;
   var definitions = swaggerData['components'];
   var modelArrays = new Array();
@@ -5234,18 +5328,9 @@ SwaggerBootstrapUi.prototype.assembleParameter = function (m, swpinfo) {
   }
   // 判断是否有枚举类型
   if (m.hasOwnProperty('enum')) {
-    // that.log('包括枚举类型...')
-    // that.log(m.enum);
     minfo.enum = m.enum;
-    // that.log(minfo);
     // 枚举类型,描述显示可用值
-    var avaiableArrStr = m.enum.join(',');
-    if (m.description != null && m.description != undefined && m.description != '') {
-      minfo.description = m.description + ',可用值:' + avaiableArrStr;
-    } else {
-      minfo.description = '枚举类型,可用值:' + avaiableArrStr;
-    }
-
+    minfo.description = KUtils.enumAvalibleLabel(that.i18nInstance, m.enum, m.description);
   }
   // 判断你是否有默认值(后台)
   if (m.hasOwnProperty('default')) {
@@ -5279,26 +5364,35 @@ SwaggerBootstrapUi.prototype.assembleParameter = function (m, swpinfo) {
         }
       } else {
         var sty = schItem['type'];
-        minfo.schemaValue = schItem['type'];
+        let _tmpSchemaName = sty;
         // 此处判断Array的类型,如果
         if (sty == 'string') {
           minfo.value = '';
         }
         if (sty == 'integer') {
+          let _tempFormat = schItem['format'];
           // 判断format
-          if (schItem['format'] != undefined && schItem['format'] != null && schItem['format'] == 'int32') {
+          if (_tempFormat != undefined && _tempFormat != null && _tempFormat == 'int32') {
             minfo.value = 0;
           } else {
             minfo.value = 1054661322597744642;
           }
+          if (KUtils.checkUndefined(_tempFormat)) {
+            _tmpSchemaName = _tmpSchemaName + '(' + _tempFormat + ')';
+          }
         }
         if (sty == 'number') {
-          if (schItem['format'] != undefined && schItem['format'] != null && schItem['format'] == 'double') {
+          let _tempFormat = schItem['format'];
+          if (_tempFormat != undefined && _tempFormat != null && _tempFormat == 'double') {
             minfo.value = 0.5;
           } else {
             minfo.value = 0;
           }
+          if (KUtils.checkUndefined(_tempFormat)) {
+            _tmpSchemaName = _tmpSchemaName + '(' + _tempFormat + ')';
+          }
         }
+        minfo.schemaValue = _tmpSchemaName;
       }
     } else {
       if (schemaObject.hasOwnProperty('$ref')) {
@@ -6082,7 +6176,8 @@ SwaggerBootstrapUi.prototype.findRefDefinition = function (definitionName, defin
                   if (type == 'object') {
                     if (propobj.hasOwnProperty('additionalProperties')) {
                       var addpties = propobj['additionalProperties'];
-                      var addtionalName = this.deepAdditionalProperties(addpties, oas);
+                      let addtionalClassFinder = new Knife4jOAS2AdditionalModelClassFinder(addpties, oas);
+                      let addtionalName = addtionalClassFinder.findClassName();
                       // console.log('递归类型---'+addtionalName)
                       // 判断是否有ref属性,如果有,存在引用类,否则默认是{}object的情况
                       if (KUtils.strNotBlank(addtionalName)) {
@@ -6091,9 +6186,8 @@ SwaggerBootstrapUi.prototype.findRefDefinition = function (definitionName, defin
                         if (globalArr.indexOf(addtionalName) == -1) {
                           globalArr.push(addtionalName);
                           addTempValue = that.findRefDefinition(addtionalName, definitions, false, globalArr, xname, oas);
-                          propValue = {
-                            'additionalProperties1': addTempValue
-                          };
+                          let addionalModel = new Knife4jOAS2AdditionalModel(addpties, addtionalName, addTempValue);
+                          propValue = addionalModel.additionalMapValue(null);
                         }
                       }
                       // 判断是否有ref属性,如果有,存在引用类,否则默认是{}object的情况
@@ -6269,7 +6363,9 @@ function deepResponseRefParameter(swpinfo, that, def, resParam) {
               refp.schema = true;
               if (resParam.name != refp.name || resParam.schemaValue != p.refType) {
                 var deepDef = that.getDefinitionByName(p.refType, swpinfo.oas2);
-                deepResponseRefParameter(swpinfo, that, deepDef, refp);
+                if (deepDef != null) {
+                  deepResponseRefParameter(swpinfo, that, deepDef, refp);
+                }
               }
             }
           })

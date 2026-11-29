@@ -1,17 +1,19 @@
 <template>
   <a-menu :style="style" class="contextmenu" v-show="visible" @click="handleClick" :selectedKeys="selectedKeys">
     <a-menu-item :key="item.key" v-for="item in itemList">
-      <AlipayCircleOutlined role="menuitemicon" v-if="item.icon" :type="item.icon" />{{item.text}}
+      <component :is="iconMap[item.icon]" role="menuitemicon" v-if="item.icon && iconMap[item.icon]" />{{item.text}}
     </a-menu-item>
   </a-menu>
 </template>
 
 <script>
-import { AlipayCircleOutlined } from '@ant-design/icons-vue'
+import { CaretLeftOutlined, CaretRightOutlined, CloseCircleOutlined } from '@ant-design/icons-vue'
 export default {
   name: "Contextmenu",
   components: {
-    AlipayCircleOutlined,
+    CaretLeftOutlined,
+    CaretRightOutlined,
+    CloseCircleOutlined,
   },
   props: {
     visible: {
@@ -25,9 +27,14 @@ export default {
       default: () => []
     }
   },
-  emits: ['update:visible'],
+  emits: ['update:visible', 'select'],
   data() {
     return {
+      iconMap: {
+        'caret-left': 'CaretLeftOutlined',
+        'caret-right': 'CaretRightOutlined',
+        'close-circle': 'CloseCircleOutlined',
+      },
       left: 0,
       top: 0,
       target: null,

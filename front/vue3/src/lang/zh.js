@@ -191,8 +191,8 @@ const langOptions = {
       {
         title: '参数key',
         dataIndex: 'key',
-        customRender(text, row, index) {
-          return row.key + '(' + row.type + ')';
+        customRender({ record }) {
+          return record.key + '(' + record.type + ')';
         }
       },
       {
@@ -426,6 +426,8 @@ const langOptions = {
     method: '请求方式',
     des: '接口描述',
     params: '请求参数',
+    example: '示例值',
+    enumAvalible: '可用值',
     requestExample: '请求示例',
     paramsHeader: {
       name: '参数名称',

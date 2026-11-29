@@ -269,12 +269,20 @@ function getRecordAny() {
  * @param {boolean} openOptional
  */
 export function getInterfaceBody(props, openOptional) {
- return props.map(p => {
-    return t.tsPropertySignature(
+  return props.map(p => {
+    const pro = t.tsPropertySignature(
       t.identifier(p.name),
       t.tsTypeAnnotation(getTsType(p, getBaseType(p.type), openOptional)),
       openOptional ? !p.require : false,
     )
+    if (p.description !== undefined && p.description !== null && String(p.description).trim() !== '') {
+      const safeComment = String(p.description).replace(/\*\//g, '* /')
+      pro.leadingComments = [{
+        type: 'CommentBlock',
+        value: `${safeComment} `,
+      }]
+    }
+    return pro
   })
 }
 
@@ -448,7 +456,7 @@ export function getTsInterfaceDeclaration(prop, interfaceName, openOptional) {
       t.tsInterfaceBody([]),
     )
   }
-  return generate(t.exportNamedDeclaration(declaration)).code + '\n\n';
+  return generate(t.exportNamedDeclaration(declaration), { comments: true }).code + '\n\n';
 }
 
 /**

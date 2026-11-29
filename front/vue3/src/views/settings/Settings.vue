@@ -74,6 +74,7 @@
 import Constants from "@/store/constants";
 import { computed } from 'vue'
 import { useGlobalsStore } from '@/store/modules/global.js'
+import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
 import localStore from '@/store/local.js'
 import axios from 'axios'
@@ -94,9 +95,11 @@ export default {
     const language = computed(() => {
       return globalsStore.language
     })
+    const { messages } = useI18n()
     return {
       swaggerCurrentInstance,
-      language
+      language,
+      messages
     }
   },
   data() {
@@ -152,7 +155,7 @@ export default {
   },
   methods: {
     getCurrentI18nInstance() {
-      return this.$i18n.messages[this.language];
+      return this.messages[this.language];
     },
     hostChange(e) {
       var value = e.target.value;

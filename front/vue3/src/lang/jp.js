@@ -191,8 +191,8 @@ const langOptions = {
       {
         title: 'パラメータキー',
         dataIndex: 'key',
-        customRender(text, row, index) {
-          return row.key + '(' + row.type + ')';
+        customRender({ record }) {
+          return record.key + '(' + record.type + ')';
         }
       },
       {
@@ -425,6 +425,8 @@ const langOptions = {
     method: 'リクエストの方法',
     des: 'インターフェースの説明',
     params: 'リクエストパラメータ',
+    example: '例',
+    enumAvalible: '利用可能な値',
     requestExample: 'リクエストの例',
     paramsHeader: {
       name: 'パラメータ名',

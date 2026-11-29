@@ -1,7 +1,7 @@
 <template>
   <div>
     <editor :value="value" @init="editorInit" :lang="lang" theme="eclipse" width="100%" :style="{height: editorHeight + 'px'}"
-      @input="change"></editor>
+      @update:value="change"></editor>
   </div>
 </template>
 
@@ -16,7 +16,7 @@ import extLanguageTools from "ace-builds/src-noconflict/ext-language_tools?url";
 ace.config.setModuleUrl('ace/mode/json', modeJson)
 ace.config.setModuleUrl('ace/mode/xml', modeXml)
 ace.config.setModuleUrl('ace/theme/eclipse', themeEclipse)
-ace.config.setModuleUrl('ace/ext-language/tools', extLanguageTools)
+ace.config.setModuleUrl('ace/ext/language_tools', extLanguageTools)
 
 export default {
   name: "EditorShow",
@@ -33,7 +33,7 @@ export default {
       required: false
     }
   },
-  emits: ['showDescription', 'change'],
+  emits: ['update:value', 'showDescription', 'change'],
   data() {
     return {
       lang: "json",
@@ -43,6 +43,7 @@ export default {
   },
   methods: {
     change(value) {
+      this.$emit("update:value", value);
       this.$emit("change", value);
     },
     resetEditorHeight() {
