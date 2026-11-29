@@ -66,7 +66,7 @@
       <template #bodyCell="{ column, record }">
         <template v-if="column.dataIndex === 'description'">
           <span v-html="record.description"></span>
-          <span v-if="record.example">,示例值({{ record.example }})</span>
+          <span v-if="record.example">,<span v-html="$t('doc.example')"></span>({{ record.example }})</span>
         </template>
         <template v-else-if="column.dataIndex === 'in'">
           <span :class="'knife4j-request-' + record.in">{{ record.in }}</span>
@@ -103,6 +103,7 @@
           <!--判断响应头-->
           <div v-if="resp.responseHeaderParameters">
               <!-- 响应Header -->
+            <div class="api-title" v-html="$t('doc.responseHeaderParams')"></div>
             <a-table :defaultExpandAllRows="expanRows" :columns="responseHeaderColumns"
               :dataSource="resp.responseHeaderParameters" rowKey="id" size="small" :pagination="page">
             </a-table>
@@ -751,6 +752,12 @@
                            schemaName
                          );
                          model = that.swagger.analysisDefinitionRefTableModel(that.swaggerInstance.id, model);
+                         if (!KUtils.strNotBlank(param.description)) {
+                           // 如果参数已经有description，那么就不赋值，否则，取model的description
+                           if (model && KUtils.strNotBlank(model.description)) {
+                             param.description = model.description;
+                           }
+                         }
                          if (model && model.params) {
                            param.children = model.params.map(child => {
                              const newObj = that.copyNewParameter(child);
@@ -759,7 +766,15 @@
                            });
                          }
                        } else {
-                         // //console("schemavalue--Not Existis");
+                         // 非ref类型，在当前自己的params再过滤一遍
+                         let childrenParamArray = respdata.filter(childrenParam => childrenParam.pid == param.id);
+                         if (KUtils.checkUndefined(childrenParamArray)) {
+                           param.children = childrenParamArray.map(cd => {
+                             const newObj = that.copyNewParameter(cd);
+                             newObj.pid = param.id;
+                             return newObj;
+                           });
+                         }
                        }
                      }
                    }

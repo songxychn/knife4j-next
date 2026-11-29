@@ -57,12 +57,12 @@
                     <!--判断枚举类型-->
                     <a-row v-if="record.enums != null">
                       <!--不为空-->
-                      <a-select :mode="record.enumsMode" :defaultValue="record.text" :data-key="record.id"
-                                :options="record.enums" style="width: 100%" @change="headerContentEnumChnage">
+                      <a-select :mode="record.enumsMode" :defaultValue="record.content" :data-key="record.id"
+                                :options="record.enums" style="width: 100%" @change="(val) => headerContentEnumChnage(val, record)">
                       </a-select>
                     </a-row>
                     <a-row v-else>
-                      <a-input :placeholder="$t('debug.tableHeader.holderValue')"
+                      <a-input :placeholder="(record.description != null && record.description != '') ? record.description : $t('debug.tableHeader.holderValue')"
                                :class="'knife4j-debug-param-require' + record.require" :data-key="record.id" :defaultValue="record.content"
                                @change="headerContentChnage" />
                     </a-row>
@@ -126,7 +126,7 @@
                                @change="formNameChange" />
                     </template>
                     <template v-else-if="column.dataIndex == 'type'">
-                      <a-select :defaultValue="record.name + '-' + record.id" @change="formTypeChange" style="width: 100%;">
+                      <a-select :defaultValue="record.type + '-' + record.id" @change="formTypeChange" style="width: 100%;">
                         <a-select-option :value="'text-' + record.id"><span>{{$t('debug.form.itemText')}}</span>
                         </a-select-option>
                         <a-select-option :value="'file-' + record.id"><span>{{ $t('debug.form.itemFile') }}</span>
@@ -139,7 +139,7 @@
                         <a-row v-if="record.enums != null">
                           <!--不为空-->
                           <a-select :mode="record.enumsMode" :defaultValue="record.content" :data-key="record.id"
-                                    :options="record.enums" style="width: 100%" @change="formContentEnumChange">
+                                    :options="record.enums" style="width: 100%" @change="(val) => formContentEnumChange(val, record)">
                           </a-select>
                         </a-row>
                         <a-row v-else>
@@ -149,8 +149,11 @@
                         </a-row>
                       </div>
                       <div v-else>
-                        <!-- <input type="file" :data-key="record.id" @change="formFileChange" /> -->
-                        <div>
+                        <!-- 文件上传区域，支持拖拽 -->
+                        <div class="knife4j-file-upload-area"
+                             @drop="handleFileDrop($event, record)"
+                             @dragover="handleFileDragOver($event)"
+                             @dragleave="handleFileDragLeave($event)">
                           <div style="display:none;" v-if="record.multipart">
                             <input :id="'file' + record.id" multiple style="display:none;" type="file"
                                    :data-key="record.id" @change="formFileChange" />
@@ -165,6 +168,9 @@
                             <a-button @click="formFileUploadClick(record)"
                                       class="knife4j-api-send" style="width:80px;" type="primary">{{ $t('debug.form.upload') }}</a-button>
                           </a-input-group>
+                          <div class="knife4j-file-drop-zone" v-if="record.type == 'file'">
+                            <span class="knife4j-file-drop-text">{{ $t('debug.form.dragTip') }}</span>
+                          </div>
                         </div>
                       </div>
                     </template>
@@ -187,8 +193,8 @@
                       <!--判断枚举类型-->
                       <a-row v-if="record.enums != null">
                         <!--不为空-->
-                        <a-select :mode="record.enumsMode" :defaultValue="record.type" :data-key="record.id"
-                                  :options="record.enums" style="width: 100%" @change="urlFormContentEnumChange">
+                        <a-select :mode="record.enumsMode" :defaultValue="record.content" :data-key="record.id"
+                                  :options="record.enums" style="width: 100%" @change="(val) => urlFormContentEnumChange(val, record)">
                         </a-select>
                       </a-row>
                       <a-row v-else>
@@ -211,34 +217,32 @@
                   <!--如果存在raw类型的参数则显示该表格-->
                   <a-table v-if="rawFormTableFlag" bordered size="small" :rowSelection="rowRawFormSelection"
                     :columns="urlFormColumn" :pagination="pagination" :dataSource="rawFormData" rowKey="id">
-                    <!--参数名称-->
-                    <template #urlFormName="{text, record}">
-                      <a-input :placeholder="record.description" :data-key="record.id" :defaultValue="text"
-                        @change="rawFormNameChange" />
+                    <template #bodyCell="{ column, record }">
+                      <template v-if="column.dataIndex === 'name'">
+                        <a-input :placeholder="record.description" :data-key="record.id" :defaultValue="record.name"
+                          @change="rawFormNameChange" />
+                      </template>
+                      <template v-else-if="column.dataIndex === 'content'">
+                        <!--判断枚举类型-->
+                        <a-row v-if="record.enums != null">
+                          <!--不为空-->
+                          <a-select :mode="record.enumsMode" :defaultValue="record.content" :data-key="record.id"
+                            :options="record.enums" style="width: 100%" @change="(val) => rawFormContentEnumChange(val, record)">
+                          </a-select>
+                        </a-row>
+                        <a-row v-else>
+                          <a-input :placeholder="record.description"
+                            :class="'knife4j-debug-param-require' + record.require" :data-key="record.id"
+                            :defaultValue="record.content" @change="rawFormContentChange" />
+                        </a-row>
+                      </template>
+                      <template v-else>
+                        <a-row>
+                          <a-button type="link" v-if="!record.new"
+                                    @click="rawFormDelete(record)">{{ $t('debug.tableHeader.holderDel') }}</a-button>
+                        </a-row>
+                      </template>
                     </template>
-
-                    <!--参数名称-->
-                    <template #urlFormValue="{text, record}">
-                      <!--判断枚举类型-->
-                      <a-row v-if="record.enums != null">
-                        <!--不为空-->
-                        <a-select :mode="record.enumsMode" :defaultValue="text" :data-key="record.id"
-                          :options="record.enums" style="width: 100%" @change="rawFormContentEnumChange">
-                        </a-select>
-                      </a-row>
-                      <a-row v-else>
-                        <a-input :placeholder="record.description"
-                          :class="'knife4j-debug-param-require' + record.require" :data-key="record.id"
-                          :defaultValue="text" @change="rawFormContentChange" />
-                      </a-row>
-                    </template>
-                    <template #operation="{text, record}">
-                      <a-row>
-                        <a-button type="link" v-if="!record.new"
-                                  @click="rawFormDelete(record)">{{ $t('debug.tableHeader.holderDel') }}</a-button>
-                      </a-row>
-                    </template>
-
                   </a-table>
                 </a-row>
                 <editor-debug-show style="margin-top:5px;" v-model:value="rawText" :mode="rawMode">
@@ -772,7 +776,7 @@ export default {
             id: KUtils.randomMd5(),
             name: param.name,
             content: param.value,
-            require: false,
+            require: true,
             description: "",
             enums: null, // 枚举下拉框
             // 枚举是否支持多选('default' | 'multiple' )
@@ -1653,10 +1657,8 @@ export default {
         });
       }
     },
-    headerContentEnumChnage(value, option) {
-      var headerId = option.context.$attrs["data-key"];
-      this.headerContentChnageUpdate(value, headerId);
-
+    headerContentEnumChnage(value, record) {
+      this.headerContentChnageUpdate(value, record.id);
     },
     headerCookieValue(header) {
       // https://gitee.com/xiaoym/knife4j/issues/I439PO
@@ -1866,11 +1868,8 @@ export default {
       }
       this.initFormSelections(record.id);
     },
-    formContentEnumChange(formValue, option) {
-      // console.log(option);
-      var formId = option.context.$attrs["data-key"];
-      // console.log("value:" + formValue + ",formId:" + formId);
-      this.formContentUpdate(formValue, formId);
+    formContentEnumChange(formValue, record) {
+      this.formContentUpdate(formValue, record.id);
     },
     formContentChange(e) {
       var formValue = e.target.value;
@@ -1960,9 +1959,8 @@ export default {
       }
       this.initRawFormSelections(record.id);
     },
-    rawFormContentEnumChange(formValue, option) {
-      var formId = option.context.$attrs["data-key"];
-      this.rawFormContentUpdate(formValue, formId);
+    rawFormContentEnumChange(formValue, record) {
+      this.rawFormContentUpdate(formValue, record.id);
     },
     rawFormContentChange(e) {
       var formValue = e.target.value;
@@ -1990,24 +1988,9 @@ export default {
       }
       this.initUrlFormSelections(record.id);
     },
-    urlFormContentEnumChange(formValue, option) {
-      if (KUtils.checkUndefined(option)) {
-        // 支持枚举下拉多选
-        var formId = "";
-        // 判断formValue是否是数组,如果是数组代表多选
-        // console.log(typeof(option))
-        if (Array.isArray(option)) {
-          // 任取1个
-          formId = option[0].context.$attrs["data-key"];
-        } else {
-          formId = option.context.$attrs["data-key"];
-        }
-        // console.log("枚举选择")
-        // console.log(formValue);
-        // console.log(option)
-        // console.log(formId)
-        // var formId = option.context.$attrs["data-key"];
-        this.urlFormContentUpdate(formValue, formId);
+    urlFormContentEnumChange(formValue, record) {
+      if (KUtils.checkUndefined(record)) {
+        this.urlFormContentUpdate(formValue, record.id);
       }
     },
     urlFormContentChange(e) {
@@ -3211,10 +3194,7 @@ export default {
           var contentDisposition = KUtils.propValue("content-disposition", headers, "");
           if (resp.responseType == "blob" || KUtils.strNotBlank(contentDisposition)) {
             // 针对OpenAPI3的规范,由于统一添加了blob类型，此处需要判断
-            if (res.data.type == "application/json" ||
-              res.data.type == "application/xml" ||
-              res.data.type == "text/html" ||
-              res.data.type == "text/plain") {
+            if (res.data instanceof Blob && KUtils.assertProducesJson(res.data.type)) {
               // 服务端返回JSON数据,Blob对象转为JSON
               const reader = new FileReader();
               reader.onload = e => {
@@ -3265,8 +3245,8 @@ export default {
                         _hdvalue != ""
                       ) {
                         if (
-                          _hdvalue.toLowerCase() == "filename*" ||
-                          _hdvalue.toLowerCase() == "filename"
+                          _hdvalue.toLowerCase().trim() == "filename*" ||
+                          _hdvalue.toLowerCase().trim() == "filename"
                         ) {
                           // 对filename进行decode处理,防止出现中文的情况,去除双引号
                           let tmpHeader = headerValu[1].replace(/\"/g, "");
@@ -3484,6 +3464,41 @@ export default {
     },
     debugShowFieldDescriptionChange(flag) {
       this.responseFieldDescriptionChecked = flag;
+    },
+    handleFileDrop(event, record) {
+      event.preventDefault();
+      event.stopPropagation();
+      // 移除拖拽样式
+      event.currentTarget.classList.remove('knife4j-file-drag-over');
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length > 0) {
+        const selectedFiles = record.multipart ? Array.from(files) : [files[0]];
+        const fileStrValue = selectedFiles.map(file => file.name).join(',');
+        const isNewRow = record.new;
+        // 更新表单数据
+        this.formData.forEach(form => {
+          if (form.id === record.id) {
+            form.content = fileStrValue;
+            form.target = { files: selectedFiles };
+            form.new = false;
+          }
+        });
+        // 如果是新行，添加新行
+        if (isNewRow) {
+          this.addNewLineFormValue();
+        }
+        this.initFormSelections(record.id);
+      }
+    },
+    handleFileDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.add('knife4j-file-drag-over');
+    },
+    handleFileDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.classList.remove('knife4j-file-drag-over');
     }
   }
 };

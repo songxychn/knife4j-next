@@ -12,6 +12,7 @@ bun run check:store
 bun run check:router
 bun run check:codegen
 bun run check:markdown
+bun run check:vue2-alignment
 bun run check:webjar-resources
 bun run build:Knife4jSpringUi
 

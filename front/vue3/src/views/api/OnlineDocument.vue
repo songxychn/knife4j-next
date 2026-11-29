@@ -137,6 +137,7 @@
 import KUtils from "@/core/utils";
 import Constants from "@/store/constants";
 import localStore from '@/store/local.js'
+import { useknife4jModels } from '@/store/knife4jModels.js'
 import { VAceEditor } from 'vue3-ace-editor'
 import { defineAsyncComponent } from 'vue'
 /* import DataType from "./DataType";
@@ -244,6 +245,12 @@ export default {
       required: true
     }
   },
+  setup() {
+    const knife4jModels = useknife4jModels()
+    return {
+      knife4jModels
+    }
+  },
   beforeCreate() {
     instance = this;
   },
@@ -311,11 +318,11 @@ export default {
               // 判断当前缓存是否存在
               var schemaName = md.schemaValue;
               if (KUtils.checkUndefined(schemaName)) {
-                if (that.$Knife4jModels.exists(key, schemaName)) {
+                if (that.knife4jModels.exists(key, schemaName)) {
                   // 存在
                   // console("存在-不用查找---" + schemaName);
                   // //console(that.$Knife4jModels.instance);
-                  var model = that.$Knife4jModels.getByModelName(
+                  var model = that.knife4jModels.getByModelName(
                     key,
                     schemaName
                   );
@@ -383,9 +390,9 @@ export default {
                   if (KUtils.checkUndefined(schemaName)) {
                     childrenParam.children = [];
                     // 减少递归次数
-                    if (that.$Knife4jModels.exists(key, schemaName)) {
+                    if (that.knife4jModels.exists(key, schemaName)) {
                       // console("递归中存在--不用找了");
-                      var children = that.$Knife4jModels.getByModelName(
+                      var children = that.knife4jModels.getByModelName(
                         key,
                         schemaName
                       );
@@ -410,7 +417,7 @@ export default {
                       if (childrenParam.children.length == 0) {
                         childrenParam.children = null;
                       }
-                      that.$Knife4jModels.addModels(
+                      that.knife4jModels.addModels(
                         key,
                         schemaName,
                         childrenParam.children

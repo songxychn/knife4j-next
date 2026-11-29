@@ -190,8 +190,8 @@ const langOptions = {
       {
         title: 'key',
         dataIndex: 'key',
-        customRender(text, row, index) {
-          return row.key + '(' + row.type + ')';
+        customRender({ record }) {
+          return record.key + '(' + record.type + ')';
         }
       },
       {
@@ -411,6 +411,8 @@ const langOptions = {
     method: 'method',
     des: 'Note',
     params: 'Params',
+    example: 'example',
+    enumAvalible: 'Avalible',
     requestExample: 'Example',
     paramsHeader: {
       name: 'name',
@@ -456,6 +458,7 @@ const langOptions = {
     params: 'Params',
     form:{
       upload:'Upload',
+      dragTip:'Or drag file here to upload',
       itemText:'text',
       itemFile:'file'
     },

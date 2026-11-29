@@ -46,6 +46,7 @@
 <script>
 import HeaderSearch from "../HeaderSearch/index.vue";
 import { useGlobalsStore } from "@/store/modules/global.js";
+import localStore from "@/store/local.js";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { message } from "ant-design-vue";
@@ -136,8 +137,7 @@ export default {
       },
       clearLocalCache() {
         try {
-          // TODO
-          // this.$localStore.clear();
+          localStore.clear();
         } catch (error) {}
         message.info(t("app.cacheCleared"));
       },

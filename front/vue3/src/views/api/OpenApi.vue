@@ -32,10 +32,10 @@ import themeEclipse from "ace-builds/src-noconflict/theme-eclipse?url";
 import extLanguageTools from "ace-builds/src-noconflict/ext-language_tools?url";
 
 ace.config.setModuleUrl('ace/mode/json', modeJson)
-ace.config.setModuleUrl('ace/mode/json', modeJson5)
+ace.config.setModuleUrl('ace/mode/json5', modeJson5)
 ace.config.setModuleUrl('ace/mode/xml', modeXml)
 ace.config.setModuleUrl('ace/theme/eclipse', themeEclipse)
-ace.config.setModuleUrl('ace/ext-language/tools', extLanguageTools)
+ace.config.setModuleUrl('ace/ext/language_tools', extLanguageTools)
 
 export default {
   name: "Document",

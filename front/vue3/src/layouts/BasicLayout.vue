@@ -18,7 +18,7 @@
           </a-select>
         </div>
         <div :class="settings.enableGroup ? 'knife4j-menu' : 'knife4j-menu-all'">
-          <a-menu key="Menu" theme="dark" mode="inline" :collapsed="state.collapsed"
+          <a-menu key="Menu" theme="dark" mode="inline"
                   @openChange="handleOpenChange"
                   @select="selected" :openKeys="state.openKeys" :selectedKeys="state.selectedKeys"
                   style="padding: 2px 0; width: 100%">
@@ -37,7 +37,10 @@
         <context-menu :itemList="state.menuItemList" v-model:visible="state.menuVisible" @select="onMenuSelect"/>
         <a-tabs hideAdd v-model:activeKey="state.activeKey" @contextmenu="e => onContextmenu(e)" type="editable-card"
                 @change="tabChange" @edit="tabEditCallback" class="knife4j-tab">
-          <a-tab-pane v-for="pane in state.panels" :key="pane.key" :tab="pane.title" :closable="pane.closable">
+          <a-tab-pane v-for="pane in state.panels" :key="pane.key" :closable="pane.closable">
+            <template #tab>
+              <span :pagekey="pane.key">{{ pane.title }}</span>
+            </template>
             <component :is="componentMap[pane.content]" :data="pane" @childrenMethods="childrenEmitMethod">
             </component>
           </a-tab-pane>
@@ -115,6 +118,7 @@ const state = reactive({
   nextUrl: '',
   nextKey: '',
   menuItemList: [],
+  firstLoad: true,
   remove
 })
 
@@ -560,8 +564,15 @@ function closeRight(pageKey) {
   state.panels = tmpTabs;
 }
 
+const childMethodMap = {
+  addGlobalParameters,
+}
+
 function childrenEmitMethod(type, data) {
-  state[type](data);
+  const handler = childMethodMap[type];
+  if (typeof handler === "function") {
+    handler(data);
+  }
 }
 
 function addGlobalParameters(data) {
@@ -585,26 +596,27 @@ function getDefaultBrowserPath() {
   return url;
 }
 
-function  openDefaultTabByPath() {
-  //根据地址栏打开Tab选项卡
-  const panes = state.panels;
-  /* var url = this.$route.path;
-  console.log("打开默认url:"+url)
-  if (url == "/plus") {
-    //如果是使用的增强地址,替换成主页地址进行查找
-    url = "/home";
-  } */
-  const url = getDefaultBrowserPath()
-  //console.log("url 1")
-  if (state.nextUrl === url) {
-    //console.log("nextUrl eq--return..")
+function openFirstTabMenu() {
+  if (state.firstLoad) {
+    // 第一次加载，展开并选中左侧对应菜单
+    state.firstLoad = false;
+    watchPathMenuSelect();
+  }
+}
+
+function openDefaultTabByPath() {
+  // 根据地址栏打开Tab选项卡
+  if (!swagger.value) {
     return false;
   }
-  //console.log("url 2")
-  //var menu = findComponentsByPath(url, this.MenuData);
+  const panes = state.panels;
+  const url = getDefaultBrowserPath()
+  if (state.nextUrl === url) {
+    return false;
+  }
   const menu = findComponentsByPath(url, swagger.value.globalMenuDatas)
   if (menu != null) {
-    //判断是否已经默认打开了主页面板
+    // 判断是否已经默认打开了主页面板
     const indexSize = state.panels.filter(tab => tab.key == "kmain");
     if (indexSize == 0) {
       panes.push({
@@ -619,12 +631,11 @@ function  openDefaultTabByPath() {
       state.linkList.push("kmain");
     }
     const tabKeys = panes.map(tab => tab.key);
+    let openMenuFlag = false;
 
-    //判断tab是否已加载
+    // 判断tab是否已加载
     if (tabKeys.indexOf(menu.key) == -1) {
-      //console(menu);
-      //console(this.swaggerCurrentInstance);
-      //不存在,添加，否则直接选中tab即可
+      // 不存在,添加，否则直接选中tab即可
       panes.push({
         title: menu.tabName ? menu.tabName : menu.name,
         content: menu.component,
@@ -634,19 +645,22 @@ function  openDefaultTabByPath() {
       });
       state.linkList.push(menu.key);
       state.panels = panes;
+      openMenuFlag = true;
     }
     state.activeKey = menu.key;
     state.nextUrl = url;
     state.nextKey = menu.key;
     freePanelMemory(state.activeKey);
+    if (openMenuFlag) {
+      openFirstTabMenu();
+    }
   } else {
-    //主页
+    // 主页
     state.activeKey = "kmain";
     state.nextKey = "kmain";
     updateMainTabInstance();
     freePanelMemory(state.activeKey);
   }
-  //this.watchPathMenuSelect();
 }
 
 function freePanelMemory(activeKey) {

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <editor :value="value" @init="editorInit" :lang="lang" @input="change" theme="eclipse" width="100%"
+    <editor :value="value" @init="editorInit" :lang="lang" @update:value="change" theme="eclipse" width="100%"
       :style="{height: editorHeight + 'px'}"></editor>
   </div>
 </template>
@@ -27,7 +27,7 @@ export default {
       default: false,
     }
   },
-  emits: ['showDescription'],
+  emits: ['update:value', 'change', 'showDescription'],
   data() {
     return {
       lang: "javascript",
@@ -49,9 +49,7 @@ export default {
       }, 300);
     },
     change(value) {
-      // this.value = value;
-      // 重设高度
-      // this.resetEditorHeight();
+      this.$emit("update:value", value);
       this.$emit("change", value);
     },
     editorInit(editor) {

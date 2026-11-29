@@ -17,6 +17,7 @@ import { VAceEditor } from 'vue3-ace-editor'
 import ace from "ace-builds";
 import "ace-builds/src-noconflict/mode-json.js";
 import "ace-builds/src-noconflict/mode-xml.js";
+import "ace-builds/src-noconflict/mode-html.js";
 import "ace-builds/src-noconflict/mode-text.js";
 import "ace-builds/src-noconflict/mode-javascript.js";
 import "ace-builds/src-noconflict/theme-eclipse.js";
@@ -102,6 +103,8 @@ export default {
       this.$emit("update:value", value);
       if (!this.debugResponse) {
         this.resetEditorHeight();
+      } else {
+        this.$emit("debugEditorChange", value);
       }
     },
     editorInit(editor) {

@@ -359,15 +359,18 @@ export function getDocumentVueTemplates(title, resumecss, dataStr) {
           },
           {
             title: "请求类型",
-            dataIndex: "in"
+            dataIndex: "in",
+            scopedSlots: { customRender: "typeTemplate" }
           },
           {
             title: "是否必须",
-            dataIndex: "require"
+            dataIndex: "require",
+            scopedSlots: { customRender: "requireTemplate" }
           },
           {
             title: "数据类型",
-            dataIndex: "type"
+            dataIndex: "type",
+            scopedSlots: { customRender: "datatypeTemplate" }
           },
           {
             title: "schema",
@@ -385,7 +388,8 @@ export function getDocumentVueTemplates(title, resumecss, dataStr) {
           {
             title: "说明",
             dataIndex: "description",
-            width: "55%"
+            width: "55%",
+            scopedSlots: { customRender: "descriptionTemplate" }
           },
           {
             title: "schema",

@@ -332,6 +332,14 @@ const utils = {
         if (num == pathKeyLength) {
           // 已经追加过basePath，无需再次追加
           appendBasePathFlag = true;
+        } else {
+          // 如果是开发自定义添加的接口，会出现不追加basePath的情况，按占比判断
+          if (pathKeyLength > 0) {
+            let percent = parseFloat(num / pathKeyLength) * 100;
+            if (percent >= 60) {
+              appendBasePathFlag = true;
+            }
+          }
         }
       } else {
         // 其余情况都代表已经追加过
@@ -961,6 +969,44 @@ const utils = {
       avalibArr.push("可用值:" + enumCollection.join(","))
       return avalibArr.join(",")
     }
+  },
+  jsonToXml(value, rootName = 'root') {
+    const escapeText = str => String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    const sanitizeTag = name => {
+      const raw = String(name || '').trim().replace(/[^\p{L}\p{N}_.:-]/gu, '_');
+      if (!raw) return 'root';
+      return /^[\p{L}_:]/u.test(raw) ? raw : '_' + raw;
+    };
+    const renderNode = (tag, val, depth) => {
+      const indent = '  '.repeat(depth);
+      const safeTag = sanitizeTag(tag);
+      if (val === null || val === undefined) {
+        return `${indent}<${safeTag}/>`;
+      }
+      if (Array.isArray(val)) {
+        if (val.length === 0) {
+          return `${indent}<${safeTag}/>`;
+        }
+        return val.map(item => renderNode(safeTag, item, depth)).join('\n');
+      }
+      if (typeof val === 'object') {
+        const entries = Object.entries(val);
+        if (entries.length === 0) {
+          return `${indent}<${safeTag}/>`;
+        }
+        const children = entries.map(([k, v]) => renderNode(k, v, depth + 1)).join('\n');
+        return `${indent}<${safeTag}>\n${children}\n${indent}</${safeTag}>`;
+      }
+      return `${indent}<${safeTag}>${escapeText(val)}</${safeTag}>`;
+    };
+    const safeRoot = sanitizeTag(this.strNotBlank(rootName) ? rootName : 'root');
+    const body = Array.isArray(value)
+      ? `<${safeRoot}>\n${value.map(item => renderNode('item', item, 1)).join('\n')}\n</${safeRoot}>`
+      : renderNode(safeRoot, value, 0);
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${body}`;
   }
 }
 

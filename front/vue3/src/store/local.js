@@ -16,9 +16,9 @@ const localStore = {
   setItem(key, value) {
     return new Promise((resolve, reject) => {
       // TODO vue代理后的对象没法存储，暂时这样子拷贝
-      value = JSON.parse(JSON.stringify(value))
-      localForage.setItem(key, value).then((value) => {
-        resolve(value);
+      const clonedValue = value === undefined ? null : JSON.parse(JSON.stringify(value))
+      localForage.setItem(key, clonedValue).then((storedValue) => {
+        resolve(storedValue);
       }).catch((err) => {
         reject(err);
       })

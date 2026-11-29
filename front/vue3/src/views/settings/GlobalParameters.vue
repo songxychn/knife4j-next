@@ -12,19 +12,20 @@
     <div class="globalparameters">
       <a-table :columns="columns" rowKey="pkid" size="small" :dataSource="globalParameters" :pagination="pagination"
                bordered>
-        <template #bodyCell="{ column, text, record }">
+        <template #bodyCell="{ column, record }">
           <template v-if="column.dataIndex === 'operation'">
-            <a-button icon="delete" type="danger" @click="deleteParam(record)" style="margin-left:10px;"
-            >{{ $t('global.delete') }}</a-button>
+            <a-button danger @click="deleteParam(record)" style="margin-left:10px;">
+              <delete-outlined /> {{ $t('global.delete') }}
+            </a-button>
           </template>
-          <template v-else-if="column.dataIndex === 'paramContentLabel'">
-            <a-textarea @change="headerContentChange" :data-key="record.pkid" :defaultValue="text"
+          <template v-else-if="column.dataIndex === 'value'">
+            <a-textarea @change="headerContentChange" :data-key="record.pkid" :value="record.value"
                         :autoSize="{ minRows: 2, maxRows: 6 }" allowClear />
           </template>
-          <template v-else-if="column.dataIndex === 'paramTypeLable'">
-            <a-select :defaultValue="text" @change="globalParamTypeChange">
-              <a-select-option :data-name="record.name" :data-key="record.pkid" value="header">header</a-select-option>
-              <a-select-option :data-name="record.name" :data-key="record.pkid" value="query">query</a-select-option>
+          <template v-else-if="column.dataIndex === 'in'">
+            <a-select :value="record.in" @change="(val) => globalParamTypeChange(val, record)">
+              <a-select-option value="header">header</a-select-option>
+              <a-select-option value="query">query</a-select-option>
             </a-select>
           </template>
         </template>
@@ -62,7 +63,7 @@ import { useGlobalsStore } from '@/store/modules/global.js'
 import { computed, reactive, ref } from 'vue'
 import localStore from '@/store/local.js'
 import { useI18n } from 'vue-i18n'
-import { PlusOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined, PlusOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 
 export default {
@@ -72,6 +73,7 @@ export default {
     }
   },
   components: {
+    DeleteOutlined,
     PlusOutlined
   },
   setup() {
@@ -167,11 +169,11 @@ export default {
       this.globalParameters = newArrs;
       this.storeGlobalParameters();
     },
-    globalParamTypeChange(globalParamValue, option) {
+    globalParamTypeChange(globalParamValue, record) {
       const tmpArrs = this.globalParameters;
       // 旧pkid
-      const pkid = option.data.attrs["data-key"]
-      const name = option.data.attrs["data-name"]
+      const pkid = record.pkid
+      const name = record.name
       const newpkid = name + globalParamValue
       // 判断是否已经存在该参数
       const fl = this.globalParameters.filter(
