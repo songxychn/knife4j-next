@@ -1,8 +1,10 @@
 import { act, useState } from 'react';
 import { MemoryRouter } from 'react-router';
+import { buildOperationDebugModel } from 'knife4j-core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createReactTestRoot, stubLayoutApis } from '../../test/reactTestRoot';
 import { CustomParamsSection, InjectedGlobalParamsSection, type CustomParamRow } from './DebugParamInputs';
+import { DebugParameterTable } from './DebugParameterTable';
 
 // Rendering Ant Design Table under parallel Linux CI load can exceed the default 5s timeout.
 vi.setConfig({ testTimeout: 60_000 });
@@ -112,4 +114,50 @@ describe('DebugParamInputs', () => {
     expect(view.container.textContent).toContain('X-Tenant-Id');
     expect(view.container.textContent).toContain('locale');
   });
+
+  test.each(['3.0.3', '3.1.0', '3.2.0'])(
+    'DebugParameterTable renders string + binary (not file) for OAS %s query parameter with format binary',
+    async (openapi) => {
+      const model = buildOperationDebugModel({
+        doc: {
+          openapi,
+          info: { title: 'T', version: '1' },
+          paths: {
+            '/demo/upload': {
+              post: {
+                parameters: [{ name: 'file', in: 'query', schema: { type: 'string', format: 'binary' } }],
+                responses: { '200': { description: 'OK' } },
+              },
+            },
+          },
+        },
+        path: '/demo/upload',
+        method: 'post',
+      });
+
+      await view.render(
+        <DebugParameterTable
+          params={model.queryParams}
+          paramValues={{}}
+          paramEnabled={{}}
+          setParamEnabled={() => undefined}
+          updateValue={() => undefined}
+          effectiveCookieSource="explicit"
+          declaredCookies={false}
+          oas32ParameterEntries={{}}
+          errorKeys={new Set()}
+          emptyText="apiDebug.noQueryParams"
+        />,
+      );
+
+      const row = Array.from(view.container.querySelectorAll('tbody tr')).find((tr) =>
+        tr.querySelectorAll('td')[1]?.textContent?.includes('file'),
+      );
+      expect(row).toBeDefined();
+      const typeCell = row!.querySelectorAll('td')[2];
+      expect(typeCell?.textContent).toContain('string');
+      expect(typeCell?.textContent).toContain('binary');
+      expect(typeCell?.textContent).not.toContain('file');
+    },
+  );
 });

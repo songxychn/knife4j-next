@@ -137,7 +137,7 @@ interface DocLike {
 
 // ─── 辅助 ─────────────────────────────────────────────
 
-/** 从 schema 提取 type 信息 */
+/** 从 schema 提取非请求体参数（path / query / header / cookie）的展示类型 */
 function extractType(param: OAS2Param | OAS3Param, schema?: SchemaValue): string {
   // OAS2 直接有 type 字段
   const directType = (param as OAS2Param).type;
@@ -151,10 +151,6 @@ function extractType(param: OAS2Param | OAS3Param, schema?: SchemaValue): string
     const t = Array.isArray(declaredType)
       ? declaredType.find((value): value is string => typeof value === 'string' && value !== 'null')
       : (declaredType as string | undefined);
-    if (t === 'string') {
-      const f = schema.format as string | undefined;
-      if (f === 'binary') return 'file';
-    }
     if (t) return t;
     // schema.type 缺失时（OAS3.1 允许省略 type，@ParameterObject 展开的字段也可能
     // 引用无 type 的 component schema），从 schema 结构推断，避免全部退化为 string

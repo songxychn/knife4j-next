@@ -911,6 +911,49 @@ describe('buildOperationDebugModel — OAS3', () => {
     expect(byName['active'].type).toBe('boolean');
   });
 
+  test.each(['3.0.3', '3.1.0', '3.2.0'])(
+    'OAS %s non-body parameters keep string + binary instead of inventing file type while multipart body keeps fileFields',
+    (openapi) => {
+      const doc = {
+        openapi,
+        info: { title: 'T', version: '1' },
+        paths: {
+          '/upload/{blobId}': {
+            post: {
+              parameters: [
+                { name: 'blobId', in: 'path', required: true, schema: { type: 'string', format: 'binary' } },
+                { name: 'file', in: 'query', schema: { type: 'string', format: 'binary' } },
+                { name: 'x-raw', in: 'header', schema: { type: 'string', format: 'binary' } },
+                { name: 'sid', in: 'cookie', schema: { type: 'string', format: 'binary' } },
+              ],
+              requestBody: {
+                content: {
+                  'multipart/form-data': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        attachment: { type: 'string', format: 'binary' },
+                      },
+                    },
+                  },
+                },
+              },
+              responses: { '200': { description: 'OK' } },
+            },
+          },
+        },
+      };
+
+      const model = buildOperationDebugModel({ doc: doc as any, path: '/upload/{blobId}', method: 'post' });
+
+      expect(model.pathParams[0]).toMatchObject({ name: 'blobId', type: 'string', format: 'binary' });
+      expect(model.queryParams[0]).toMatchObject({ name: 'file', type: 'string', format: 'binary' });
+      expect(model.headerParams[0]).toMatchObject({ name: 'x-raw', type: 'string', format: 'binary' });
+      expect(model.cookieParams[0]).toMatchObject({ name: 'sid', type: 'string', format: 'binary' });
+      expect(model.bodyContents[0]?.fileFields).toEqual(['attachment']);
+    },
+  );
+
   test('normalizes nested allOf refs for structured form fields and multipart metadata', () => {
     const doc = {
       openapi: '3.0.3',
