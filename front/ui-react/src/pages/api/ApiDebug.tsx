@@ -136,7 +136,7 @@ import {
 import {
   collectOas31ParameterValues,
   filterRequiredErrorsForCookieSource,
-  isOas31RequiredParameterError,
+  isOverridableRequiredParameterError,
 } from './oas31ParameterForm';
 import { effectiveCookieParameterSource, type CookieParameterSource } from './cookieParameterSource';
 import type { ResponseBodyProgress } from './responseBodyProgress';
@@ -1367,8 +1367,8 @@ export default function ApiDebug() {
       requestCookieSource,
       { declaredCookies: isOas32 },
     );
-    const requiredParameterErrors = isOas31SchemaDocument(swaggerDoc)
-      ? errors.filter((error) => isOas31RequiredParameterError(debugModel, error))
+    const requiredParameterErrors = !isOas32
+      ? errors.filter((error) => isOverridableRequiredParameterError(debugModel, error))
       : [];
     const blockingRequiredErrors = errors.filter((error) => !requiredParameterErrors.includes(error));
     setValidationErrors(errors);

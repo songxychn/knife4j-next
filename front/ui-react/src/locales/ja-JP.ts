@@ -560,7 +560,7 @@ const jaJP = {
   'apiDebug.send': '送信',
   'apiDebug.reset': 'リセット',
   'apiDebug.sending': '送信中...',
-  'apiDebug.schemaValidation.title': 'リクエストパラメータまたはボディに OAS 3.1 診断の問題があります',
+  'apiDebug.schemaValidation.title': 'リクエストパラメータまたはボディに診断上の問題があります',
   'apiDebug.schemaValidation.description':
     'リクエストはまだ送信されていません。以下の問題を修正するか、無効なリクエストのテストとして明示的に送信してください。',
   'apiDebug.schemaValidation.invalidJson': 'リクエストボディは有効な JSON ではありません。',

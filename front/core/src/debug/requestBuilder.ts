@@ -12,18 +12,24 @@ import type {
   BuiltRequest,
   BuiltRequestSourceMap,
   DebugFormValues,
+  DebugParam,
   GlobalParamValues,
   MultipartPart,
   OperationDebugModel,
+  ParameterInputDiagnostic,
   ParamIn,
   ParamSource,
+  QueryParamObject,
   QueryParamValue,
   ValidationError,
 } from './types';
 import {
+  encodeReservedQueryValue,
+  parseJsonParameterValue,
   replaceSerializedPathParams,
   serializeOas31Parameters,
   type SerializedOas31Parameters,
+  type SerializedQueryParameter,
 } from './parameterSerialization';
 import { mediaTypeEssence } from './mediaType';
 import { serializeOas31FormBody } from './formBodyEncoding';
@@ -47,48 +53,134 @@ export function replacePathParams(path: string, pathParams: Record<string, strin
 export interface QueryParamEncoding {
   style?: string;
   explode?: boolean;
+  allowReserved?: boolean;
 }
 
-/** 按 OAS3 query 数组参数的 style / explode 规则拼接 query 字符串。 */
+function isQueryParamObject(value: unknown): value is QueryParamObject {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function definedQueryObjectEntries(value: QueryParamObject): Array<readonly [string, string]> {
+  const entries: Array<readonly [string, string]> = [];
+  for (const [key, item] of Object.entries(value)) {
+    if (item === undefined || item === null) continue;
+    if (typeof item === 'object') {
+      throw new Error('Nested array or object parameter values do not have a defined OAS serialization.');
+    }
+    entries.push([key, String(item)]);
+  }
+  return entries;
+}
+
+function serializeQueryParamEntries(
+  name: string,
+  value: QueryParamValue,
+  encoding?: QueryParamEncoding,
+): SerializedQueryParameter[] {
+  const allowReserved = encoding?.allowReserved === true;
+  const encodeVal = (raw: string): string => (allowReserved ? encodeReservedQueryValue(raw) : encodeURIComponent(raw));
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) return [];
+    const style = encoding?.style ?? 'form';
+    const explode = encoding?.explode ?? style === 'form';
+    const encodedName = encodeURIComponent(name);
+    const encodedItems = value.map(encodeVal);
+    if (style === 'form' && explode) {
+      const pairs: SerializedQueryParameter[] = [];
+      for (let index = 0; index < value.length; index++) {
+        const item = value[index];
+        if (!name && !item) continue;
+        pairs.push({ name, value: item, encodedName, encodedValue: encodedItems[index] });
+      }
+      return pairs;
+    }
+    if (style === 'form' && !explode) {
+      return [{ name, value: value.join(','), encodedName, encodedValue: encodedItems.join(',') }];
+    }
+    if (style === 'spaceDelimited' && !explode) {
+      return [{ name, value: value.join(' '), encodedName, encodedValue: encodedItems.join('%20') }];
+    }
+    if (style === 'pipeDelimited' && !explode) {
+      return [{ name, value: value.join('|'), encodedName, encodedValue: encodedItems.join('%7C') }];
+    }
+    throw new Error(
+      `Unsupported OAS3 query array serialization for "${name}": style=${style}, explode=${String(explode)}`,
+    );
+  }
+
+  if (isQueryParamObject(value)) {
+    const entries = definedQueryObjectEntries(value);
+    if (entries.length === 0) return [];
+    const style = encoding?.style ?? 'form';
+    const explode = encoding?.explode ?? style === 'form';
+    const encodedName = encodeURIComponent(name);
+    if (style === 'form' && explode) {
+      return entries.map(([key, item]) => ({
+        name: key,
+        value: item,
+        encodedName: encodeURIComponent(key),
+        encodedValue: encodeVal(item),
+      }));
+    }
+    if (style === 'form' && !explode) {
+      return [
+        {
+          name,
+          value: entries.flatMap(([key, item]) => [key, item]).join(','),
+          encodedName,
+          encodedValue: entries.flatMap(([key, item]) => [encodeURIComponent(key), encodeVal(item)]).join(','),
+        },
+      ];
+    }
+    if (style === 'spaceDelimited' && !explode) {
+      return [
+        {
+          name,
+          value: entries.flatMap(([key, item]) => [key, item]).join(' '),
+          encodedName,
+          encodedValue: entries.flatMap(([key, item]) => [encodeURIComponent(key), encodeVal(item)]).join('%20'),
+        },
+      ];
+    }
+    if (style === 'pipeDelimited' && !explode) {
+      return [
+        {
+          name,
+          value: entries.flatMap(([key, item]) => [key, item]).join('|'),
+          encodedName,
+          encodedValue: entries.flatMap(([key, item]) => [encodeURIComponent(key), encodeVal(item)]).join('%7C'),
+        },
+      ];
+    }
+    if (style === 'deepObject' && explode) {
+      return entries.map(([key, item]) => ({
+        name: `${name}[${key}]`,
+        value: item,
+        encodedName: `${encodedName}%5B${encodeURIComponent(key)}%5D`,
+        encodedValue: encodeVal(item),
+      }));
+    }
+    throw new Error(
+      `Unsupported OAS3 query object serialization for "${name}": style=${style}, explode=${String(explode)}`,
+    );
+  }
+
+  if (!name && !value) return [];
+  return [{ name, value, encodedName: encodeURIComponent(name), encodedValue: encodeVal(value) }];
+}
+
+/** 按 OAS3 query 数组/对象参数的 style / explode / allowReserved 规则拼接 query 字符串。 */
 export function buildQueryString(
   queryParams: Record<string, QueryParamValue>,
   encodings: Record<string, QueryParamEncoding> = {},
 ): string {
   const pairs: string[] = [];
   for (const [name, value] of Object.entries(queryParams)) {
-    if (Array.isArray(value)) {
-      if (value.length === 0) continue;
-      const encoding = encodings[name];
-      const style = encoding?.style ?? 'form';
-      const explode = encoding?.explode ?? style === 'form';
-      const encodedName = encodeURIComponent(name);
-      const encodedItems = value.map((item) => encodeURIComponent(item));
-      if (style === 'form' && explode) {
-        for (let index = 0; index < value.length; index++) {
-          const item = value[index];
-          if (!name && !item) continue;
-          pairs.push(`${encodedName}=${encodedItems[index]}`);
-        }
-        continue;
-      }
-      if (style === 'form' && !explode) {
-        pairs.push(`${encodedName}=${encodedItems.join(',')}`);
-        continue;
-      }
-      if (style === 'spaceDelimited' && !explode) {
-        pairs.push(`${encodedName}=${encodedItems.join('%20')}`);
-        continue;
-      }
-      if (style === 'pipeDelimited' && !explode) {
-        pairs.push(`${encodedName}=${encodedItems.join('%7C')}`);
-        continue;
-      }
-      throw new Error(
-        `Unsupported OAS3 query array serialization for "${name}": style=${style}, explode=${String(explode)}`,
-      );
+    const encoding = Object.prototype.hasOwnProperty.call(encodings, name) ? encodings[name] : undefined;
+    for (const pair of serializeQueryParamEntries(name, value, encoding)) {
+      pairs.push(`${pair.encodedName}=${pair.encodedValue}`);
     }
-    if (!name && !value) continue;
-    pairs.push(`${encodeURIComponent(name)}=${encodeURIComponent(value)}`);
   }
   return pairs.join('&');
 }
@@ -189,7 +281,7 @@ function appendSerializedCookieParams(
   return Object.assign(Object.create(null) as Record<string, string>, headers, { Cookie: pairs.join('; ') });
 }
 
-function appendQueryPreviewValue(query: Record<string, QueryParamValue>, name: string, value: string): void {
+function appendQueryPreviewValue(query: Record<string, string | string[]>, name: string, value: string): void {
   const current = Object.prototype.hasOwnProperty.call(query, name) ? query[name] : undefined;
   if (current === undefined) query[name] = value;
   else if (Array.isArray(current)) current.push(value);
@@ -288,6 +380,30 @@ export function splitGlobalParams(globalParams: GlobalParamValues | undefined): 
 
 // ─── Required 校验 ────────────────────────────────────
 
+function isEmptyQueryObjectValue(param: DebugParam, value: QueryParamValue | undefined): boolean {
+  if (param.parameterSerialization || param.in !== 'query' || param.type !== 'object' || value === undefined) {
+    return false;
+  }
+  if (isQueryParamObject(value)) {
+    try {
+      return definedQueryObjectEntries(value).length === 0;
+    } catch {
+      return false;
+    }
+  }
+  if (typeof value === 'string' && value !== '') {
+    const parsed = parseJsonParameterValue(value);
+    if (parsed.ok && isQueryParamObject(parsed.instance)) {
+      try {
+        return definedQueryObjectEntries(parsed.instance).length === 0;
+      } catch {
+        return false;
+      }
+    }
+  }
+  return false;
+}
+
 /** 校验必填参数，返回缺失列表 */
 export function validateRequired(
   model: OperationDebugModel,
@@ -322,7 +438,8 @@ export function validateRequired(
         serializedPresence === false ||
         value === undefined ||
         value === '' ||
-        (Array.isArray(value) && value.length === 0)
+        (Array.isArray(value) && value.length === 0) ||
+        isEmptyQueryObjectValue(param, value)
       ) {
         errors.push({
           name: param.name,
@@ -488,15 +605,93 @@ function buildRequestBase(options: BuildRequestOptions, serializedParameters: Se
     appendCookieParams(mergedHeaders, legacyCookieParams),
     serializedParameters.cookies,
   );
-  // query 参数合并（所有分组共享 < 鉴权 < 当前分组 < 接口级）。query 名大小写敏感。
-  const mergedQuery = Object.assign(
-    Object.create(null) as Record<string, QueryParamValue>,
+  // query 参数合并与序列化（所有分组共享 < 鉴权 < 当前分组 < 接口级）。query 名大小写敏感。
+  // OAS 3.2 applies its declared codecs separately; legacyQueryParams is empty there.
+  const legacyQueryParams = debugModel.oas32Parameters ? [] : debugModel.queryParams;
+  const legacyQueryParamByName = new Map(
+    legacyQueryParams.filter((param) => !param.parameterSerialization).map((param) => [param.name, param]),
+  );
+  const queryEncodings = Object.assign(
+    Object.create(null) as Record<string, QueryParamEncoding>,
+    Object.fromEntries(
+      legacyQueryParams
+        .filter((param) => !param.parameterSerialization)
+        .map((param) => [
+          param.name,
+          { style: param.style, explode: param.explode, allowReserved: param.allowReserved },
+        ]),
+    ),
+  );
+  const baseQueries = Object.assign(
+    Object.create(null) as Record<string, string>,
     application.queries,
     authResult.queries,
     gp.queries,
-    formValues.queryParams,
-  ) as Record<string, QueryParamValue>;
-  for (const name of serializedParameters.consumedQueryNames) delete mergedQuery[name];
+  );
+  const legacyInputDiagnostics: ParameterInputDiagnostic[] = [];
+  let interfaceQueryPairs: SerializedQueryParameter[] = [];
+  const interfaceSourcedQueryNames = new Set<string>();
+  const omittedInterfaceQueryNames = new Set<string>();
+
+  for (const [key, rawVal] of Object.entries(formValues.queryParams)) {
+    if (rawVal === undefined) continue;
+    const declaredParam = legacyQueryParamByName.get(key);
+    let effectiveVal: QueryParamValue = rawVal;
+    if (declaredParam?.type === 'object' && typeof rawVal === 'string' && rawVal !== '') {
+      const parsed = parseJsonParameterValue(rawVal);
+      if (!parsed.ok) {
+        legacyInputDiagnostics.push({
+          key: `query:${key}`,
+          name: key,
+          in: 'query',
+          kind: parsed.kind,
+          message: parsed.message,
+        });
+      } else if (!isQueryParamObject(parsed.instance)) {
+        legacyInputDiagnostics.push({
+          key: `query:${key}`,
+          name: key,
+          in: 'query',
+          kind: 'invalid-json',
+          message: 'The parameter value must be a JSON object.',
+        });
+      } else {
+        effectiveVal = parsed.instance;
+      }
+    }
+
+    const encoding = Object.prototype.hasOwnProperty.call(queryEncodings, key) ? queryEncodings[key] : undefined;
+    const entryPairs = serializeQueryParamEntries(key, effectiveVal, encoding);
+    delete baseQueries[key];
+    if (entryPairs.length === 0) {
+      if ((Array.isArray(effectiveVal) && effectiveVal.length === 0) || isQueryParamObject(effectiveVal)) {
+        omittedInterfaceQueryNames.add(key);
+      }
+      continue;
+    }
+
+    const emittedNames = new Set(entryPairs.map((pair) => pair.name));
+    for (const emittedName of emittedNames) {
+      delete baseQueries[emittedName];
+      omittedInterfaceQueryNames.delete(emittedName);
+    }
+    interfaceQueryPairs = interfaceQueryPairs.filter((pair) => !emittedNames.has(pair.name));
+    interfaceQueryPairs.push(...entryPairs);
+    if (!(typeof effectiveVal === 'string' && effectiveVal === '')) {
+      for (const emittedName of emittedNames) {
+        interfaceSourcedQueryNames.add(emittedName);
+      }
+    }
+  }
+
+  for (const name of serializedParameters.consumedQueryNames) {
+    delete baseQueries[name];
+    interfaceSourcedQueryNames.delete(name);
+  }
+  const consumedQuerySet = new Set(serializedParameters.consumedQueryNames);
+  if (consumedQuerySet.size > 0) {
+    interfaceQueryPairs = interfaceQueryPairs.filter((pair) => !consumedQuerySet.has(pair.name));
+  }
 
   // 3.5 sourceMap 追踪（仅当存在 applicationParams、auth 或 globalParams 时生成）
   const hasMultiSource = applicationParams !== undefined || auth !== undefined || globalParams !== undefined;
@@ -515,11 +710,17 @@ function buildRequestBase(options: BuildRequestOptions, serializedParameters: Se
     for (const key of Object.keys(gp.queries)) {
       querySource[key] = 'global';
     }
+    for (const omittedName of omittedInterfaceQueryNames) {
+      delete querySource[omittedName];
+    }
     for (const key of Object.keys(formValues.queryParams)) {
-      const value = formValues.queryParams[key];
-      if (value !== undefined && value !== '' && (!Array.isArray(value) || value.length > 0)) {
-        querySource[key] = 'interface';
+      if (!Object.prototype.hasOwnProperty.call(baseQueries, key) && !interfaceQueryPairs.some((p) => p.name === key)) {
+        delete querySource[key];
       }
+    }
+    for (const emittedName of interfaceSourcedQueryNames) {
+      delete querySource[emittedName];
+      querySource[emittedName] = 'interface';
     }
     for (const name of serializedParameters.consumedQueryNames) delete querySource[name];
     for (const parameter of serializedParameters.query) {
@@ -616,22 +817,28 @@ function buildRequestBase(options: BuildRequestOptions, serializedParameters: Se
   }
 
   // 5. URL
-  // OAS 3.2 applies its declared codecs separately. The shared request keeps
-  // only the default encoding for application, group and custom query values.
-  const legacyQueryParams = debugModel.oas32Parameters ? [] : debugModel.queryParams;
-  const queryEncodings = Object.fromEntries(
-    legacyQueryParams.map((param) => [param.name, { style: param.style, explode: param.explode }]),
+  const baseQueryPairs = Object.entries(baseQueries).flatMap(([key, val]) =>
+    serializeQueryParamEntries(
+      key,
+      val,
+      Object.prototype.hasOwnProperty.call(queryEncodings, key) ? queryEncodings[key] : undefined,
+    ),
   );
-  const legacyQueryString = buildQueryString(mergedQuery, queryEncodings);
+  const legacyQueryPairs = [...baseQueryPairs, ...interfaceQueryPairs];
+  const legacyQueryString = legacyQueryPairs.map((pair) => `${pair.encodedName}=${pair.encodedValue}`).join('&');
   const parameterQueryString = serializedParameters.query
     .map((parameter) => `${parameter.encodedName}${parameter.hasEquals === false ? '' : '='}${parameter.encodedValue}`)
     .join('&');
   const queryString = [legacyQueryString, parameterQueryString].filter(Boolean).join('&');
   const url = `${baseUrl}${resolvedPath}${queryString ? `?${queryString}` : ''}`;
-  const previewQuery = Object.assign(Object.create(null) as Record<string, QueryParamValue>, mergedQuery);
+  const previewQuery = Object.create(null) as Record<string, string | string[]>;
+  for (const pair of legacyQueryPairs) {
+    appendQueryPreviewValue(previewQuery, pair.name, pair.value);
+  }
   for (const parameter of serializedParameters.query) {
     appendQueryPreviewValue(previewQuery, parameter.name, parameter.value);
   }
+  const allParameterDiagnostics = [...legacyInputDiagnostics, ...serializedParameters.diagnostics];
 
   return {
     url,
@@ -648,9 +855,7 @@ function buildRequestBase(options: BuildRequestOptions, serializedParameters: Se
     ...(Object.keys(serializedParameters.presence).length > 0
       ? { parameterPresence: serializedParameters.presence }
       : {}),
-    ...(serializedParameters.diagnostics.length > 0
-      ? { parameterInputDiagnostics: serializedParameters.diagnostics }
-      : {}),
+    ...(allParameterDiagnostics.length > 0 ? { parameterInputDiagnostics: allParameterDiagnostics } : {}),
     ...(serializedParameters.cookies.some((parameter) => parameter.name !== '')
       ? { hasExplicitCookieParameters: true }
       : {}),

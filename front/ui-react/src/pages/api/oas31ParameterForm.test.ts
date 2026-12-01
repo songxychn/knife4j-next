@@ -15,6 +15,7 @@ import {
   isBrowserSessionParameter,
   isNullableOas31Parameter,
   isOas31RequiredParameterError,
+  isOverridableRequiredParameterError,
 } from './oas31ParameterForm';
 import { effectiveCookieParameterSource, hasExplicitCookieHeader } from './cookieParameterSource';
 import { browserRequestConstraint } from './browserRequestConstraints';
@@ -200,9 +201,31 @@ describe('OAS 3.1 parameter form snapshots', () => {
       parameter('tags', { required: true }),
       parameter('legacy', { required: true, parameterSerialization: undefined }),
     ]);
-    expect(isOas31RequiredParameterError(current, { name: 'tags', in: 'query', message: 'required' })).toBe(true);
-    expect(isOas31RequiredParameterError(current, { name: 'legacy', in: 'query', message: 'required' })).toBe(false);
-    expect(isOas31RequiredParameterError(current, { name: 'tags', in: 'body', message: 'required' })).toBe(false);
+    expect(
+      isOas31RequiredParameterError(current, { name: 'tags', in: 'query', message: 'required', key: 'query:tags' }),
+    ).toBe(true);
+    expect(
+      isOas31RequiredParameterError(current, { name: 'legacy', in: 'query', message: 'required', key: 'query:legacy' }),
+    ).toBe(false);
+    expect(
+      isOas31RequiredParameterError(current, { name: 'tags', in: 'body', message: 'required', key: 'body:tags' }),
+    ).toBe(false);
+    expect(
+      isOverridableRequiredParameterError(current, {
+        name: 'legacy',
+        in: 'query',
+        message: 'required',
+        key: 'query:legacy',
+      }),
+    ).toBe(true);
+    expect(
+      isOverridableRequiredParameterError(current, {
+        name: 'tags',
+        in: 'body',
+        message: 'required',
+        key: 'body:tags',
+      }),
+    ).toBe(false);
   });
   test('starts empty optional 3.1 parameters disabled while preserving legacy and required defaults', () => {
     const current = model([

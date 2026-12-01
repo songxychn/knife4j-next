@@ -44,6 +44,12 @@ export function isOas31RequiredParameterError(model: OperationDebugModel, error:
   );
 }
 
+/** Declared non-body OAS 3.0/3.1 parameters allow explicit confirmation override (negative tests or custom parameter workarounds). */
+export function isOverridableRequiredParameterError(model: OperationDebugModel, error: ValidationError): boolean {
+  if (error.in === 'body') return false;
+  return declaredParameters(model).some((parameter) => parameter.name === error.name && parameter.in === error.in);
+}
+
 export function buildInitialParamEnabled(
   model: OperationDebugModel,
   values: Readonly<ParamValueMap>,

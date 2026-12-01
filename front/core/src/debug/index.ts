@@ -27,6 +27,7 @@ export type {
   OperationDebugModel,
   DebugFormValues,
   SerializedExampleParameter,
+  QueryParamObject,
   QueryParamValue,
   GlobalParamValues,
   SchemeValue,
@@ -119,7 +120,7 @@ export {
   OAS32_MULTIPART_CURL_BODY_FILE,
   buildUrlencodedBody,
 } from './requestBuilder';
-export type { BuildRequestOptions } from './requestBuilder';
+export type { BuildRequestOptions, QueryParamEncoding } from './requestBuilder';
 
 // OAS 3.1 parameter conversion + serialization
 export {

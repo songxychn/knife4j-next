@@ -53,7 +53,7 @@ export function oas32ParameterInputs(
               : form.cookieParams;
       if (parameterOwn(source, parameter.name)) {
         const value = source[parameter.name];
-        inputs[key] = Array.isArray(value) ? { kind: 'data', value } : { kind: 'editor', text: value };
+        inputs[key] = typeof value === 'string' ? { kind: 'editor', text: value } : { kind: 'data', value };
       }
     }
   }
@@ -261,8 +261,8 @@ export function buildRequestWithOas32Parameters(
       .filter((parameter) => parameter.in === 'query' && parameterOwn(input, parameter.key))
       .map((parameter) => parameter.name),
   ]);
-  const query: Record<string, QueryParamValue> = Object.assign(
-    Object.create(null) as Record<string, QueryParamValue>,
+  const query: Record<string, string | string[]> = Object.assign(
+    Object.create(null) as Record<string, string | string[]>,
     Object.fromEntries(Object.entries(remainder.query).filter(([name]) => !consumedQuery.has(name))),
   );
   const extraQueryText = Object.entries(query)

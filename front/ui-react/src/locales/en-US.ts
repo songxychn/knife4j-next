@@ -553,7 +553,7 @@ const enUS = {
   'apiDebug.send': 'Send',
   'apiDebug.reset': 'Reset',
   'apiDebug.sending': 'Sending...',
-  'apiDebug.schemaValidation.title': 'The request parameters or body have OAS 3.1 diagnostic issues',
+  'apiDebug.schemaValidation.title': 'The request parameters or body have diagnostic issues',
   'apiDebug.schemaValidation.description':
     'The request has not been sent. Fix the issues below, or explicitly continue to test an invalid request.',
   'apiDebug.schemaValidation.invalidJson': 'The request body is not valid JSON.',
