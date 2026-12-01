@@ -39,7 +39,13 @@ vi.mock('../../context/GroupContext', () => ({
     routeGroupReady: true,
   }),
 }));
-vi.mock('../../context/SettingsContext', () => ({ useSettings: () => ({ settings: DEFAULT_SETTINGS }) }));
+const TEST_SETTINGS = {
+  ...DEFAULT_SETTINGS,
+  enableRequestHistory: false,
+  enableRequestCache: false,
+};
+
+vi.mock('../../context/SettingsContext', () => ({ useSettings: () => ({ settings: TEST_SETTINGS }) }));
 vi.mock('../../context/GlobalParamContext', () => ({ useGlobalParam: () => state.globalParams }));
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => state.auth }));
 vi.mock('../../context/SchemaEngineContext', () => ({
@@ -102,6 +108,30 @@ beforeEach(() => {
   clearDebugSessionStatesForTest();
   view = createReactTestRoot();
   stubLayoutApis();
+  // jsdom has no layout engine; avoid O(N_rules * N_nodes) selector walks from
+  // Ant Design autoSize TextArea / rc-motion style probes under parallel CI load.
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    (element) =>
+      new Proxy(element.style, {
+        get(target, prop, receiver) {
+          if (prop === 'getPropertyValue') return (name: string) => target.getPropertyValue(name) || '0px';
+          const val = Reflect.get(target, prop, receiver) as unknown;
+          if (typeof val === 'function') return (val as (...args: unknown[]) => unknown).bind(target);
+          if (typeof val === 'string' && val !== '') return val;
+          if (
+            prop === 'lineHeight' ||
+            prop === 'paddingTop' ||
+            prop === 'paddingBottom' ||
+            prop === 'borderTopWidth' ||
+            prop === 'borderBottomWidth' ||
+            prop === 'boxSizing'
+          ) {
+            return prop === 'boxSizing' ? 'border-box' : prop === 'lineHeight' ? '20px' : '0px';
+          }
+          return val ?? '';
+        },
+      }),
+  );
 });
 
 afterEach(async () => {
