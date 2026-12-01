@@ -499,7 +499,7 @@ const zhCN = {
   'apiDebug.send': '发送',
   'apiDebug.reset': '重置',
   'apiDebug.sending': '请求中...',
-  'apiDebug.schemaValidation.title': '请求参数或请求体存在 OAS 3.1 诊断问题',
+  'apiDebug.schemaValidation.title': '请求参数或请求体存在校验诊断问题',
   'apiDebug.schemaValidation.description': '请求尚未发送。请修正以下问题，或明确选择“仍然发送”以进行负向接口测试。',
   'apiDebug.schemaValidation.invalidJson': '请求体不是有效的 JSON。',
   'apiDebug.schemaValidation.parameterInvalidJson': '参数值不是有效的 JSON。',

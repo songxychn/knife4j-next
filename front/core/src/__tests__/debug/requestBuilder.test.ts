@@ -99,6 +99,50 @@ describe('buildQueryString', () => {
       buildQueryString({ status: ['OPEN', 'CLOSED'] }, { status: { style: 'deepObject', explode: false } }),
     ).toThrow('Unsupported OAS3 query array serialization');
   });
+
+  test('expands OAS3 query objects as flat form pairs by default while omitting null members', () => {
+    expect(
+      buildQueryString({
+        uploadFileRequest: { biz: 'avatar', count: 2, active: true, empty: '', omitted: null },
+      }),
+    ).toBe('biz=avatar&count=2&active=true&empty=');
+    expect(buildQueryString({ emptyObj: {}, nullOnly: { missing: null } })).toBe('');
+  });
+
+  test('supports OAS3 query object form explode=false, spaceDelimited, pipeDelimited, deepObject and allowReserved', () => {
+    expect(
+      buildQueryString(
+        {
+          flatComma: { 'a,b': 'c,d', k: 'v' },
+          spaces: { role: 'admin', env: 'prod' },
+          pipes: { role: 'admin', env: 'prod' },
+          deep: { 'biz type': 'user avatar' },
+          reserved: { path: '/a/b:c&d=1' },
+        },
+        {
+          flatComma: { style: 'form', explode: false },
+          spaces: { style: 'spaceDelimited' },
+          pipes: { style: 'pipeDelimited' },
+          deep: { style: 'deepObject', explode: true },
+          reserved: { style: 'form', explode: true, allowReserved: true },
+        },
+      ),
+    ).toBe(
+      'flatComma=a%2Cb,c%2Cd,k,v&spaces=role%20admin%20env%20prod&pipes=role%7Cadmin%7Cenv%7Cprod&deep%5Bbiz%20type%5D=user%20avatar&path=/a/b:c%26d%3D1',
+    );
+  });
+
+  test('rejects undefined OAS3 query object styles and nested composite members', () => {
+    expect(() =>
+      buildQueryString({ filter: { role: 'admin' } }, { filter: { style: 'deepObject', explode: false } }),
+    ).toThrow('Unsupported OAS3 query object serialization');
+    expect(() =>
+      buildQueryString({ filter: { role: 'admin' } }, { filter: { style: 'pipeDelimited', explode: true } }),
+    ).toThrow('Unsupported OAS3 query object serialization');
+    expect(() => buildQueryString({ filter: { nested: { a: 1 } as unknown as string } })).toThrow(
+      'Nested array or object parameter values do not have a defined OAS serialization.',
+    );
+  });
 });
 
 describe('buildUrlencodedBody', () => {
@@ -401,6 +445,31 @@ describe('validateRequired', () => {
     expect(errors).toHaveLength(0);
   });
 
+  test('treats empty or null-only OAS 3.0 query objects as missing required values', () => {
+    const objectQueryModel: OperationDebugModel = {
+      pathParams: [],
+      queryParams: [{ name: 'uploadFileRequest', in: 'query', required: true, type: 'object' }],
+      headerParams: [],
+      cookieParams: [],
+      bodyContents: [],
+      bodyRequired: false,
+    };
+    const base: DebugFormValues = { pathParams: {}, queryParams: {}, headerParams: {}, cookieParams: {} };
+
+    expect(validateRequired(objectQueryModel, { ...base, queryParams: { uploadFileRequest: {} } })).toEqual([
+      expect.objectContaining({ key: 'query:uploadFileRequest' }),
+    ]);
+    expect(validateRequired(objectQueryModel, { ...base, queryParams: { uploadFileRequest: { biz: null } } })).toEqual([
+      expect.objectContaining({ key: 'query:uploadFileRequest' }),
+    ]);
+    expect(validateRequired(objectQueryModel, { ...base, queryParams: { uploadFileRequest: '{}' } })).toEqual([
+      expect.objectContaining({ key: 'query:uploadFileRequest' }),
+    ]);
+    expect(validateRequired(objectQueryModel, { ...base, queryParams: { uploadFileRequest: { biz: '' } } })).toEqual(
+      [],
+    );
+  });
+
   test('urlencoded body: missing when formFields all empty', () => {
     const urlencodedModel: OperationDebugModel = {
       pathParams: [],
@@ -678,6 +747,86 @@ describe('buildRequest', () => {
       'http://localhost:8080/enum/batch?httpCode=SUCCESS&httpCode=BAD_REQUEST&status=OPEN,CLOSED',
     );
     expect(result.query.httpCode).toEqual(['SUCCESS', 'BAD_REQUEST']);
+  });
+
+  test('expands OAS 3.0 object query params, overrides lower-priority colliding keys, and records input diagnostics on invalid JSON', () => {
+    const objectQueryModel: OperationDebugModel = {
+      ...debugModel,
+      pathParams: [],
+      queryParams: [{ name: 'uploadFileRequest', in: 'query', required: true, type: 'object' }],
+    };
+
+    const expanded = buildRequest({
+      baseUrl: 'http://localhost:8080',
+      path: '/files/upload',
+      method: 'POST',
+      debugModel: objectQueryModel,
+      formValues: {
+        pathParams: {},
+        queryParams: {
+          extra: '1',
+          uploadFileRequest: '{"biz":"avatar","bucket":"public","__proto__":"safe"}',
+        },
+        headerParams: {},
+        cookieParams: {},
+      },
+      globalParams: {
+        headers: {},
+        queries: { biz: 'global-biz', tenant: 'acme', uploadFileRequest: 'stale-global' },
+      },
+    });
+
+    expect(expanded.url).toBe(
+      'http://localhost:8080/files/upload?tenant=acme&extra=1&biz=avatar&bucket=public&__proto__=safe',
+    );
+    expect(Object.entries(expanded.query)).toEqual([
+      ['tenant', 'acme'],
+      ['extra', '1'],
+      ['biz', 'avatar'],
+      ['bucket', 'public'],
+      ['__proto__', 'safe'],
+    ]);
+    expect(Object.entries(expanded.sourceMap!.query)).toEqual([
+      ['tenant', 'global'],
+      ['extra', 'interface'],
+      ['biz', 'interface'],
+      ['bucket', 'interface'],
+      ['__proto__', 'interface'],
+    ]);
+    expect(expanded.parameterInputDiagnostics).toBeUndefined();
+
+    const invalid = buildRequest({
+      baseUrl: 'http://localhost:8080',
+      path: '/files/upload',
+      method: 'POST',
+      debugModel: objectQueryModel,
+      formValues: {
+        pathParams: {},
+        queryParams: { uploadFileRequest: '{broken' },
+        headerParams: {},
+        cookieParams: {},
+      },
+    });
+    expect(invalid.url).toBe('http://localhost:8080/files/upload?uploadFileRequest=%7Bbroken');
+    expect(invalid.parameterInputDiagnostics).toEqual([
+      expect.objectContaining({ key: 'query:uploadFileRequest', kind: 'invalid-json' }),
+    ]);
+
+    const unsafeNumber = buildRequest({
+      baseUrl: 'http://localhost:8080',
+      path: '/files/upload',
+      method: 'POST',
+      debugModel: objectQueryModel,
+      formValues: {
+        pathParams: {},
+        queryParams: { uploadFileRequest: '{"id":9007199254740993}' },
+        headerParams: {},
+        cookieParams: {},
+      },
+    });
+    expect(unsafeNumber.parameterInputDiagnostics).toEqual([
+      expect.objectContaining({ key: 'query:uploadFileRequest', kind: 'unsafe-number' }),
+    ]);
   });
 
   test('builds POST request with body', () => {

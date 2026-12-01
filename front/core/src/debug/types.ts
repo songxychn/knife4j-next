@@ -257,8 +257,11 @@ export interface OperationDebugModel {
 
 // ─── RequestBuilder 输入/输出 ─────────────────────────
 
-/** query 参数值；数组会按 OAS3 query 参数的 style / explode 规则序列化。 */
-export type QueryParamValue = string | string[];
+/** OAS3 query 对象参数的平铺标量键值映射；null 成员在序列化时按 RFC 6570 省略。 */
+export type QueryParamObject = Readonly<Record<string, string | number | boolean | null>>;
+
+/** query 参数值；数组与对象会按 OAS3 query 参数的 style / explode / allowReserved 规则序列化。 */
+export type QueryParamValue = string | string[] | QueryParamObject;
 
 /** OAS 3.2 author text, explicitly distinguished from logical editor values. */
 export interface SerializedExampleParameter {
@@ -469,8 +472,8 @@ export interface BuiltRequest {
   method: string;
   /** 合并后的 headers */
   headers: Record<string, string>;
-  /** query 参数（解码后，用于预览） */
-  query: Record<string, QueryParamValue>;
+  /** query 参数（解码后的最终请求键值，用于预览） */
+  query: Record<string, string | string[]>;
   /** 请求体（原始字符串，或 FormData 引用 — 后者由 UI 层处理） */
   body?: string;
   /** Includes an explicitly authored empty body in cURL and Fetch. */

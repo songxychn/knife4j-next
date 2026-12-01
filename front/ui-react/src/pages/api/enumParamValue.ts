@@ -1,4 +1,10 @@
-import { parseOas31ParameterValue, type DebugParam, type QueryParamValue } from 'knife4j-core';
+import {
+  parseJsonParameterValue,
+  parseOas31ParameterValue,
+  type DebugParam,
+  type QueryParamObject,
+  type QueryParamValue,
+} from 'knife4j-core';
 import { isNullableOas31Parameter } from './oas31ParameterForm';
 
 export type EnumParamSelection = string | string[] | undefined;
@@ -164,7 +170,26 @@ export function serializeEnumParamSelection(param: DebugParam, selection: EnumPa
   return Array.isArray(selection) ? (selection[0] ?? '') : selection;
 }
 
+function isQueryObjectParam(param: DebugParam): boolean {
+  return param.in === 'query' && param.type === 'object';
+}
+
+function isFlatScalarRecord(value: unknown): value is Record<string, string | number | boolean | null> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.values(value).every((item) => item === null || typeof item !== 'object');
+}
+
 export function queryParamRequestValue(param: DebugParam, value: string): QueryParamValue {
+  if (isQueryObjectParam(param)) {
+    const parsed = parseJsonParameterValue(value);
+    if (parsed.ok && isFlatScalarRecord(parsed.instance)) {
+      return Object.assign(
+        Object.create(null) as Record<string, string | number | boolean | null>,
+        parsed.instance,
+      ) as QueryParamObject;
+    }
+    return value;
+  }
   if (!isQueryArrayParam(param)) return value;
   if (param.enum && param.enum.length > 0) {
     const selection = enumParamSelectValue(param, value);
@@ -179,5 +204,7 @@ export function queryParamRequestValue(param: DebugParam, value: string): QueryP
 }
 
 export function displayQueryParamValue(value: QueryParamValue): string {
-  return Array.isArray(value) ? value.join(', ') : value;
+  if (Array.isArray(value)) return value.join(', ');
+  if (value !== null && typeof value === 'object') return JSON.stringify(value);
+  return value;
 }

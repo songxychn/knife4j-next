@@ -111,4 +111,22 @@ describe('enumParamValue', () => {
     expect(isEnumParamSelectSupported(nullableArrayParam)).toBe(false);
     expect(enumParamSelectMode(nullableArrayParam)).toBeUndefined();
   });
+
+  it('parses flat OAS 3.0 query object JSON into a null-prototype object and preserves raw text on invalid or unsafe inputs', () => {
+    const objectParam: DebugParam = {
+      name: 'uploadFileRequest',
+      in: 'query',
+      required: true,
+      type: 'object',
+    };
+
+    const parsed = queryParamRequestValue(objectParam, '{"biz":"avatar","count":2,"omitted":null}');
+    expect(parsed).toEqual({ biz: 'avatar', count: 2, omitted: null });
+    expect(Object.getPrototypeOf(parsed)).toBeNull();
+    expect(displayQueryParamValue(parsed)).toBe('{"biz":"avatar","count":2,"omitted":null}');
+
+    expect(queryParamRequestValue(objectParam, '{broken')).toBe('{broken');
+    expect(queryParamRequestValue(objectParam, '{"id":9007199254740993}')).toBe('{"id":9007199254740993}');
+    expect(queryParamRequestValue(objectParam, '{"nested":{"a":1}}')).toBe('{"nested":{"a":1}}');
+  });
 });

@@ -1,4 +1,9 @@
-import type { DebugParam, OperationDebugModel, ValidationError } from 'knife4j-core';
+import {
+  getOpenApiSpecificationFeatures,
+  type DebugParam,
+  type OperationDebugModel,
+  type ValidationError,
+} from 'knife4j-core';
 import { paramKey, type ParamValueMap } from './debugDefaultValues';
 import type { CookieParameterSource } from './cookieParameterSource';
 
@@ -42,6 +47,20 @@ export function isOas31RequiredParameterError(model: OperationDebugModel, error:
     (parameter) =>
       parameter.parameterSerialization !== undefined && parameter.name === error.name && parameter.in === error.in,
   );
+}
+
+/** Positive version gate for OAS 3.0.x documents (excludes OAS 2, 3.1, 3.2 and unknown/malformed versions). */
+export function isOas30ParameterOverrideDocument(document: unknown): boolean {
+  if (document === null || typeof document !== 'object' || Array.isArray(document)) return false;
+  const record = document as Record<string, unknown>;
+  if (record.swagger) return false;
+  return getOpenApiSpecificationFeatures(record.openapi)?.family === '3.0';
+}
+
+/** Declared non-body OAS 3.0 parameters allow explicit confirmation override (negative tests or custom parameter workarounds). */
+export function isOverridableRequiredParameterError(model: OperationDebugModel, error: ValidationError): boolean {
+  if (error.in === 'body') return false;
+  return declaredParameters(model).some((parameter) => parameter.name === error.name && parameter.in === error.in);
 }
 
 export function buildInitialParamEnabled(
