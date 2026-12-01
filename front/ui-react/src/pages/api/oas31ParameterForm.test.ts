@@ -14,6 +14,7 @@ import {
   filterRequiredErrorsForCookieSource,
   isBrowserSessionParameter,
   isNullableOas31Parameter,
+  isOas30ParameterOverrideDocument,
   isOas31RequiredParameterError,
   isOverridableRequiredParameterError,
 } from './oas31ParameterForm';
@@ -226,6 +227,14 @@ describe('OAS 3.1 parameter form snapshots', () => {
         key: 'body:tags',
       }),
     ).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.0.1' })).toBe(true);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.0.4' })).toBe(true);
+    expect(isOas30ParameterOverrideDocument({ swagger: '2.0' })).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ swagger: '2.0', openapi: '3.0.1' })).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.1.0' })).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.2.0' })).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.3.0' })).toBe(false);
+    expect(isOas30ParameterOverrideDocument({ openapi: '3.0' })).toBe(false);
   });
   test('starts empty optional 3.1 parameters disabled while preserving legacy and required defaults', () => {
     const current = model([

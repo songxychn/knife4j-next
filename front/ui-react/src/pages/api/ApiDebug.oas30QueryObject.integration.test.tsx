@@ -234,4 +234,68 @@ describe('ApiDebug OAS 3.0 query object serialization and required override (#11
     expect(fetchMock).not.toHaveBeenCalled();
     expect(view.container.textContent).toContain('请求体为必填项');
   });
+
+  test.each([
+    {
+      label: 'Swagger 2.0',
+      doc: {
+        swagger: '2.0',
+        info: { title: 'OAS2 Demo', version: '1.0.0' },
+        host: 'api.example.test',
+        paths: {
+          '/api/files/upload': {
+            get: {
+              summary: 'Legacy Get',
+              parameters: [{ name: 'token', in: 'query', required: true, type: 'string' }],
+              responses: { '200': { description: 'OK' } },
+            },
+          },
+        },
+      } as unknown as SwaggerDoc,
+    },
+    {
+      label: 'unrecognized OpenAPI 3.3.0',
+      doc: {
+        openapi: '3.3.0',
+        info: { title: 'Future Demo', version: '1.0.0' },
+        servers: [{ url: 'https://api.example.test' }],
+        paths: {
+          '/api/files/upload': {
+            get: {
+              summary: 'Future Get',
+              parameters: [{ name: 'token', in: 'query', required: true, schema: { type: 'string' } }],
+              responses: { '200': { description: 'OK' } },
+            },
+          },
+        },
+      } as SwaggerDoc,
+    },
+  ])('keeps non-body required parameter errors hard-blocking for $label documents', async ({ doc }) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const getOp = doc.paths['/api/files/upload'].get!;
+    state.operation = {
+      key: 'op-legacy-gate',
+      path: '/api/files/upload',
+      method: 'get',
+      summary: getOp.summary ?? 'Gate',
+      operation: getOp,
+    };
+    state.document = doc;
+
+    await view.render(
+      <MemoryRouter initialEntries={['/default/files/op-legacy-gate/debug']}>
+        <ApiDebug />
+      </MemoryRouter>,
+    );
+
+    const sendButton = Array.from(view.container.querySelectorAll<HTMLButtonElement>('button')).find((b) =>
+      b.textContent?.includes('apiDebug.send'),
+    )!;
+    await act(async () => sendButton.click());
+
+    expect(document.querySelector('#knife4j-schema-validation-dialog')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(view.container.textContent).toContain('参数 token 为必填项');
+  });
 });
