@@ -25,7 +25,7 @@ features:
     link: /guide/migration
     linkText: 迁移指引
   - title: Spring Boot 2.7、3.4、3.5、4.1 都跑过
-    details: 13 个 smoke 模块覆盖 Boot 2.7.18 的 OAS2/OAS3/WebFlux/独立聚合、Boot 3.4.x/3.5.x Jakarta/Gateway WebFlux/Server Web MVC/WebFlux/独立聚合、Boot 4.1.2 WebMVC/Gateway/独立聚合组合。
+    details: 13 个 smoke 模块覆盖 Boot 2.7.18 的 OAS2/OAS3/WebFlux/独立聚合、Boot 3.4.x/3.5.x Jakarta/Gateway WebFlux/Server Web MVC/WebFlux/独立聚合、Boot 4.1.3 WebMVC/Gateway/独立聚合组合。
     link: /reference/compatibility
     linkText: 兼容矩阵
   - title: React + Vite 新前端
@@ -33,11 +33,11 @@ features:
     link: /release-notes/
     linkText: 发布说明
   - title: OpenAPI 3.1 契约
-    details: 5.9.1 对 OpenAPI 3.1.x 使用同一 JSON Schema 2020-12、受控外部资源、调试诊断与可移植交付契约，并公开已知限制。
+    details: 5.9.2 对 OpenAPI 3.1.x 使用同一 JSON Schema 2020-12、受控外部资源、调试诊断与可移植交付契约，并公开已知限制。
     link: /guide/openapi31
     linkText: 支持与迁移
   - title: OpenAPI 3.2 消费
-    details: 5.9.1 可按 3.2 语义消费合法文档，不降级成 3.1；不能把 springdoc 3.0/3.1 输出改版本号冒充 3.2 生成。
+    details: 5.9.2 可按 3.2 语义消费合法文档，不降级成 3.1；不能把 springdoc 3.0/3.1 输出改版本号冒充 3.2 生成。
     link: /guide/openapi32
     linkText: 支持矩阵
   - title: Gateway 与多服务聚合
@@ -46,7 +46,7 @@ features:
     linkText: 网关接入
 ---
 
-::: tip Knife4x 0.12.1 · Go 与 Rust
+::: tip Knife4x 0.12.2 · Go 与 Rust
 在 Go 或 Rust 服务中嵌入同一套 OpenAPI 3 文档与调试 UI。Go 提供标准库 Handler，Rust 提供框架无关核心和可选 Axum 适配。[Go 接入](/knife4x/) · [Rust 接入](/knife4x/rust)。
 :::
 
@@ -67,7 +67,7 @@ features:
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-boot4-spring-boot-starter</artifactId>
-    <version>5.9.1</version>
+    <version>5.9.2</version>
 </dependency>
 ```
 
@@ -77,7 +77,7 @@ features:
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.1</version>
+    <version>5.9.2</version>
 </dependency>
 ```
 
@@ -95,6 +95,10 @@ knife4j:
 或 `swagger-ui.tags-sorter` 等扫描与排序配置。
 
 启动应用后访问 `http://localhost:8080/doc.html`。完整流程见 [快速开始](/guide/getting-started)。
+
+## 5.9.2 版本亮点
+
+Java `5.9.2` 将 Boot 4 线升级至 Spring Boot `4.1.3` 与 `springdoc-openapi 3.1.1` 并收敛 starter 传递依赖排除；配套 Knife4x Go / Rust `0.12.2` 同步共享 React UI 的 OpenAPI 3.0 查询对象参数展开序列化、必填确认发送与非请求体 `binary` 参数类型展示对齐。详见[发布说明](/release-notes/)。
 
 ## 5.9.1 版本亮点
 

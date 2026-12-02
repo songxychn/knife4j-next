@@ -11,36 +11,28 @@ title: 兼容矩阵
 
 ## 依赖基线
 
-::: warning 当前源码的未发布变更（#1113）
-Boot4 WebMVC、独立聚合、Gateway 及 Demo 的当前源码验证基线已升级为 Spring Boot `4.1.3`，
-Boot4 `springdoc-openapi` 升级为 `3.1.1`（与 Swagger Jakarta `2.2.55` 原生一致），
-Cloud 保持 `2025.1.3`，Java 下限仍为 17。Boot4 WebMVC 与独立聚合 starter 同步收敛传递依赖排除，
-避免无自有 BOM 消费方将 Jakarta Validation `3.1.1` 降级到 `3.0.2` 或将 Spring 7 的
-`commons-logging 1.3.x` 降级到 `1.2`。以下 `5.9.1` 说明与表格仍记录已发布版本，
-不能将本次未发布源码变更视为已发布构件行为；详见[待发布源码依赖更新](./version-ref#待发布源码依赖更新)与
-[Boot4 依赖树说明](../guide/faq#boot4-starter-依赖树与多模块版本统一)。
-:::
-
-::: info Java 5.9.1 / Go v0.12.1 依赖基线
-Boot4 WebMVC、独立聚合、Gateway 及 Demo 的源码验证基线沿用 Boot `4.1.2`，
-Cloud 保持 `2025.1.3`，springdoc 保持 `3.0.3`，Java 下限仍为 17。
+::: info Java 5.9.2 / Go v0.12.2 依赖基线
+Boot4 WebMVC、独立聚合、Gateway 及 Demo 的源码验证基线升级为 Boot `4.1.3`，
+Cloud 保持 `2025.1.3`，springdoc 升级为 `3.1.1`（与 Swagger Jakarta `2.2.55` 原生一致），Java 下限仍为 17。
+Boot4 WebMVC 与独立聚合 starter 同步收敛传递依赖排除，避免无自有 BOM 消费方将 Jakarta Validation `3.1.1`
+降级到 `3.0.2` 或将 Spring 7 的 `commons-logging 1.3.x` 降级到 `1.2`（详见[Boot4 依赖树说明](../guide/faq#boot4-starter-依赖树与多模块版本统一)）。
 Boot4 构建另外导入 Jackson 2 `2.22.4` / Jackson 3 `3.1.8` BOM，修复 `CVE-2026-110879`；
 WebMVC 和独立聚合 starter 直接声明现有 Jackson 组件，以向没有自有 BOM 的消费方传递修复版本。
 消费方的 `dependencyManagement` 仍可覆盖这些版本，接入时请按
 [Jackson 依赖告警处理](../guide/faq#jackson-依赖告警处理) 检查最终依赖树。
-以下表格描述当前 Java `5.9.1` / Go `v0.12.1` 的依赖与兼容范围。
+以下表格描述当前 Java `5.9.2` / Go `v0.12.2` 的依赖与兼容范围。
 :::
 
 | 维度 | 版本 |
 | --- | --- |
-| knife4j-next | `5.9.1` |
+| knife4j-next | `5.9.2` |
 | Java 最低版本 | `1.8`（openapi2 / openapi3 非 Jakarta）；`17`（Jakarta / Boot4） |
 | Springfox | `2.10.5`（openapi2 starter） |
-| springdoc-openapi | `1.8.0`（Boot 2.x）；`2.9.1`（Boot 3.x Jakarta）；`3.0.3`（Boot 4.x） |
+| springdoc-openapi | `1.8.0`（Boot 2.x）；`2.9.1`（Boot 3.x Jakarta）；`3.1.1`（Boot 4.x） |
 | 前端 UI | React（openapi3 starter，打包 `front/ui-react`）；Vue 3（openapi2 starter，打包本仓库 `front/vue3`） |
 
 ::: info 发布版本与源码能力
-上表为 `5.9.1` 的依赖基线；本轮 OpenAPI 3.1 能力从 Java `5.5.0` 起提供，
+上表为 `5.9.2` 的依赖基线；本轮 OpenAPI 3.1 能力从 Java `5.5.0` 起提供，
 OpenAPI 3.2 消费从 Java `5.7.0` 起提供，
 不应反向视为 `5.4.0` 等历史版本的能力。支持范围见 [OpenAPI 3.1 支持与迁移](../guide/openapi31)
 和 [OpenAPI 3.2 支持与迁移](../guide/openapi32)。
@@ -48,17 +40,17 @@ OpenAPI 3.2 消费从 Java `5.7.0` 起提供，
 各版本变更以[发布说明](../release-notes/)为准。
 :::
 
-::: info 5.9.1 支持下限
+::: info 5.9.2 支持下限
 Boot3 Jakarta MVC、WebFlux、独立聚合使用 springdoc `2.9.1` / Swagger Jakarta `2.2.55`。
 Boot 3.4 线要求 `3.4.7+`，Boot 3.5 线要求 `3.5.1+`，对应 Framework `6.2.8`；
-Boot `3.5.0` 不满足下限。Gateway 保持各自既有 Cloud/Boot 组合。Boot4 springdoc 保持 `3.0.3`，
-Boot4 依赖为 Boot `4.1.2` / Cloud `2025.1.3`。
+Boot `3.5.0` 不满足下限。Gateway 保持各自既有 Cloud/Boot 组合。Boot4 springdoc 为 `3.1.1`，
+Boot4 依赖为 Boot `4.1.3` / Cloud `2025.1.3`。
 `5.7.7` 及更早版本历史记录不变，完整差异见[5.7.8 依赖更新](./version-ref#_5-7-8-依赖更新)。
 :::
 
 ## 浏览器基线
 
-以下要求适用于 **Java `5.9.1` / Knife4x Go 与 Rust `0.12.1`**，不反向修改历史发布版本的要求。
+以下要求适用于 **Java `5.9.2` / Knife4x Go 与 Rust `0.12.2`**，不反向修改历史发布版本的要求。
 
 | UI | 5.7.8 / Go v0.8.7 基线 | 5.7.9 / Go v0.8.8 起沿用的最低浏览器 | 适用产物 |
 | --- | --- | --- | --- |
@@ -89,7 +81,7 @@ bun front/ui-react/scripts/run-schema-example-worker-acceptance.mjs
 
 ## Starter 兼容矩阵
 
-以下 starter 矩阵描述 `5.9.1`，Boot3 生成器线按上述下限接入；历史发布版本见[版本对照](./version-ref)。矩阵基于 `knife4j-smoke-tests` 模块的自动化验证结果。✅ = smoke test 已通过；⚠️ = 依赖层面可用但无自动测试；❌ = 不兼容。
+以下 starter 矩阵描述 `5.9.2`，Boot3 生成器线按上述下限接入；历史发布版本见[版本对照](./version-ref)。矩阵基于 `knife4j-smoke-tests` 模块的自动化验证结果。✅ = smoke test 已通过；⚠️ = 依赖层面可用但无自动测试；❌ = 不兼容。
 
 ### WebMvc（Servlet）
 
@@ -103,7 +95,7 @@ bun front/ui-react/scripts/run-schema-example-worker-acceptance.mjs
 - openapi2 starter 依赖 Springfox，**不能在 Boot 3.x 上使用**。
 - openapi3（非 Jakarta）starter 依赖 `springdoc-openapi 1.8.0`，**仅适用于 Boot 2.x**。
 - openapi3 Jakarta starter 依赖 `springdoc-openapi 2.9.1`，**仅适用于 Boot 3.x**。
-- openapi3 Boot4 starter 依赖 `springdoc-openapi 3.0.3`，**仅适用于 Boot 4.x WebMVC**。
+- openapi3 Boot4 starter 依赖 `springdoc-openapi 3.1.1`，**仅适用于 Boot 4.x WebMVC**。
 
 ### WebFlux
 
@@ -121,7 +113,7 @@ bun front/ui-react/scripts/run-schema-example-worker-acceptance.mjs
 | --- | --- | --- | --- | --- |
 | Boot 2.x | `1.8.0` | WebMVC / WebFlux | 3.0.x | 保持 springdoc 1.x 输出，不支持生成 3.1 |
 | Boot 3.4.7+ / 3.5.1+ | `2.9.1` | WebMVC / WebFlux | 3.1.x | 显式设置 `springdoc.api-docs.version=OPENAPI_3_1` |
-| Boot 4.x | `3.0.3` | WebMVC | 3.1.x | 默认和显式 `OPENAPI_3_1` 均已验证 |
+| Boot 4.x | `3.1.1` | WebMVC | 3.1.x | 默认和显式 `OPENAPI_3_1` 均已验证 |
 
 Boot 3 与 Boot 4 的 3.1 路径都经过真实 springdoc `/v3/api-docs`、Java smoke、React 与
 SchemaEngine 验证；Boot 2 的 springdoc 1.8.0 继续输出 3.0 文档。配置、产品能力和迁移边界见

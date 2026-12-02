@@ -79,7 +79,7 @@ springdoc:
 该选择仅收紧文档 Schema，不改变 Java 字段的实际反序列化能力。若业务明确只允许 JSON 对象，
 也可在对应字段上使用 `@Schema(type = "object")`，而无需对整个应用强制配置。
 
-Boot 4 / springdoc 3.0.3 的默认与显式 `OPENAPI_3_1` 路径都已经验证；显式配置有助于让意图不受依赖默认值变化影响。
+Boot 4 / springdoc 3.1.1 的默认与显式 `OPENAPI_3_1` 路径都已经验证；显式配置有助于让意图不受依赖默认值变化影响。
 Boot 2 / springdoc 1.8.0 继续生成 OpenAPI 3.0，不能只改文档版本字符串。完整生成矩阵、JSON Schema 方言、
 外部资源授权和迁移示例见 [OpenAPI 3.1 支持与迁移](../guide/openapi31)。当前生产依赖不会生成 OpenAPI 3.2；
 3.2 **消费**契约见 [OpenAPI 3.2 支持矩阵](../guide/openapi32)。

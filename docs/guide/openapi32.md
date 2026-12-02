@@ -5,12 +5,12 @@ description: Knife4j Next 对 OpenAPI 3.2.x 的支持矩阵、回归表、宿主
 
 # OpenAPI 3.2 支持与迁移
 
-本页面向当前 Java `5.9.1` / Go `v0.12.1`。
+本页面向当前 Java `5.9.2` / Go `v0.12.2`。
 
 [下载最小 JSON](/examples/openapi-3.2-minimal.json) · [下载最小 YAML](/examples/openapi-3.2-minimal.yaml)
 
 ::: info OpenAPI 3.2 消费
-Java `5.9.1` 与 Knife4x Go `v0.12.1` 按本文消费合法 OpenAPI 3.2.x 文档。这不是 springdoc 生成 3.2 的承诺；当前生产依赖仍输出 3.0.x / 3.1.x。
+Java `5.9.2` 与 Knife4x Go `v0.12.2` 按本文消费合法 OpenAPI 3.2.x 文档。这不是 springdoc 生成 3.2 的承诺；当前生产依赖仍输出 3.0.x / 3.1.x。
 :::
 
 已发布的 OpenAPI 3.0.x / 3.1.x 契约不变，见 [OpenAPI 3.1 支持与迁移](./openapi31)。Vue3 UI 继续只维护 OAS2。本文不改变任何 starter 默认配置，也不升级 springdoc 或 Java 生产依赖。
@@ -22,27 +22,27 @@ OpenAPI 的功能集由 `major.minor` 定义。`3.2.x` 使用同一套 **OpenAPI
 | 文档版本 | UI | 状态 | 说明 |
 | --- | --- | --- | --- |
 | Swagger / OpenAPI 2.0 | Vue 3 | 兼容维护 | 不扩展 OAS 3 能力 |
-| OpenAPI 3.0.x | React | 支持 | Java `5.9.1` / Go `v0.12.1` |
-| OpenAPI 3.1.x | React | 支持 | Java `5.9.1` / Go `v0.12.1` |
+| OpenAPI 3.0.x | React | 支持 | Java `5.9.2` / Go `v0.12.2` |
+| OpenAPI 3.1.x | React | 支持 | Java `5.9.2` / Go `v0.12.2` |
 | OpenAPI 3.2.x | React | 支持 | 合法 3.2 文档完整消费；不把 3.2 当 3.1 处理 |
 
 ## 规范夹具与生成器输出
 
-`5.9.1` 的 Boot3 springdoc 为 `2.9.1` / Swagger Jakarta `2.2.55`，生成版本仍是 OAS 3.1；[Boot 下限已更新](../reference/version-ref#_5-7-8-依赖更新)。
+`5.9.2` 的 Boot3 springdoc 为 `2.9.1` / Swagger Jakarta `2.2.55`，生成版本仍是 OAS 3.1；[Boot 下限已更新](../reference/version-ref#_5-7-8-依赖更新)。
 
-Java `5.9.1` 依赖为 springdoc `1.8.0` / `2.9.1` / Boot4 `3.0.3`。它们当前生成 OpenAPI 3.0.x 或 3.1.x。把 `/v3/api-docs` 里的 `openapi` 改成 `3.2.0` **不能**当作真实 3.2 生成证据，也不构成本路线的 Java 生成验收。
+Java `5.9.2` 依赖为 springdoc `1.8.0` / `2.9.1` / Boot4 `3.1.1`。它们当前生成 OpenAPI 3.0.x 或 3.1.x。把 `/v3/api-docs` 里的 `openapi` 改成 `3.2.0` **不能**当作真实 3.2 生成证据，也不构成本路线的 Java 生成验收。
 
 | 来源 | 实际输出 | 本路线用法 |
 | --- | --- | --- |
 | Boot 2.x + springdoc `1.8.0` | OpenAPI 3.0.x | 3.0 回归 |
-| Boot 3.x / 4.x + springdoc `2.9.1` / `3.0.3` | OpenAPI 3.1.x | 3.1 回归 |
+| Boot 3.x / 4.x + springdoc `2.9.1` / `3.1.1` | OpenAPI 3.1.x | 3.1 回归 |
 | 手写规范夹具 | OpenAPI 3.2.0 | 3.2 展示、调试、导出、变化跟踪与宿主承载 |
 
 3.2 最小夹具与宿主夹具明确标注来源。Java 若要真实生成 3.2，需要维护者单独决定是否升级生产依赖。
 
 ## 产品能力矩阵
 
-除非行内另有说明，“支持”指 Java `5.9.1` / Go `v0.12.1` 上的完整 3.2.x feature set。
+除非行内另有说明，“支持”指 Java `5.9.2` / Go `v0.12.2` 上的完整 3.2.x feature set。
 
 | 能力 | OAS 3.2 行为 | 边界 | 合入证据 |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ jsonSchemaDialect: https://spec.openapis.org/oas/3.2/dialect/2025-09-17
 | 示例 | `value` / `externalValue` | 同左并含 JSON Schema `examples` | 增加 `dataValue` / `serializedValue` |
 | 变化跟踪 | `oas3.0-v1` | `oas3.1-v1` | `oas3.2-v1` |
 | 离线导出 | 3.0 快照 | 3.1 快照拒绝 3.2 | 3.2 快照拒绝 3.1 |
-| 生成器 | springdoc 1.8.0 → 3.0 | springdoc 2.9.1 / 3.0.3 → 3.1 | 无当前生产生成器；只用规范夹具 |
+| 生成器 | springdoc 1.8.0 → 3.0 | springdoc 2.9.1 / 3.1.1 → 3.1 | 无当前生产生成器；只用规范夹具 |
 | 失败路径 | OAS2 仍由 Vue3 处理 | 未知方言/资源失败保持不可用 | querystring 与 query 混用等结构错误给出诊断 |
 
 可执行矩阵见 `front/ui-react/src/schema/oas32HostAcceptanceMatrix.test.ts`，并保留既有 3.0/3.1 测试。

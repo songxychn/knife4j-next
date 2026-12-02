@@ -12,9 +12,25 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.1`，Knife4x Go / Rust 当前版本为 `0.12.1`（见 [Knife4x 0.12.1](../knife4x/releases.md#v0-12-1)）。
+Java 当前版本为 `5.9.2`，Knife4x Go / Rust 当前版本为 `0.12.2`（见 [Knife4x 0.12.2](../knife4x/releases.md#v0-12-2)）。
 
-### 5.9.1 <Badge type="tip" text="最新版本" />
+### 5.9.2 <Badge type="tip" text="最新版本" />
+
+Java `5.9.2` 与 Knife4x Go / Rust `0.12.2` 同步更新共享 OpenAPI 3 React UI 的参数序列化与展示修复，并升级 Java Boot 4 线依赖基线与 starter 传递依赖收敛。
+
+**Java（Boot 4 线依赖与 starter 收敛）**
+
+- 将 Boot 4 线编译、验证与 Demo 基线从 Spring Boot `4.1.2` 升级为 `4.1.3`（BOM 原生集成修复 `CVE-2026-110879` 的 Jackson 版本及 `slf4j 2.0.20`），`springdoc-openapi` 从 `3.0.3` 升级为 `3.1.1`（原生对齐 `swagger-core-jakarta:2.2.55`），同时保持 starter 内 Jackson 2 `2.22.4` / Jackson 3 `3.1.8` 的直连传递修补。（[#1114](https://github.com/songxychn/knife4j-next/pull/1114)）
+- 收敛 `knife4j-openapi3-boot4-spring-boot-starter` 与 `knife4j-aggregation-boot4-spring-boot-starter` 的传递依赖排除，避免无自有 BOM 的消费方工程将 Jakarta Validation `3.1.1` 反向降级为 `3.0.2`、将 `snakeyaml` `2.6` 降级为 `2.5` 或将 Spring 7 所需的 `commons-logging 1.3.x` 降级为 `1.2`。（[#1114](https://github.com/songxychn/knife4j-next/pull/1114)、[依赖树说明](https://knife4jnext.com/guide/faq#boot4-starter-依赖树与多模块版本统一)）
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 支持 OpenAPI 3.0 `in: query` 对象参数按规范 `style` / `explode` / `allowReserved` 序列化展开（默认 `style=form, explode=true` 展开为扁平查询参数），并对取消勾选非请求体必填参数后改用自定义参数发送提供校验确认弹窗。（[#1112](https://github.com/songxychn/knife4j-next/pull/1112)）
+- 对齐 OpenAPI 3.0 / 3.1 非请求体参数（`path / query / header / cookie`）在 `format: binary` 下的展示类型为 `string`，与文档页及 OpenAPI 3.2 保持一致，不影响请求体文件上传识别。（[#1111](https://github.com/songxychn/knife4j-next/pull/1111)）
+
+Java 8/17、Boot 2/3/4、Go 1.22+、Rust、浏览器及 OpenAPI 3.0/3.1/3.2 支持边界保持不变；Boot 4 线依赖更新详见[兼容矩阵](https://knife4jnext.com/reference/compatibility)与[版本对照](https://knife4jnext.com/reference/version-ref)。（[#1113](https://github.com/songxychn/knife4j-next/issues/1113)）
+
+### 5.9.1
 
 Java `5.9.1` 与 Knife4x Go / Rust `0.12.1` 同步更新共享 OpenAPI 3 React UI，并纳入 OAS2 Vue3 兼容维护修复。
 
@@ -914,7 +930,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.1</version>
+    <version>5.9.2</version>
 </dependency>
 ```
 
