@@ -11,6 +11,16 @@ title: 兼容矩阵
 
 ## 依赖基线
 
+::: warning 当前源码的未发布变更（#1113）
+Boot4 WebMVC、独立聚合、Gateway 及 Demo 的当前源码验证基线已升级为 Spring Boot `4.1.3`，
+Boot4 `springdoc-openapi` 升级为 `3.1.1`（与 Swagger Jakarta `2.2.55` 原生一致），
+Cloud 保持 `2025.1.3`，Java 下限仍为 17。Boot4 WebMVC 与独立聚合 starter 同步收敛传递依赖排除，
+避免无自有 BOM 消费方将 Jakarta Validation `3.1.1` 降级到 `3.0.2` 或将 Spring 7 的
+`commons-logging 1.3.x` 降级到 `1.2`。以下 `5.9.1` 说明与表格仍记录已发布版本，
+不能将本次未发布源码变更视为已发布构件行为；详见[待发布源码依赖更新](./version-ref#待发布源码依赖更新)与
+[Boot4 依赖树说明](../guide/faq#boot4-starter-依赖树与多模块版本统一)。
+:::
+
 ::: info Java 5.9.1 / Go v0.12.1 依赖基线
 Boot4 WebMVC、独立聚合、Gateway 及 Demo 的源码验证基线沿用 Boot `4.1.2`，
 Cloud 保持 `2025.1.3`，springdoc 保持 `3.0.3`，Java 下限仍为 17。

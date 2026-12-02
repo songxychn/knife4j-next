@@ -596,7 +596,7 @@ OpenAPI3 规范对自由格式 Map 的描述有限。推荐做法：
 [Jackson 官方公告](https://github.com/FasterXML/jackson-databind/security/advisories/GHSA-m8xf-2cr7-77ph)
 列出的修复版本包括 Jackson 2 `2.21.8` / `2.22.4`、Jackson 3 `3.1.8`。依赖处于影响范围不等于应用一定可利用，实际可达性取决于多态配置和不可信输入路径。
 
-**单独升级 Boot 到 `4.1.2` 不足以修复这条告警**：该 BOM 仍管理 Jackson `2.21.7` / `3.1.7`。已发布 Knife4j `5.7.9` 也不包含此次修复。已发布 `5.7.10` 的 Boot4 线采用 `2.22.4` / `3.1.8`，但 Maven 消费方的版本管理优先于 starter 的传递版本，必须在自己的工程里验证。
+**单独升级 Boot 到 `4.1.2` 不足以修复这条告警**：该 BOM 仍管理 Jackson `2.21.7` / `3.1.7`（Spring Boot `4.1.3` BOM 已升级至修复版 `2.21.8` / `3.1.8`）。已发布 Knife4j `5.7.9` 也不包含此次修复。已发布 `5.7.10` 起的 Boot4 线采用 `2.22.4` / `3.1.8`，但 Maven 消费方的版本管理优先于 starter 的传递版本，必须在自己的工程里验证。
 
 **导入 Boot BOM 的工程**：将以下两条 BOM 放在现有 Boot BOM **之前**，合并到已有的 `dependencyManagement` 中。Jackson 2 使用 `2.22.4` 保留当前 Swagger 依赖的 2.22 线；已经管理 Jackson 2.21 线的应用也可选该线修复版 `2.21.8` 并完成自身回归。
 
@@ -647,6 +647,28 @@ mvn help:effective-pom
 检查最终选中的版本而非 `omitted for conflict` 的候选，并验证 `/doc.html`、`/v3/api-docs`、业务 JSON、日期时间与多态反序列化。修复后，未经类型校验允许的泛型参数或数组元素类型会被拒绝；需要使用这些类型的应用应配置明确允许规则，不应关闭校验。
 
 该配置针对本条 Jackson CVE，不保证扫描报告中的所有组件均无漏洞。提交其他告警时请提供具体 CVE、最终解析版本和脱敏依赖链。
+
+### Boot4 starter 依赖树与多模块版本统一
+
+在标准 Spring Boot 4 工程中，应通过继承 `spring-boot-starter-parent` 或在 `dependencyManagement` 中导入 `spring-boot-dependencies` BOM 统一管理 Spring、SLF4J、Jakarta Validation 与 Jackson 等基础依赖。如果工程没有任何 BOM 管理，执行 `mvn dependency:tree -Dverbose` 看到的 `omitted for conflict` 属于 Maven“近者优先”仲裁记录（例如 starter 为修补 `CVE-2026-110879` 显式覆盖传递链中的旧版 Jackson），本身不等于运行期类缺失。Starter 的运行期依赖不应改成 `<optional>true</optional>`，否则未手动补声明的应用会在启动时报错。
+
+在多模块工程中，如果排在 starter 之前的业务公共模块（如 `common-dto`）传递引入了旧版 `swagger-annotations-jakarta` 或 `swagger-models-jakarta`（低于 `2.2.55`），可能导致 `swagger-core-jakarta` 与 `swagger-models-jakarta` 版本不一致，进而在解析 `Duration`、`LocalTime` 等类型时触发 `NoClassDefFoundError`（如找不到 `DurationSchema`、`TimeLocalSchema`）。此时可在根 POM 的 `dependencyManagement` 中导入 `knife4j-dependencies` 统一锁定 Swagger Jakarta 三件套版本：
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.baizhukui</groupId>
+            <artifactId>knife4j-dependencies</artifactId>
+            <version>5.9.1</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+
+当前未发布源码（[#1113](https://github.com/songxychn/knife4j-next/issues/1113)）已将 Boot4 线的 `springdoc-openapi` 升级到 `3.1.1`（原生对齐 `swagger-core-jakarta:2.2.55`），并排除了冲突传递项以避免无 BOM 场景下反向降级 `jakarta.validation-api`。
 
 ### 历史旧版 FAQ 在哪
 

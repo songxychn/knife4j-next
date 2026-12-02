@@ -3,7 +3,7 @@ import { buildOperationDebugModel, dereferenceReferenceObject } from 'knife4j-co
 import { parseMenuTags } from '../api/knife4jClient';
 import boot3MvcSpringdocDocument from '../test-fixtures/springdoc-oas31/boot3-mvc-springdoc-2.9.1.json';
 import boot3WebfluxSpringdocDocument from '../test-fixtures/springdoc-oas31/boot3-webflux-springdoc-2.9.1.json';
-import boot4MvcSpringdocDocument from '../test-fixtures/springdoc-oas31/boot4-mvc-springdoc-3.0.3.json';
+import boot4MvcSpringdocDocument from '../test-fixtures/springdoc-oas31/boot4-mvc-springdoc-3.1.1.json';
 import browserSupplementDocument from '../test-fixtures/springdoc-oas31/browser-supplement-3.1.2.json';
 import type { SwaggerDoc } from '../types/swagger';
 import {

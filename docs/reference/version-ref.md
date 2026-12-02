@@ -143,6 +143,18 @@ Java 修复文档 Basic Auth、Jackson 依赖、OAS3 定制器与 CORS 问题。
 
 共享 React UI 为静态资源启用内容哈希以防升级后新旧资源混用，并明确排序配置说明；适用于 Java `5.9.1` 与 Knife4x Go / Rust `0.12.1`。Java OAS2 Vue 3 UI 对齐上游 Vue 2 兼容行为、修复 Markdown 代码块转义并按需加载 Mermaid。详见[发布说明](../release-notes/)。
 
+## 待发布源码依赖更新
+
+以下变更在 `5.9.1` 基线上实施（[#1113](https://github.com/songxychn/knife4j-next/issues/1113)），尚未发布，不属于上方已发布版本记录。
+
+| 依赖或编排项 | `5.9.1` 已发布基线 | 当前源码 |
+| --- | --- | --- |
+| Spring Boot（Boot4 线） | `4.1.2` | `4.1.3` |
+| springdoc-openapi（Boot4 线） | `3.0.3` | `3.1.1`（与 Swagger Jakarta `2.2.55` 原生对齐） |
+| Boot4 starter 传递排除 | 未排除旧版 `swagger-core-jakarta` 与 `jakarta.validation-api` `3.0.2` | 排除冲突传递项，保留 Jakarta Validation `3.1.1`、`snakeyaml` `2.6` 与 `commons-logging` `1.3.x` |
+
+Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2025.1.3` 与 Java 17 下限保持不变。
+
 ## 核心依赖版本
 
 以下为 `knife4j-next 5.9.1` 内部管理的依赖版本，用户一般不需要手动指定。
