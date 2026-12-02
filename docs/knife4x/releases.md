@@ -6,6 +6,11 @@ title: Knife4x 版本记录
 
 从 `0.12.0` 起，Go module 与 Rust crate 同版发布。接入方式见 [Go 快速开始](./index.md) 和 [Rust 快速开始](./rust.md)。
 
+## v0.12.2
+
+- 同步共享 React UI：支持 OpenAPI 3.0 `in: query` 对象参数按规范 `style` / `explode` / `allowReserved` 展开序列化，以及取消勾选非请求体必填参数后的确认发送；对齐 OpenAPI 3.0 / 3.1 非请求体 `format: binary` 参数展示类型为 `string`。（[#1111](https://github.com/songxychn/knife4j-next/pull/1111)、[#1112](https://github.com/songxychn/knife4j-next/pull/1112)）
+- Go module 与 Rust crate 公共 API、配置与路由语义不变，Go 公共库继续支持 Go 1.22+，独立 Gin 示例使用 Go 1.26+。
+
 ## v0.12.1
 
 - 同步共享 React UI：为文档静态资源启用内容哈希，避免升级后浏览器缓存导致新旧静态资源混用；在设置页明确 `tagsSorter` / `operationsSorter` 的排序语义与保序配置说明。（[#1100](https://github.com/songxychn/knife4j-next/pull/1100)、[#1108](https://github.com/songxychn/knife4j-next/pull/1108)）

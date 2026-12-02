@@ -1,6 +1,6 @@
 [package]
 name = "knife4x"
-version = "0.12.1"
+version = "0.12.2"
 edition = "2024"
 description = "Embedded Knife4j OpenAPI 3 documentation and debugging UI for Rust services"
 license = "Apache-2.0"

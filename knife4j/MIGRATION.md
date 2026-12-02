@@ -20,11 +20,11 @@ With:
 <dependency>
   <groupId>com.baizhukui</groupId>
   <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>
-  <version>5.9.1</version>
+  <version>5.9.2</version>
 </dependency>
 ```
 
-The example uses current Java `5.9.1`.
+The example uses current Java `5.9.2`.
 
 ## Compatibility
 

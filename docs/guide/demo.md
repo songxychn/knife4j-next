@@ -30,13 +30,13 @@ Demo 镜像由正式 Java Release 核验后通过 `.github/workflows/deploy-demo
 
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
-| Spring Boot | `4.1.3` | 当前源码通过 Boot BOM 显式声明；已发布 `5.9.1` 为 `4.1.2` |
+| Spring Boot | `4.1.3` | 当前源码通过 Boot BOM 显式声明；自 `5.9.2` 起由 `4.1.2` 升级为 `4.1.3` |
 | Jackson | 2：`2.22.4`；3：`3.1.8` | 当前源码优先导入两条 Jackson BOM |
-| knife4j starter | `knife4j-openapi3-boot4-spring-boot-starter` | 本仓库 `5.9.1` |
+| knife4j starter | `knife4j-openapi3-boot4-spring-boot-starter` | 本仓库 `5.9.2` |
 | JDK | 17 | Dockerfile base image `eclipse-temurin:17-jre-alpine` |
-| springdoc-openapi | `3.1.1` | 当前源码由 starter 管理；已发布 `5.9.1` 为 `3.0.3` |
+| springdoc-openapi | `3.1.1` | 由 starter 管理（自 `5.9.2` 起由 `3.0.3` 升级为 `3.1.1`） |
 
-Jackson 修复自 `5.7.10` 起提供；当前源码进一步升级到 Boot `4.1.3` 与 springdoc `3.1.1`，尚未发布，不代表已发布 `5.9.1` Maven 包或线上 Demo 已切换。`5.7.9` 及更早 Maven 包不包含这些 Jackson 修复。
+Jackson 修复自 `5.7.10` 起提供，`5.9.2` 进一步将 Boot4 线升级至 Spring Boot `4.1.3` 与 springdoc `3.1.1`。`5.7.9` 及更早 Maven 包不包含这些 Jackson 修复。
 
 ### 展示了什么
 
@@ -106,7 +106,7 @@ docker run --rm -p 8080:8080 \
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
 | Spring Boot | `2.7.18` | 由根 pom `knife4j-spring-boot.version` 管理 |
-| knife4j starter | `knife4j-openapi2-spring-boot-starter` | 本仓库 `5.9.1` |
+| knife4j starter | `knife4j-openapi2-spring-boot-starter` | 本仓库 `5.9.2` |
 | JDK | 8 | Dockerfile base image `eclipse-temurin:8-jre-alpine` |
 | springfox | `2.10.5` | Swagger 2 注解解析 |
 

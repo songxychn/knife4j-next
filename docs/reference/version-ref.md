@@ -8,6 +8,7 @@ title: 版本对照
 
 | knife4j-next 版本 | Spring Boot 2.x | Spring Boot 3.x | Spring Boot 4.x | 说明 |
 | --- | --- | --- | --- | --- |
+| `5.9.2` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | Boot4 依赖基线升级与传递依赖收敛；OAS 3.0 查询对象参数展开与非请求体 binary 类型展示对齐 |
 | `5.9.1` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
 | `5.9.0` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 声明式响应提取、调试布局和全局参数交互 |
 | `5.8.5` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 请求参数表显示 Schema 标题 |
@@ -62,7 +63,7 @@ title: 版本对照
 | `5.0.0` | ✅ 2.7.18 | ✅ 3.4.0 ~ 3.5.0 | ❌ | 首个正式稳定版本 |
 
 > knife4j-next 从 `5.0.0` 起采用独立 [SemVer](https://semver.org/lang/zh-CN/) 版本号，与上游 knife4j 版本号无关。
-> `5.9.1` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.1`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.1`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.1` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.1`。
+> `5.9.2` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.2`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.2`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.2` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.2`。
 
 ## 5.7.7 依赖更新
 
@@ -143,11 +144,11 @@ Java 修复文档 Basic Auth、Jackson 依赖、OAS3 定制器与 CORS 问题。
 
 共享 React UI 为静态资源启用内容哈希以防升级后新旧资源混用，并明确排序配置说明；适用于 Java `5.9.1` 与 Knife4x Go / Rust `0.12.1`。Java OAS2 Vue 3 UI 对齐上游 Vue 2 兼容行为、修复 Markdown 代码块转义并按需加载 Mermaid。详见[发布说明](../release-notes/)。
 
-## 待发布源码依赖更新
+## 5.9.2 依赖收敛与 OAS 3 调试修复
 
-以下变更在 `5.9.1` 基线上实施（[#1113](https://github.com/songxychn/knife4j-next/issues/1113)），尚未发布，不属于上方已发布版本记录。
+`5.9.2` 在 `5.9.1` 基线上升级 Boot4 依赖基线并收敛 starter 传递依赖（[#1113](https://github.com/songxychn/knife4j-next/issues/1113)、[#1114](https://github.com/songxychn/knife4j-next/pull/1114)），同时同步共享 React UI 的 OAS 3.0 查询对象参数展开与非请求体 `binary` 参数展示修复（适用于 Java `5.9.2` 与 Knife4x Go / Rust `0.12.2`）。详见[发布说明](../release-notes/)。
 
-| 依赖或编排项 | `5.9.1` 已发布基线 | 当前源码 |
+| 依赖或编排项 | `5.9.1` 基线 | `5.9.2` 发布基线 |
 | --- | --- | --- |
 | Spring Boot（Boot4 线） | `4.1.2` | `4.1.3` |
 | springdoc-openapi（Boot4 线） | `3.0.3` | `3.1.1`（与 Swagger Jakarta `2.2.55` 原生对齐） |
@@ -157,7 +158,7 @@ Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2
 
 ## 核心依赖版本
 
-以下为 `knife4j-next 5.9.1` 内部管理的依赖版本，用户一般不需要手动指定。
+以下为 `knife4j-next 5.9.2` 内部管理的依赖版本，用户一般不需要手动指定。
 
 ### Boot 2.x（非 Jakarta）线
 
@@ -186,15 +187,15 @@ Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2
 
 | 依赖 | 版本 |
 | --- | --- |
-| Spring Boot | `4.1.2` |
+| Spring Boot | `4.1.3` |
 | Spring Cloud | `2025.1.3`（Gateway 5.x） |
 | Jackson 2 BOM | `2.22.4` |
 | Jackson 3 BOM | `3.1.8` |
-| springdoc-openapi | `3.0.3` |
+| springdoc-openapi | `3.1.1` |
 | Swagger v3 models | `2.2.55` |
 | Servlet Jakarta API | `6.1.0` |
 
-> smoke-tests 中 `boot4-jakarta-app`、`boot4-gateway-app` 与 `boot4-aggregation-app` 使用 Boot `4.1.2`，通过验证。
+> smoke-tests 中 `boot4-jakarta-app`、`boot4-gateway-app` 与 `boot4-aggregation-app` 使用 Boot `4.1.3`，通过验证。
 
 ### 其他共享依赖
 
@@ -210,7 +211,8 @@ Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2
 
 | upstream 版本 | knife4j-next 版本 | 说明 |
 | --- | --- | --- |
-| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.1` | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
+| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.2` | Boot4 依赖基线升级与传递依赖收敛；OAS 3.0 查询对象参数展开与非请求体 binary 类型展示对齐 |
+| `4.5.0` | `5.9.1` | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
 | `4.5.0` | `5.9.0` | OAS3 声明式响应提取、调试布局和全局参数交互 |
 | `4.5.0` | `5.8.5` | OAS3 请求参数表显示 Schema 标题 |
 | `4.5.0` | `5.8.4` | Java 文档鉴权和 starter 修复、OAS3 Schema 属性标题显示 |
