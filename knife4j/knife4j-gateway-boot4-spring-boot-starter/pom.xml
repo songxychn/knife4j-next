@@ -19,7 +19,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Boot 4.1.2 still manages affected Jackson versions (CVE-2026-110879). -->
+            <!-- Keep Swagger's Jackson 2.22 line and Jackson 3 on patched defaults (CVE-2026-110879). -->
             <dependency>
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>

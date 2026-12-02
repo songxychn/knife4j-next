@@ -159,7 +159,7 @@ public class Boot4JakartaDocHttpSmokeTest {
         Assert.assertFalse(document.path("paths").path("/oas31/raw-binary").path("post").isMissingNode());
         Assert.assertFalse(document.path("paths").path("/oas31/multipart").path("post").isMissingNode());
         assertOas31MatrixContract(document);
-        assertMatchesOas31Fixture(document, "boot4-mvc-springdoc-3.0.3.json", port);
+        assertMatchesOas31Fixture(document, "boot4-mvc-springdoc-3.1.1.json", port);
     }
 
     @Test
@@ -412,7 +412,7 @@ public class Boot4JakartaDocHttpSmokeTest {
         Assert.assertEquals("string", requestProperties.path("nullableName").path("type").path(0).asText());
         Assert.assertEquals("null", requestProperties.path("nullableName").path("type").path(1).asText());
         Assert.assertEquals("matrix", requestProperties.path("nullableName").path("examples").path(0).asText());
-        Assert.assertFalse("springdoc 3.0.3 keeps Object metadata typeless in OAS 3.1",
+        Assert.assertFalse("springdoc 3.1.1 keeps Object metadata typeless in OAS 3.1",
                 requestProperties.path("metadata").has("type"));
         Assert.assertEquals("stable", requestProperties.path("mode").path("const").asText());
         Assert.assertEquals("stable", requestProperties.path("mode").path("examples").path(0).asText());

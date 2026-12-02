@@ -50,6 +50,17 @@ public class Boot4AggregationDocHttpSmokeTest {
     }
 
     @Test
+    public void shouldAlignBoot4AggregationRuntimeDependencies() {
+        Assert.assertEquals("4.1.3", org.springframework.boot.SpringBootVersion.getVersion());
+        Assert.assertEquals("3.1.1", org.springdoc.core.utils.SpringDocUtils.class.getPackage().getImplementationVersion());
+        Assert.assertNotNull("Jakarta Validation 3.1 schema must remain on classpath",
+                jakarta.validation.Validation.class.getClassLoader().getResource("validation-configuration-3.1.xsd"));
+        String commonsLoggingVersion = org.apache.commons.logging.LogFactory.class.getPackage().getImplementationVersion();
+        Assert.assertTrue("Spring 7 requires commons-logging 1.3.x instead of httpclient's 1.2, got: " + commonsLoggingVersion,
+                commonsLoggingVersion != null && commonsLoggingVersion.startsWith("1.3."));
+    }
+
+    @Test
     public void shouldServeDocHtmlAndDiskSwaggerConfigOnBoot4Aggregation() throws IOException {
         context = new SpringApplicationBuilder(TestAggregationApplication.class)
                 .web(WebApplicationType.SERVLET)
