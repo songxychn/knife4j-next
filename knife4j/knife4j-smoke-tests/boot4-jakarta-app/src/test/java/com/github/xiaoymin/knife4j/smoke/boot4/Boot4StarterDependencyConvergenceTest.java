@@ -44,7 +44,8 @@ public class Boot4StarterDependencyConvergenceTest {
 
     @Test
     public void shouldUseAlignedBoot4SpringdocSwaggerAndJakartaValidationRuntime() {
-        Assert.assertEquals("4.1.3", SpringBootVersion.getVersion());
+        Assert.assertEquals(System.getProperty("knife4j.expected.boot4.version", "4.1.3"),
+                SpringBootVersion.getVersion());
         Assert.assertEquals("3.1.1", SpringDocUtils.class.getPackage().getImplementationVersion());
 
         Schema<?> durationSchema = PrimitiveType.fromType(Duration.class).createProperty();
@@ -61,6 +62,11 @@ public class Boot4StarterDependencyConvergenceTest {
 
     @Test
     public void boot4StarterPomsMustExcludeConflictingTransitiveArtifacts() throws Exception {
+        Path rootPom = resolveRootPom();
+        assertRootProperty(rootPom, "knife4j-spring-boot4.version", "4.1.3");
+        assertRootProperty(rootPom, "knife4j-springdoc-openapi-boot4.version", "3.1.1");
+        assertRootProperty(rootPom, "knife4j-swagger-models-v3-boot4.version", "2.2.55");
+
         Path webmvcStarterPom = resolveRepoPom("knife4j-openapi3-boot4-spring-boot-starter");
         assertDependencyExclusions(webmvcStarterPom,
                 "com.fasterxml.jackson.dataformat", "jackson-dataformat-yaml",
@@ -98,6 +104,16 @@ public class Boot4StarterDependencyConvergenceTest {
                 "com.fasterxml.jackson.datatype:jackson-datatype-jsr310");
     }
 
+    private static Path resolveRootPom() {
+        Path candidate = Paths.get("..", "..", "pom.xml").normalize();
+        if (Files.isRegularFile(candidate)) {
+            return candidate;
+        }
+        Path fromRepoRoot = Paths.get("knife4j", "pom.xml").normalize();
+        Assert.assertTrue("Root POM not found", Files.isRegularFile(fromRepoRoot));
+        return fromRepoRoot;
+    }
+
     private static Path resolveRepoPom(String moduleName) {
         Path candidate = Paths.get("..", "..", moduleName, "pom.xml").normalize();
         if (Files.isRegularFile(candidate)) {
@@ -106,6 +122,15 @@ public class Boot4StarterDependencyConvergenceTest {
         Path fromRepoRoot = Paths.get("knife4j", moduleName, "pom.xml").normalize();
         Assert.assertTrue("Starter POM not found for " + moduleName, Files.isRegularFile(fromRepoRoot));
         return fromRepoRoot;
+    }
+
+    private static void assertRootProperty(Path rootPomPath, String propertyName, String expectedValue) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        Document doc = factory.newDocumentBuilder().parse(rootPomPath.toFile());
+        Element propertiesElement = firstDirectChild(doc.getDocumentElement(), "properties");
+        Assert.assertNotNull("Missing <properties> in " + rootPomPath, propertiesElement);
+        Assert.assertEquals(expectedValue, childText(propertiesElement, propertyName));
     }
 
     private static void assertDependencyExclusions(
