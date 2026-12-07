@@ -1,6 +1,6 @@
 {
   "repository": "songxychn/knife4j-next",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "points": [
     {
       "date": "2026-04-23",
@@ -693,6 +693,10 @@
     {
       "date": "2026-12-06",
       "stars": 109
+    },
+    {
+      "date": "2026-12-07",
+      "stars": 110
     }
   ]
 }
