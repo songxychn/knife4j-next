@@ -188,43 +188,36 @@ export default {
 };
 </script>
 <style lang="less" scoped>
-@ColHeaderSize: 16px;
-@ColTopHeight: 3px;
-
 .swaggermododel {
-  width: 98%;
-  margin: 20px auto;
+  padding: 16px 20px 24px;
+  width: 100%;
 }
 
 .ant-collapse {
-  .panel-info {
-    font-size: @ColHeaderSize;
-    background: #bce8f1;
-    margin-top: @ColTopHeight;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: transparent;
+  border: 0;
 
-  .panel-default {
-    font-size: @ColHeaderSize;
-    background: #ddd;
-    margin-top: @ColTopHeight;
-  }
+  :deep(.ant-collapse-item) {
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--k4j-border, #e2e8f0) !important;
+    border-radius: 8px !important;
 
-  .panel-danger {
-    font-size: @ColHeaderSize;
-    background: #ebccd1;
-    margin-top: @ColTopHeight;
-  }
+    .ant-collapse-header {
+      padding: 10px 14px;
+      font-family: var(--k4j-font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--k4j-text-primary, #0f172a);
+      background: var(--k4j-bg-subtle, #f8fafc);
+    }
 
-  .panel-success {
-    font-size: @ColHeaderSize;
-    background: #d6e9c6;
-    margin-top: @ColTopHeight;
-  }
-
-  .panel-warning {
-    font-size: @ColHeaderSize;
-    background: #faebcc;
-    margin-top: @ColTopHeight;
+    .ant-collapse-content {
+      border-top: 1px solid var(--k4j-border, #e2e8f0);
+    }
   }
 }
 </style>

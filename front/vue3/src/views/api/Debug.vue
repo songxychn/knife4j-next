@@ -2,44 +2,41 @@
   <div class="knife4j-debug">
     <a-spin tip="Loading..." :spinning="debugLoading">
       <div class="spin-content">
-        <a-row>
-          <a-col :class="'knife4j-debug-api-' + debugMethodType.toLowerCase()" :span="24">
-            <a-input-group compact>
-              <span v-if="api.securityFlag" class="knife4j-api-summary-method">
-                <UnlockOutlined style="font-size:16px;" />
-              </span>
-              <a-input :style="debugUrlStyle" :value="debugUrl" @change="debugUrlChange" >
-                <template #addonBefore>
-                  <a-select v-model:value="debugMethodType" style="width: 110px">
-                    <a-select-option value="GET">GET</a-select-option>
-                    <a-select-option value="POST">POST</a-select-option>
-                    <a-select-option value="PUT">PUT</a-select-option>
-                    <a-select-option value="PATCH">PATCH</a-select-option>
-                    <a-select-option value="DELETE">DELETE</a-select-option>
-                    <a-select-option value="COPY">COPY</a-select-option>
-                    <a-select-option value="HEAD">HEAD</a-select-option>
-                    <a-select-option value="OPTIONS">OPTIONS</a-select-option>
-                    <a-select-option value="LINK">LINK</a-select-option>
-                    <a-select-option value="UNLINK">UNLINK</a-select-option>
-                    <a-select-option value="PURGE">PURGE</a-select-option>
-                  </a-select>
-                </template>
-              </a-input>
-
-              <a-button class="knife4j-api-send" type="primary" @click="sendRestfulApi">{{$t('debug.send')}}</a-button>
-              <a-button v-if="enableReloadCacheParameter" @click="reloadCacheParameter">刷新变量</a-button>
-              <a-button @click="resetCacheParameter" >重置</a-button>
-            </a-input-group>
-          </a-col>
-        </a-row>
+        <div class="knife4j-debug-request-bar" :class="'knife4j-debug-api-' + debugMethodType.toLowerCase()">
+          <span v-if="api.securityFlag" class="knife4j-debug-lock-pill" title="Authorized">
+            <UnlockOutlined style="font-size:15px;" />
+          </span>
+          <a-input class="knife4j-debug-url-input" :value="debugUrl" @change="debugUrlChange">
+            <template #addonBefore>
+              <a-select v-model:value="debugMethodType" style="width: 106px">
+                <a-select-option value="GET">GET</a-select-option>
+                <a-select-option value="POST">POST</a-select-option>
+                <a-select-option value="PUT">PUT</a-select-option>
+                <a-select-option value="PATCH">PATCH</a-select-option>
+                <a-select-option value="DELETE">DELETE</a-select-option>
+                <a-select-option value="COPY">COPY</a-select-option>
+                <a-select-option value="HEAD">HEAD</a-select-option>
+                <a-select-option value="OPTIONS">OPTIONS</a-select-option>
+                <a-select-option value="LINK">LINK</a-select-option>
+                <a-select-option value="UNLINK">UNLINK</a-select-option>
+                <a-select-option value="PURGE">PURGE</a-select-option>
+              </a-select>
+            </template>
+          </a-input>
+          <div class="knife4j-debug-actions">
+            <a-button class="knife4j-api-send" type="primary" @click="sendRestfulApi">{{ $t('debug.send') }}</a-button>
+            <a-button v-if="enableReloadCacheParameter" @click="reloadCacheParameter">刷新变量</a-button>
+            <a-button @click="resetCacheParameter">重置</a-button>
+          </div>
+        </div>
         <a-row class="knife4j-debug-tabs">
           <a-tabs defaultActiveKey="2">
             <a-tab-pane key="1">
               <template #tab>
                 <span>
-                  <a-tag color="red" v-if="headerCountFlag" class="knife4j-debug-param-count">{{
+                  <span v-if="headerCountFlag" class="knife4j-debug-param-count">{{
                       headerCount
-                  }}</a-tag><span>{{ $t('debug.headers') }}</span>
+                  }}</span><span>{{ $t('debug.headers') }}</span>
                 </span>
               </template>
               <a-table v-if="headerTableFlag" bordered size="small" :rowSelection="rowSelection" :columns="headerColumn"
@@ -245,8 +242,10 @@
                     </template>
                   </a-table>
                 </a-row>
-                <editor-debug-show style="margin-top:5px;" v-model:value="rawText" :mode="rawMode">
-                </editor-debug-show>
+                <div class="knife4j-editor-frame" style="margin-top:8px;width:100%;">
+                  <editor-debug-show v-model:value="rawText" :mode="rawMode">
+                  </editor-debug-show>
+                </div>
               </a-row>
             </a-tab-pane>
             <a-tab-pane v-if="enableAfterScript" key="3" tab="AfterScript">
@@ -255,7 +254,9 @@
                   target="_blank">参考文档</a>
               </a-row>
               <a-row>
-                <editor-script style="margin-top:5px;" v-model:value="rawScript"></editor-script>
+                <div class="knife4j-editor-frame" style="margin-top:8px;width:100%;">
+                  <editor-script v-model:value="rawScript"></editor-script>
+                </div>
               </a-row>
             </a-tab-pane>
           </a-tabs>

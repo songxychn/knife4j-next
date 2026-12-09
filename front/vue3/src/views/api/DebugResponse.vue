@@ -27,7 +27,7 @@
                   {{ $t('debug.response.download') }}</a-button>
               </div>
             </a-row>
-            <div :id="'responseEditorContent' + api.id" v-else>
+            <div :id="'responseEditorContent' + api.id" class="knife4j-editor-frame" style="width:100%;" v-else>
               <editor-debug-show @showDescription="showEditorFieldDescription" @debugEditorChange="debugEditorChange"
                 :debugResponse="debugResponse" :value="responseContent.text" :mode="responseContent.mode">
               </editor-debug-show>

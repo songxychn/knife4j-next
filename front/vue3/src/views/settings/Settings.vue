@@ -310,23 +310,14 @@ export default {
 
 <style scoped>
 .settingConfig {
-  width: 98%;
-  margin: 10px auto;
-}
-
-.settingConfig .gptips {
-  color: #31708f;
-  background-color: #d9edf7;
-  border-color: #bce8f1;
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  padding: 0 20px;
+  width: 100%;
+  margin: 12px auto;
 }
 
 .content-line {
-  height: 50px;
-  line-height: 50px;
+  height: 46px;
+  line-height: 46px;
 }
 
 .divider {

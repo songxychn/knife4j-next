@@ -1,47 +1,37 @@
 <template>
   <div class="document">
     <div style="width: 100%">
-      <a-row type="flex" class="knife4j-api-title">
-        <a-col :flex="18">
+      <div class="knife4j-operation-heading">
+        <h4 class="knife4j-operation-title">
           <span v-if="api.deprecated" class="knife4j-menu-api-deprecated">
             {{ api.summary }}
           </span>
           <span v-else>
             {{ api.summary }}
           </span>
-        </a-col>
+        </h4>
+        <div class="knife4j-operation-actions">
           <!-- 复制接口 -->
-        <a-col :flex="2" :id="'btnCopyMethod' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copyMethod')"></a-col>
+          <span :id="'btnCopyMethod' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copyMethod')"></span>
           <!-- 复制文档 -->
-        <a-col :flex="2" :id="'btnCopyMarkdown' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copy')"></a-col>
+          <span :id="'btnCopyMarkdown' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copy')"></span>
           <!-- 复制地址 -->
-        <a-col :flex="2" :id="'btnCopyAddress' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copyHash')"></a-col>
-      </a-row>
-      <a-row :class="'knife4j-api-' + api.methodType.toLowerCase()">
-        <div class="knife4j-api-summary">
-          <span class="knife4j-api-summary-method">
-            <UnlockOutlined v-if="api.securityFlag" style="font-size:16px;" />
-            {{ api.methodType }}
-          </span>
-          <span class="knife4j-api-summary-path">{{ api.showUrl }}</span>
+          <span :id="'btnCopyAddress' + api.id" class="knife4j-api-copy-address" v-html="$t('doc.copyHash')"></span>
         </div>
-      </a-row>
-      <a-row class="knife4j-api-row">
-        <a-col :span="12">
-          <a-row>
-              <!-- 请求数据类型 -->
-            <a-col class="api-basic-title" :span="6" v-html="$t('doc.produces')"></a-col>
-            {{ contentType }}
-          </a-row>
-        </a-col>
-        <a-col :span="12">
-          <a-row>
-              <!-- 响应数据类型 -->
-            <a-col class="api-basic-title" :span="6" v-html="$t('doc.consumes')"></a-col>
-            {{ api.produces }}
-          </a-row>
-        </a-col>
-      </a-row>
+      </div>
+      <div class="knife4j-endpoint-bar">
+        <div class="knife4j-endpoint-main">
+          <http-method-badge :method="api.methodType" />
+          <span v-if="api.securityFlag" class="knife4j-endpoint-lock" title="Authorized">
+            <UnlockOutlined />
+          </span>
+          <span class="knife4j-endpoint-path">{{ api.showUrl }}</span>
+        </div>
+        <div class="knife4j-endpoint-meta">
+          <span><span v-html="$t('doc.produces')"></span>: <code>{{ contentType }}</code></span>
+          <span><span v-html="$t('doc.consumes')"></span>: <code>{{ Array.isArray(api.produces) ? api.produces.join(', ') : api.produces }}</code></span>
+        </div>
+      </div>
     </div>
     <!-- <a-divider class="divider" /> -->
     <div v-if="api.author">
@@ -57,29 +47,33 @@
     <!--请求示例-->
     <div v-if="api.requestValue">
       <div class="api-title" v-html="$t('doc.requestExample')"></div>
-      <editor-show :value="api.requestValue" :xmlMode="api.xmlRequest"></editor-show>
+      <div class="knife4j-editor-frame">
+        <editor-show :value="api.requestValue" :xmlMode="api.xmlRequest"></editor-show>
+      </div>
     </div>
-      <!-- 请求参数 -->
-    <div class="api-title" v-html="$t('doc.params')"></div>
-    <a-table :defaultExpandAllRows="expanRows" :columns="columns" :dataSource="reqParameters" rowKey="id" size="small"
-      :pagination="page">
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'description'">
-          <span v-html="record.description"></span>
-          <span v-if="record.example">,<span v-html="$t('doc.example')"></span>({{ record.example }})</span>
+    <!-- 请求参数（无参数时隐藏空表格） -->
+    <div v-if="reqParameters && reqParameters.length > 0">
+      <div class="api-title" v-html="$t('doc.params')"></div>
+      <a-table bordered :defaultExpandAllRows="expanRows" :columns="columns" :dataSource="reqParameters" rowKey="id" size="small"
+        :pagination="page">
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.dataIndex === 'description'">
+            <span v-html="record.description"></span>
+            <span v-if="record.example">,<span v-html="$t('doc.example')"></span>({{ record.example }})</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'in'">
+            <span :class="'knife4j-request-' + record.in">{{ record.in }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'require'">
+            <span v-if="record.require" style="color:#dc2626;font-weight:600">{{ record.require.toLocaleString() }}</span>
+            <span v-else style="color:#64748b">{{ record.require.toLocaleString() }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'type'">
+            <data-type :text="record.type" :record="record"></data-type>
+          </template>
         </template>
-        <template v-else-if="column.dataIndex === 'in'">
-          <span :class="'knife4j-request-' + record.in">{{ record.in }}</span>
-        </template>
-        <template v-else-if="column.dataIndex === 'require'">
-          <span v-if="record.require" style="color:red">{{ record.require.toLocaleString() }}</span>
-          <span v-else>{{ record.require.toLocaleString() }}</span>
-        </template>
-        <template v-else-if="column.dataIndex === 'type'">
-          <data-type :text="record.type" :record="record"></data-type>
-        </template>
-      </template>
-    </a-table>
+      </a-table>
+    </div>
     <div v-if="responseCodeDisplayStatus">
         <!-- 响应状态 -->
       <div class="api-title" v-html="$t('doc.response')"></div>
@@ -121,7 +115,7 @@
           </a-table>
             <!-- 响应示例 -->
           <div class="api-title" v-html="$t('doc.responseExample')"></div>
-          <a-row :id="'knife4jDocumentShowEditor' + api.id + resp.code" style="display: block">
+          <a-row :id="'knife4jDocumentShowEditor' + api.id + resp.code" class="knife4j-editor-frame" style="display: block">
             <editor-show @showDescription="showResponseEditFieldDescription" :value="
               resp.responseBasicType ? resp.responseText : resp.responseValue
             "></editor-show>
@@ -153,7 +147,7 @@
        </a-table>
        <div class="api-title" v-html="$t('doc.responseExample')">
        </div>
-       <a-row :id="'knife4jDocumentShowEditor' + api.id" style="display: block">
+       <a-row :id="'knife4jDocumentShowEditor' + api.id" class="knife4j-editor-frame" style="display: block">
          <editor-show @showDescription="showResponseEditFieldDescription" :value="
            multipData.responseBasicType
              ? multipData.responseText
@@ -184,12 +178,14 @@
  import { useI18n } from 'vue-i18n'
  import { message } from 'ant-design-vue'
  import { UnlockOutlined } from '@ant-design/icons-vue'
+ import HttpMethodBadge from '@/components/common/HttpMethodBadge.vue'
 
  export default {
    name: "Document",
    components: {
      editor: VAceEditor,
      UnlockOutlined,
+     HttpMethodBadge,
      "DataType": defineAsyncComponent(() => import('./DataType.vue')),
      "EditorShow": defineAsyncComponent(() => import('./EditorShow.vue'))
    },
@@ -936,10 +932,15 @@
  }
 
  .api-body-desc {
-   padding: 10px;
-   min-height: 35px;
+   padding: 10px 14px;
+   min-height: 34px;
    box-sizing: border-box;
-   border: 1px solid #e8e8e8;
+   font-size: 13px;
+   line-height: 1.65;
+   color: var(--k4j-text-secondary, #475569);
+   background: var(--k4j-bg-subtle, #f8fafc);
+   border: 1px solid var(--k4j-border, #e2e8f0);
+   border-radius: 8px;
  }
 
  .ant-card-body {
@@ -947,14 +948,26 @@
  }
 
  .api-title {
-   margin-top: 12px;
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-top: 16px;
    margin-bottom: 8px;
-   font-size: 16px;
+   font-size: 14px;
    font-weight: 600;
-   height: 24px;
-   line-height: 24px;
-   border-left: 4px solid #00ab6d;
-   text-indent: 8px;
+   color: var(--k4j-text-primary, #0f172a);
+   height: 22px;
+   line-height: 22px;
+
+   &::before {
+     content: '';
+     display: inline-block;
+     width: 3px;
+     height: 14px;
+     background: var(--k4j-accent, #2563eb);
+     border-radius: 999px;
+     flex: 0 0 auto;
+   }
  }
 
  .content-line {

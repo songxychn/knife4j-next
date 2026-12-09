@@ -1,43 +1,26 @@
-
 .globalFooter {
-  // reset.css uses 1.15; preserve the footer's previous inherited line height.
-  line-height: 1.5715;
-  padding: 0 16px;
-  /* margin: 25px 0 24px 0; */
-  margin: 14px 0 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--k4j-footer-height, 28px);
+  padding: 4px 16px;
+  margin: 0;
   text-align: center;
-  color: gray;
+  color: var(--k4j-text-muted, #64748b);
+  background: #fafafa;
+  border-top: 1px solid var(--k4j-border-subtle, #edf2f7);
 
   a {
-    color: gray;
-  }
-
-  .links {
-    margin-bottom: 8px;
-
-    a {
-      color: @text-color-secondary;
-      transition: all 0.3s;
-
-      &:not(:last-child) {
-        margin-right: 40px;
-      }
-
-      &:hover {
-        color: @text-color;
-      }
-    }
+    color: var(--k4j-text-secondary, #475569);
   }
 
   .copyright {
-    font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
-    color: @text-color-secondary;
-    font-size: 16px;
+    color: var(--k4j-text-muted, #64748b);
+    font-size: 12px;
+    line-height: 1.4;
 
     .anticon {
       display: inline-block;
     }
   }
-
-
 }
