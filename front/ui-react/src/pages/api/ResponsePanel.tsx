@@ -18,6 +18,7 @@ import type { BuiltRequest } from 'knife4j-core';
 import type { MenuOperation, SwaggerDoc } from '../../types/swagger';
 import type { CookieParameterSource } from './cookieParameterSource';
 import { DEBUG_PANEL_DEFAULT_MAX_HEIGHT, DEBUG_PANEL_MAX_HEIGHT, DEBUG_PANEL_MIN_HEIGHT } from './debugPanelLayout';
+import { METHOD_COLORS } from './apiDebugShared';
 import { buildPreviewCurl } from './requestPreviewBuild';
 import ResponseJsonViewer from './ResponseJsonViewer';
 import { formatSseEventTime } from './sseEventTime';
@@ -133,16 +134,6 @@ function sequentialTerminationLabel(termination: Oas32SequentialTermination | un
 
 const statusColor = (status: number) => (status < 300 ? 'green' : status < 400 ? 'orange' : 'red');
 
-const METHOD_COLORS: Record<string, string> = {
-  GET: 'green',
-  POST: 'blue',
-  PUT: 'orange',
-  DELETE: 'red',
-  PATCH: 'purple',
-  HEAD: 'cyan',
-  OPTIONS: 'default',
-};
-
 /** Extract the schema of the first 2xx response from the operation. */
 function firstSuccessResponseSchema(
   operation?: MenuOperation,
@@ -179,10 +170,11 @@ function diagnosticStatusAttr(
 }
 
 const preStyle: React.CSSProperties = {
-  background: '#f6f8fa',
+  background: '#f8fafc',
+  border: '1px solid #e2e8f0',
   padding: 12,
-  borderRadius: 4,
-  fontSize: 13,
+  borderRadius: 8,
+  fontSize: 12.5,
   maxHeight: DEBUG_PANEL_DEFAULT_MAX_HEIGHT,
   overflow: 'auto',
   margin: 0,
@@ -192,14 +184,16 @@ const preStyle: React.CSSProperties = {
 };
 
 const streamLogBaseStyle: React.CSSProperties = {
-  background: '#0d1117',
-  borderRadius: 4,
-  padding: '8px 12px',
+  background: '#f8fafc',
+  border: '1px solid #e2e8f0',
+  borderRadius: 8,
+  padding: '6px 12px',
   maxHeight: DEBUG_PANEL_DEFAULT_MAX_HEIGHT,
   overflowY: 'auto',
-  fontFamily: "Menlo, Monaco, Consolas, 'Courier New', monospace",
-  fontSize: 12,
-  lineHeight: 1.6,
+  fontFamily: 'var(--k4j-font-mono)',
+  fontSize: 12.5,
+  lineHeight: 1.65,
+  color: '#0f172a',
   boxSizing: 'border-box',
 };
 
@@ -389,9 +383,9 @@ export default function ResponsePanel({
               }
             >
               {sequentialStream.items.length === 0 ? (
-                <span style={{ color: '#8b949e' }}>{t('apiDebug.sequential.waiting')}</span>
+                <span style={{ color: '#64748b' }}>{t('apiDebug.sequential.waiting')}</span>
               ) : (
-                sequentialStream.items.map((item) => (
+                sequentialStream.items.map((item, idx) => (
                   <div
                     key={item.index}
                     data-sequential-item={item.index}
@@ -400,17 +394,29 @@ export default function ResponsePanel({
                       display: 'grid',
                       gridTemplateColumns: '44px 96px 140px minmax(0, 1fr) 28px',
                       columnGap: 12,
-                      alignItems: 'start',
-                      borderBottom: '1px solid #21262d',
-                      padding: '2px 0',
+                      alignItems: 'center',
+                      borderBottom: idx < sequentialStream.items.length - 1 ? '1px solid #eef2f6' : 'none',
+                      padding: '5px 2px',
                     }}
                   >
-                    <span style={{ color: '#8b949e', textAlign: 'right', userSelect: 'none' }}>#{item.index + 1}</span>
-                    <span style={{ color: '#8b949e', userSelect: 'none' }}>{formatSseEventTime(item.timestamp)}</span>
+                    <span
+                      style={{
+                        color: '#64748b',
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
+                        textAlign: 'right',
+                        userSelect: 'none',
+                      }}
+                    >
+                      #{item.index + 1}
+                    </span>
+                    <span style={{ color: '#64748b', fontVariantNumeric: 'tabular-nums', userSelect: 'none' }}>
+                      {formatSseEventTime(item.timestamp)}
+                    </span>
                     <Tag color={sequentialSchemaColor(item.itemSchema)} style={{ marginInlineEnd: 0 }}>
                       {t(sequentialItemSchemaLabel(item.itemSchema))}
                     </Tag>
-                    <span style={{ color: '#e6edf3', wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
+                    <span style={{ color: '#0f172a', wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
                       {item.preview}
                     </span>
                     <Tooltip title={t('apiDebug.sequential.copyItem', { index: item.index + 1 })}>
@@ -419,7 +425,7 @@ export default function ResponsePanel({
                         icon={<CopyOutlined />}
                         onClick={() => handleCopySequentialItem(item.preview)}
                         size="small"
-                        style={{ color: '#8b949e', height: 24, padding: 0, width: 24 }}
+                        style={{ color: '#64748b', height: 24, padding: 0, width: 24 }}
                         type="text"
                       />
                     </Tooltip>
@@ -463,7 +469,7 @@ export default function ResponsePanel({
               }
             >
               {sseEvents.length === 0 ? (
-                <span style={{ color: '#8b949e' }}>{t('apiDebug.sse.waiting')}</span>
+                <span style={{ color: '#64748b' }}>{t('apiDebug.sse.waiting')}</span>
               ) : (
                 sseEvents.map((ev, i) => (
                   <div
@@ -472,21 +478,33 @@ export default function ResponsePanel({
                       display: 'grid',
                       gridTemplateColumns: '44px 96px minmax(0, 1fr) 28px',
                       columnGap: 12,
-                      alignItems: 'start',
-                      borderBottom: '1px solid #21262d',
-                      padding: '2px 0',
+                      alignItems: 'center',
+                      borderBottom: i < sseEvents.length - 1 ? '1px solid #eef2f6' : 'none',
+                      padding: '5px 2px',
                     }}
                   >
-                    <span style={{ color: '#8b949e', textAlign: 'right', userSelect: 'none' }}>#{i + 1}</span>
-                    <span style={{ color: '#8b949e', userSelect: 'none' }}>{formatSseEventTime(ev.timestamp)}</span>
-                    <span style={{ color: '#e6edf3', wordBreak: 'break-all' }}>{ev.data}</span>
+                    <span
+                      style={{
+                        color: '#64748b',
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
+                        textAlign: 'right',
+                        userSelect: 'none',
+                      }}
+                    >
+                      #{i + 1}
+                    </span>
+                    <span style={{ color: '#64748b', fontVariantNumeric: 'tabular-nums', userSelect: 'none' }}>
+                      {formatSseEventTime(ev.timestamp)}
+                    </span>
+                    <span style={{ color: '#0f172a', wordBreak: 'break-all' }}>{ev.data}</span>
                     <Tooltip title={t('apiDebug.sse.copyEvent', { index: i + 1 })}>
                       <Button
                         aria-label={t('apiDebug.sse.copyEvent', { index: i + 1 })}
                         icon={<CopyOutlined />}
                         onClick={() => handleCopySseEvent(ev)}
                         size="small"
-                        style={{ color: '#8b949e', height: 24, padding: 0, width: 24 }}
+                        style={{ color: '#64748b', height: 24, padding: 0, width: 24 }}
                         type="text"
                       />
                     </Tooltip>

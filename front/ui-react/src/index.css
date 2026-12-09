@@ -1,16 +1,138 @@
 :root {
+  --k4j-font-sans:
+    -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI',
+    Roboto, sans-serif;
+  --k4j-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --k4j-bg-canvas: #f8fafc;
+  --k4j-bg-sider: #f8fafc;
+  --k4j-bg-surface: #ffffff;
+  --k4j-bg-subtle: #f8fafc;
+  --k4j-bg-muted: #f1f5f9;
+  --k4j-border: #e2e8f0;
+  --k4j-border-subtle: #eef2f6;
+  --k4j-text-primary: #0f172a;
+  --k4j-text-secondary: #475569;
+  --k4j-text-tertiary: #64748b;
+  --k4j-primary: #2563eb;
+  --k4j-primary-hover: #1d4ed8;
+  --k4j-primary-soft: #eff6ff;
+  --k4j-radius-sm: 6px;
+  --k4j-radius-md: 8px;
+  --k4j-radius-lg: 12px;
+  --k4j-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --k4j-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 body {
   margin: 0;
+  font-family: var(--k4j-font-sans);
+  color: var(--k4j-text-primary);
+  background-color: var(--k4j-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+code,
+pre,
+.ant-typography code {
+  font-family: var(--k4j-font-mono);
+}
+
+.ant-typography code {
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 0.88em;
+  background: var(--k4j-bg-muted);
+  border: 1px solid var(--k4j-border);
+  border-radius: 5px;
+  color: var(--k4j-text-primary);
+}
+
+.knife4j-home-hero code,
+.knife4j-home-hero .ant-typography code {
+  padding: 2px 7px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  color: #0f172a;
+}
+
+/* Unified HTTP Method Badge */
+.knife4j-method-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  font-family: var(--k4j-font-mono);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.knife4j-method-badge-tab {
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.knife4j-method-badge-sidebar {
+  width: 50px;
+  height: 19px;
+  padding: 0 4px;
+  margin-right: 7px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  overflow: hidden;
+}
+
+.knife4j-method-badge-sm {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.knife4j-method-badge-md {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* App Shell & Navigation */
 .knife4j-app-layout {
   min-height: 100dvh;
+  background: var(--k4j-bg-surface);
+}
+
+.knife4j-app-sider.ant-layout-sider {
+  background: var(--k4j-bg-sider) !important;
+  border-right: 1px solid var(--k4j-border);
+}
+
+.knife4j-main-layout.ant-layout {
+  background: var(--k4j-bg-surface);
+}
+
+.knife4j-main-header.ant-layout-header {
+  height: 44px;
+  line-height: 44px;
+  padding: 0 10px 0 6px;
+  background: var(--k4j-bg-surface);
+  border-bottom: 1px solid var(--k4j-border);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .knife4j-main-content {
   min-height: 0;
+  background: var(--k4j-bg-surface);
 }
 
 /* Width constraints also apply below the desktop region-scrolling breakpoint. */
@@ -28,6 +150,18 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--k4j-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.knife4j-header-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .knife4j-navigation {
@@ -35,31 +169,171 @@ body {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  background: var(--k4j-bg-sider);
+}
+
+.knife4j-brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--k4j-border);
+  color: var(--k4j-text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.knife4j-brand-bar-collapsed {
+  justify-content: center;
+  padding: 0;
+}
+
+.knife4j-brand-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  font-family: var(--k4j-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--k4j-primary);
+  background: var(--k4j-primary-soft);
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+}
+
+.knife4j-sider-controls {
+  padding: 10px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .knife4j-navigation > .ant-menu {
   min-height: 0;
+  background: transparent !important;
 }
 
-.knife4j-header-actions {
-  flex: 0 0 auto;
+.knife4j-sidebar-menu.ant-menu-light.ant-menu-inline {
+  padding: 2px 6px 12px;
+  border-inline-end: none !important;
 }
 
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-item,
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-submenu-title {
+  margin-block: 2px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.knife4j-sidebar-menu.ant-menu-light .knife4j-sidebar-api-tag > .ant-menu-submenu-title {
+  font-weight: 600;
+  color: var(--k4j-text-primary);
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-sub.ant-menu-inline {
+  background: transparent !important;
+}
+
+.knife4j-sidebar-menu .knife4j-sidebar-tool-item + .knife4j-sidebar-api-tag {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--k4j-border);
+}
+
+.knife4j-sidebar-count-pill {
+  margin-left: auto;
+  padding: 0 7px;
+  min-width: 20px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  font-family: var(--k4j-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--k4j-text-secondary);
+  background: #e2e8f0;
+  border-radius: 999px;
+}
+
+.knife4j-sidebar-search.ant-input-affix-wrapper {
+  background: var(--k4j-bg-surface);
+  border-color: var(--k4j-border);
+  border-radius: var(--k4j-radius-sm);
+  box-shadow: none;
+}
+
+.knife4j-sidebar-search.ant-input-affix-wrapper:hover,
+.knife4j-sidebar-search.ant-input-affix-wrapper-focused {
+  background: var(--k4j-bg-surface);
+  border-color: var(--k4j-primary);
+}
+
+/* Workspace Multi-Tabs Strip */
+.knife4j-workspace-tabs.ant-tabs > .ant-tabs-nav {
+  margin: 0;
+  padding: 6px 12px 0;
+  background: var(--k4j-bg-subtle);
+  border-bottom: 1px solid var(--k4j-border);
+}
+
+.knife4j-workspace-tabs.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab {
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  font-size: 12.5px;
+  color: var(--k4j-text-secondary);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.knife4j-workspace-tabs.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab:hover {
+  color: var(--k4j-text-primary);
+  background: rgba(226, 232, 240, 0.45);
+}
+
+.knife4j-workspace-tabs.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
+  background: var(--k4j-bg-surface);
+  border-color: var(--k4j-border);
+  color: var(--k4j-text-primary);
+  font-weight: 600;
+}
+
+.knife4j-workspace-tab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Home Overview */
 .knife4j-home {
   container: knife4j-home / inline-size;
+  max-width: 1360px;
+  margin: 0 auto;
 }
 
 .knife4j-home-stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 4px;
 }
 
 .knife4j-home-stat-content {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -77,38 +351,7 @@ body {
 }
 
 #knife4j-api-debug-page {
-  min-height: calc(100vh - 120px);
-}
-
-.knife4j-sidebar-search.ant-input-affix-wrapper {
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: none;
-}
-
-.knife4j-sidebar-search.ant-input-affix-wrapper:hover,
-.knife4j-sidebar-search.ant-input-affix-wrapper-focused {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: none;
-}
-
-.knife4j-sidebar-search .ant-input {
-  color: rgba(255, 255, 255, 0.88);
-  background: transparent;
-}
-
-.knife4j-sidebar-search .ant-input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.knife4j-sidebar-search .ant-input-clear-icon {
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.knife4j-sidebar-search .ant-input-clear-icon:hover {
-  color: rgba(255, 255, 255, 0.85);
+  min-height: calc(100vh - 140px);
 }
 
 .knife4j-logo-collapsed {
@@ -116,6 +359,7 @@ body {
   vertical-align: middle;
 }
 
+/* Resizable Sider & Table Column Handles */
 .react-resizable {
   position: relative;
 }
@@ -124,19 +368,27 @@ body {
   position: absolute;
   width: 8px;
   height: 100%;
-  right: 0;
+  right: -4px;
   bottom: 0;
   cursor: ew-resize;
   background: transparent;
-  z-index: 1;
+  z-index: 3;
 }
 
 .react-resizable-handle::after {
   content: '';
   position: absolute;
-  inset: 0 0 0 auto;
+  top: 0;
+  bottom: 0;
+  left: 3px;
   width: 2px;
-  background: rgba(0, 0, 0, 0.2);
+  background: transparent;
+  transition: background-color 0.16s ease;
+}
+
+.react-resizable-handle:hover::after,
+.react-resizable-handle:focus-visible::after {
+  background: var(--k4j-primary);
 }
 
 .ant-table-thead > tr > th.react-resizable {
@@ -159,58 +411,83 @@ body {
   top: 8px;
   right: 3px;
   bottom: 8px;
-  width: 1px;
+  width: 1.5px;
   background: transparent;
   transition: background 0.16s ease;
 }
 
 .ant-table-thead > tr > th.react-resizable:hover .knife4j-schema-resize-handle::after,
 .knife4j-schema-resize-handle:hover::after {
-  background: #1677ff;
+  background: var(--k4j-primary);
 }
 
+/* Operation View Mode Bar (Segmented Top Capsule Tabs) */
 .knife4j-workspace-operation.ant-tabs > .ant-tabs-nav {
   margin-bottom: 0;
 }
 
 .knife4j-operation-tabs.ant-tabs {
-  min-height: calc(100vh - 176px);
+  min-height: calc(100vh - 120px);
   margin: 0;
 }
 
-.knife4j-operation-tabs.ant-tabs-left > .ant-tabs-nav {
-  min-width: 104px;
-  margin-right: 0;
-  background: #fafafa;
-  border-right: 1px solid #f0f0f0;
-}
-
-.knife4j-operation-tabs.ant-tabs-left > .ant-tabs-nav .ant-tabs-tab {
-  min-height: 44px;
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav {
   margin: 0;
-  padding: 11px 16px;
-  justify-content: flex-start;
+  padding: 8px 20px;
+  background: var(--k4j-bg-surface);
+  border-bottom: 1px solid var(--k4j-border-subtle);
 }
 
-.knife4j-operation-tabs.ant-tabs-left > .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab {
-  margin-top: 0;
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav::before {
+  display: none;
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-nav-list {
+  padding: 3px;
+  gap: 2px;
+  background: var(--k4j-bg-muted);
+  border: 1px solid var(--k4j-border);
+  border-radius: 8px;
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab {
+  margin: 0 !important;
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--k4j-text-secondary);
+  transition: all 0.15s ease;
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab:hover {
+  color: var(--k4j-text-primary);
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active {
+  background: var(--k4j-bg-surface);
+  box-shadow: var(--k4j-shadow-xs);
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--k4j-primary);
+  font-weight: 600;
+}
+
+.knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
 }
 
 .knife4j-operation-tab-label {
   display: inline-flex;
-  min-width: 72px;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
 }
 
-.knife4j-operation-tabs.ant-tabs-left > .ant-tabs-body-holder {
+.knife4j-operation-tabs > .ant-tabs-body-holder {
   min-width: 0;
   overflow: auto;
-}
-
-.knife4j-operation-tabs.ant-tabs-left > .ant-tabs-body-holder > .ant-tabs-body > .ant-tabs-content {
-  padding-left: 0;
 }
 
 .knife4j-operation-tabs .ant-tabs-body,
@@ -222,36 +499,104 @@ body {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 16px;
+  padding: 16px 20px 24px;
 }
 
+/* Operation Documentation & Debug Surfaces */
 .knife4j-operation-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 16px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .knife4j-operation-heading > .ant-typography {
   min-width: 0;
   overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
+}
+
+.knife4j-endpoint-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 8px 0 14px;
+  background: var(--k4j-bg-subtle);
+  border: 1px solid var(--k4j-border);
+  border-radius: 9px;
+}
+
+.knife4j-endpoint-path {
+  font-family: var(--k4j-font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--k4j-text-primary);
+  word-break: break-all;
 }
 
 /* Constrain paragraphs, not containers that can also hold tables or code. */
 .knife4j-operation-description > .knife4j-markdown p {
-  max-width: 80ch;
+  max-width: 82ch;
+  color: var(--k4j-text-secondary);
+  line-height: 1.65;
 }
 
 .knife4j-operation-section-title.ant-typography {
-  margin: 18px 0 8px;
-  padding-left: 10px;
-  border-left: 3px solid #1677ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 10px !important;
+  padding: 0;
+  border-left: none;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--k4j-text-primary);
+}
+
+.knife4j-operation-section-title.ant-typography::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  border-radius: 99px;
+  background: var(--k4j-primary);
+}
+
+/* Refined Developer-Tool Tables */
+.knife4j-operation-content .ant-table-wrapper .ant-table {
+  border-radius: var(--k4j-radius-md);
+}
+
+.knife4j-operation-content .ant-table-wrapper .ant-table.ant-table-bordered > .ant-table-container {
+  border: 1px solid var(--k4j-border);
+  border-radius: var(--k4j-radius-md);
+  overflow: hidden;
+}
+
+.knife4j-operation-content .ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--k4j-bg-subtle);
+  color: var(--k4j-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--k4j-border);
+}
+
+.knife4j-operation-content .ant-table-wrapper .ant-table.ant-table-bordered .ant-table-thead > tr > th,
+.knife4j-operation-content .ant-table-wrapper .ant-table.ant-table-bordered .ant-table-tbody > tr > td {
+  border-inline-end: 1px solid var(--k4j-border-subtle);
+}
+
+.knife4j-operation-content .ant-table-wrapper .ant-table.ant-table-bordered .ant-table-thead > tr > th:last-child,
+.knife4j-operation-content .ant-table-wrapper .ant-table.ant-table-bordered .ant-table-tbody > tr > td:last-child {
+  border-inline-end: none;
 }
 
 .knife4j-debug-heading {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .knife4j-debug-request {
@@ -260,11 +605,13 @@ body {
 
 .knife4j-adaptive-code pre,
 .knife4j-adaptive-code .cm-editor {
-  border: 1px solid #e8edf3;
+  border: 1px solid var(--k4j-border);
+  border-radius: var(--k4j-radius-md);
+  overflow: hidden;
 }
 
 .knife4j-operation-content-code {
-  height: max(360px, calc(100dvh - 176px));
+  height: max(360px, calc(100dvh - 156px));
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -298,6 +645,18 @@ body {
 .knife4j-operation-content:has(#knife4j-api-debug-page) {
   height: 100%;
   min-height: 0;
+}
+
+/* Compact Status-Bar Footer */
+.knife4j-main-footer.ant-layout-footer {
+  padding: 5px 16px;
+  min-height: 28px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--k4j-text-tertiary);
+  background: var(--k4j-bg-subtle);
+  border-top: 1px solid var(--k4j-border);
 }
 
 .knife4j-footer-markdown p {
@@ -338,17 +697,8 @@ body {
 }
 
 @media (max-width: 800px) {
-  .knife4j-operation-tabs.ant-tabs-left > .ant-tabs-nav {
-    min-width: 88px;
-  }
-
-  .knife4j-operation-tabs.ant-tabs-left > .ant-tabs-nav .ant-tabs-tab {
-    padding: 10px 12px;
-  }
-
-  .knife4j-operation-tab-label {
-    min-width: 60px;
-    gap: 6px;
+  .knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav {
+    padding: 8px 12px;
   }
 
   .knife4j-operation-content {
@@ -394,7 +744,7 @@ body {
   }
 
   .knife4j-sidebar-menu.ant-menu-inline > .knife4j-sidebar-api-tag {
-    background: inherit;
+    background: var(--k4j-bg-sider);
   }
 
   /* Keep each title inside its own API group so the next group can push it away. */
@@ -402,7 +752,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: inherit;
+    background: var(--k4j-bg-sider);
   }
 
   .knife4j-main-layout.ant-layout {
@@ -449,11 +799,18 @@ body {
   }
 
   .knife4j-operation-tabs.ant-tabs {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     min-height: 0;
   }
 
-  .knife4j-operation-tabs.ant-tabs-left > .ant-tabs-body-holder {
+  .knife4j-operation-tabs > .ant-tabs-nav {
+    flex: 0 0 auto;
+  }
+
+  .knife4j-operation-tabs > .ant-tabs-body-holder {
+    flex: 1 1 auto;
     min-height: 0;
   }
 
@@ -525,7 +882,7 @@ body {
   display: block;
 }
 .knife4j-home-server-url {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--k4j-font-mono);
 }
 .knife4j-home-server .ant-alert {
   margin-top: 6px;

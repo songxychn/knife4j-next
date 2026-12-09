@@ -11,19 +11,10 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { DebugHistoryEntry } from './debugHistory';
 import { copyToClipboard } from '../../utils/clipboard';
+import { METHOD_COLORS } from './apiDebugShared';
 import RevealableValue from '../../components/RevealableValue';
 
 const { Text, Paragraph, Title } = Typography;
-
-const METHOD_COLORS: Record<string, string> = {
-  GET: 'green',
-  POST: 'blue',
-  PUT: 'orange',
-  DELETE: 'red',
-  PATCH: 'purple',
-  HEAD: 'cyan',
-  OPTIONS: 'default',
-};
 
 const PANEL_WIDTH = 280;
 const COLLAPSED_WIDTH = 36;

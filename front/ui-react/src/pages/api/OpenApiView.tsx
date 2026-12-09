@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { OperationModeLayout, useCurrentOperation } from './useCurrentOperation';
 import CodeBlock from './CodeBlock';
 import { copyToClipboard } from '../../utils/clipboard';
+import { useDelayedBoolean } from '../../utils/useDelayedBoolean';
 import { useExternalResources, useSchemaEngine } from '../../context/SchemaEngineContext';
 import {
   buildOperationOpenApiFilename,
@@ -59,6 +60,10 @@ export default function OpenApiView() {
     () => buildOpenApiViewState(swaggerDoc, operation, oas31Availability),
     [oas31Availability, operation, swaggerDoc],
   );
+  const isPortablePreparingNotice =
+    openApiState.status === 'ready' &&
+    (openApiState.notice?.kind === 'oas31-loading' || openApiState.notice?.kind === 'oas32-loading');
+  const showDelayedPortablePreparing = useDelayedBoolean(isPortablePreparingNotice, 260);
 
   if (loading) {
     return (
@@ -128,7 +133,7 @@ export default function OpenApiView() {
                 </Button>
               </Space>
             </div>
-          ) : openApiState.notice ? (
+          ) : openApiState.notice && (!isPortablePreparingNotice || showDelayedPortablePreparing) ? (
             <Alert
               type={isWarningNotice(openApiState.notice.kind) ? 'warning' : 'info'}
               showIcon

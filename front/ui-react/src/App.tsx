@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
 import { MenuFoldOutlined, MenuUnfoldOutlined, SettingOutlined } from '@ant-design/icons';
-import { Alert, Button, ConfigProvider, Dropdown, Drawer, Layout, MenuProps, Select, theme } from 'antd';
+import { Alert, Button, ConfigProvider, Dropdown, Drawer, Layout, MenuProps, Select } from 'antd';
+import HttpMethodBadge from './components/HttpMethodBadge';
 import enUSLocale from 'antd/locale/en_US';
 import jaJPLocale from 'antd/locale/ja_JP';
 import zhCNLocale from 'antd/locale/zh_CN';
@@ -104,13 +105,23 @@ function loadPersistedTabs(): { items: PersistedTab[]; activeKey: string } | nul
   }
 }
 
-const footerStyle: React.CSSProperties = {
-  textAlign: 'center',
-  fontSize: '14px',
-  color: '#595959',
-  backgroundColor: '#f0f2f5',
-  minHeight: '40px',
-};
+function renderWorkspaceTabTitle(key: string, label: string): React.ReactNode {
+  if (!isOperationRouteKey(key)) {
+    return <span className="knife4j-workspace-tab-title">{label}</span>;
+  }
+  const spaceIndex = label.indexOf(' ');
+  if (spaceIndex <= 0) {
+    return <span className="knife4j-workspace-tab-title">{label}</span>;
+  }
+  const method = label.slice(0, spaceIndex);
+  const summary = label.slice(spaceIndex + 1);
+  return (
+    <span className="knife4j-workspace-tab-title">
+      <HttpMethodBadge method={method} size="tab" preserveCase />
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{summary}</span>
+    </span>
+  );
+}
 
 // Inner component so it can use GroupProvider context
 const AppInner: React.FC = () => {
@@ -134,9 +145,6 @@ const AppInner: React.FC = () => {
   } = useGroup();
   const { t, i18n } = useTranslation();
   const { settings, setSetting } = useSettings();
-  const {
-    token: { colorBgContainer },
-  } = theme.useToken();
 
   /**
    * Initialize tab state from sessionStorage once on mount so that a page refresh keeps
@@ -489,7 +497,7 @@ const AppInner: React.FC = () => {
     ...item,
     label: (
       <Dropdown menu={{ items: buildContextMenuItems(item.key) }} trigger={['contextMenu']}>
-        <span>{item.label}</span>
+        {renderWorkspaceTabTitle(item.key, item.label)}
       </Dropdown>
     ),
     closable: item.key !== HOME_KEY,
@@ -505,32 +513,24 @@ const AppInner: React.FC = () => {
   const rawHeaderTitle = swaggerDoc?.info?.title?.trim();
   const headerTitle = rawHeaderTitle && rawHeaderTitle !== 'API Docs' ? rawHeaderTitle : t('app.header.title');
   const footerContent = resolveFooterContent(settings, t('app.footer'));
+  const showGroupSwitcher = (compact || !collapsed) && settings.enableGroup && groupOptions.length > 0;
 
   const navigationContent = (
     <nav id="knife4j-navigation" className="knife4j-navigation" aria-label={t('app.navigation.title')}>
       {/* Brand */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: 10,
-          minHeight: 56,
-          padding: !compact && collapsed ? '12px 0' : '12px 16px',
-          color: '#fff',
-          fontSize: !compact && collapsed ? 14 : 20,
-          fontWeight: 700,
-          letterSpacing: !compact && collapsed ? 0 : 0.2,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        <img src={knife4jMark} alt="knife4j" style={{ width: 28, height: 28 }} />
-        {(compact || !collapsed) && <span>{t('app.brand')}</span>}
+      <div className={`knife4j-brand-bar${!compact && collapsed ? ' knife4j-brand-bar-collapsed' : ''}`}>
+        <img src={knife4jMark} alt="knife4j" style={{ width: 24, height: 24, flexShrink: 0 }} />
+        {(compact || !collapsed) && (
+          <>
+            <span>{t('app.brand')}</span>
+            <span className="knife4j-brand-badge">OAS3</span>
+          </>
+        )}
       </div>
 
       {/* Group switcher */}
-      {(compact || !collapsed) && settings.enableGroup && groupOptions.length > 0 && (
-        <div style={{ padding: '0 8px 8px' }}>
+      {showGroupSwitcher && (
+        <div className="knife4j-sider-controls" style={{ paddingBottom: settings.enableSearch ? 0 : 6 }}>
           <Select
             aria-label={t('app.group')}
             options={groupOptions}
@@ -549,7 +549,47 @@ const AppInner: React.FC = () => {
   return (
     <ConfigProvider
       locale={antdLocaleMap[currentLang]}
-      theme={{ token: { colorTextSecondary: '#595959' }, components: { Tabs: { itemSelectedColor: '#0958d9' } } }}
+      theme={{
+        token: {
+          colorPrimary: '#2563eb',
+          colorInfo: '#2563eb',
+          colorText: '#0f172a',
+          colorTextSecondary: '#475569',
+          colorBorder: '#e2e8f0',
+          colorBorderSecondary: '#eef2f6',
+          borderRadius: 7,
+          fontFamily:
+            "-apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif",
+        },
+        components: {
+          Menu: {
+            itemBg: 'transparent',
+            subMenuItemBg: 'transparent',
+            itemColor: '#334155',
+            itemHoverBg: '#f1f5f9',
+            itemHoverColor: '#0f172a',
+            itemSelectedBg: '#eff6ff',
+            itemSelectedColor: '#1d4ed8',
+            itemHeight: 36,
+            itemMarginBlock: 2,
+            itemMarginInline: 0,
+            itemBorderRadius: 6,
+          },
+          Tabs: {
+            itemSelectedColor: '#1d4ed8',
+            cardBg: 'transparent',
+          },
+          Table: {
+            headerBg: '#f8fafc',
+            headerColor: '#475569',
+            borderColor: '#eef2f6',
+            rowHoverBg: '#f8fafc',
+          },
+          Card: {
+            headerFontSizeSM: 13.5,
+          },
+        },
+      }}
     >
       <Layout className="knife4j-app-layout" inert={settingsOpen || (compact && mobileMenuOpen)}>
         {compact ? (
@@ -559,7 +599,7 @@ const AppInner: React.FC = () => {
             size={320}
             open={mobileMenuOpen}
             onClose={() => setMobileMenuOpen(false)}
-            styles={{ wrapper: { maxWidth: '100vw' }, body: { padding: 0, background: '#001529' } }}
+            styles={{ wrapper: { maxWidth: '100vw' }, body: { padding: 0, background: '#f8fafc' } }}
           >
             {navigationContent}
           </Drawer>
@@ -588,6 +628,7 @@ const AppInner: React.FC = () => {
           >
             <Sider
               className="knife4j-app-sider"
+              theme="light"
               trigger={null}
               collapsible
               collapsed={collapsed}
@@ -601,15 +642,7 @@ const AppInner: React.FC = () => {
         )}
 
         <Layout className="knife4j-main-layout">
-          <Header
-            className="knife4j-main-header"
-            style={{
-              padding: 0,
-              background: colorBgContainer,
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
+          <Header className="knife4j-main-header">
             <Button
               type="text"
               aria-label={t(compact || collapsed ? 'app.navigation.open' : 'app.navigation.close')}
@@ -623,13 +656,10 @@ const AppInner: React.FC = () => {
                 )
               }
               onClick={() => (compact ? setMobileMenuOpen(true) : setCollapsed(!collapsed))}
-              style={{ fontSize: 16, width: 64, height: 64, flexShrink: 0 }}
+              style={{ fontSize: 15, width: 34, height: 34, borderRadius: 6, flexShrink: 0 }}
             />
             <span className="knife4j-header-title">{headerTitle}</span>
-            <span
-              className="knife4j-header-actions"
-              style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}
-            >
+            <span className="knife4j-header-actions">
               <Dropdown
                 menu={{
                   items: langMenuItems,
@@ -641,7 +671,7 @@ const AppInner: React.FC = () => {
                 <Button
                   aria-label={`${t('app.language')}: ${langLabel}`}
                   type="text"
-                  style={{ fontSize: 14, height: 48, padding: '0 12px', fontWeight: 600 }}
+                  style={{ fontSize: 13, height: 32, padding: '0 10px', borderRadius: 6, fontWeight: 600 }}
                 >
                   {langLabel}
                 </Button>
@@ -651,21 +681,14 @@ const AppInner: React.FC = () => {
                 aria-label={t('settings.title')}
                 icon={<SettingOutlined aria-hidden="true" />}
                 onClick={() => setSettingsOpen(true)}
-                style={{ fontSize: 16, width: 48, height: 48 }}
+                style={{ fontSize: 15, width: 32, height: 32, borderRadius: 6 }}
               />
             </span>
           </Header>
 
           <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
-          <Content
-            className="knife4j-main-content"
-            style={{
-              margin: '6px 4px',
-              padding: 6,
-              background: colorBgContainer,
-            }}
-          >
+          <Content className="knife4j-main-content">
             <div
               ref={workspaceRef}
               className="knife4j-main-content-inner"
@@ -679,7 +702,7 @@ const AppInner: React.FC = () => {
                   description={
                     <span style={{ whiteSpace: 'pre-wrap' }}>{t(groupError.key, groupError.values ?? {})}</span>
                   }
-                  style={{ margin: '2px 2px 8px' }}
+                  style={{ margin: '8px 12px 0' }}
                 />
               )}
               {operationEnumerationLimit && (
@@ -688,7 +711,7 @@ const AppInner: React.FC = () => {
                   showIcon
                   title={t('app.operationLimit.title')}
                   description={t('app.operationLimit.description', { ...operationEnumerationLimit.limits })}
-                  style={{ margin: '2px 2px 8px' }}
+                  style={{ margin: '8px 12px 0' }}
                 />
               )}
               {oas31Diagnostics.length > 0 && (
@@ -714,7 +737,7 @@ const AppInner: React.FC = () => {
                       </ul>
                     </div>
                   }
-                  style={{ margin: '2px 2px 8px' }}
+                  style={{ margin: '8px 12px 0' }}
                 />
               )}
               <ExternalResourcePanel />
@@ -727,13 +750,13 @@ const AppInner: React.FC = () => {
                 type="editable-card"
                 onEdit={onEdit}
                 items={tabItems}
-                style={{ flex: 1, margin: '2px 2px' }}
+                style={{ flex: 1 }}
               />
             </div>
           </Content>
 
           {footerContent && (
-            <Footer className="knife4j-main-footer" style={footerStyle}>
+            <Footer className="knife4j-main-footer">
               {footerContent.kind === 'custom' ? (
                 <div className="knife4j-footer-markdown">
                   <Markdown source={footerContent.content} />
