@@ -12,9 +12,29 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.2`，Knife4x Go / Rust 当前版本为 `0.12.2`（见 [Knife4x 0.12.2](../knife4x/releases.md#v0-12-2)）。
+Java 当前版本为 `5.9.3`，Knife4x Go / Rust 当前版本为 `0.12.3`（见 [Knife4x 0.12.3](../knife4x/releases.md#v0-12-3)）。
 
-### 5.9.2 <Badge type="tip" text="最新版本" />
+### 5.9.3 <Badge type="tip" text="最新版本" />
+
+Java `5.9.3` 与 Knife4x Go / Rust `0.12.3` 同步完成 OpenAPI 3 React UI 的现代浅色视觉重构与解析提示降噪，同时将 Java OAS2 Vue 3 兼容 UI 对齐至同一视觉风格，并升级 OpenAPI 3 三分组示例工程。
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 全浅色现代视觉与工作区布局重构：建立 `--k4j-*` 语义化设计变量，将侧边栏重构为 `#f8fafc` 浅色表面，收窄 44px 顶栏、贴顶通栏多页签与 28px 底部状态栏；将接口页左侧竖向模式栏改为顶部水平胶囊切换栏以释放文档与调试水平空间，新增 `HttpMethodBadge` 统一全局 HTTP 方法徽章（保留 OAS 3.2 自定义方法大小写区分），并将主页 Hero 横幅与调试页 `text/event-stream` / OAS 3.2 顺序流面板统一为清透浅色表面。（[#1116](https://github.com/songxychn/knife4j-next/issues/1116)、[#1117](https://github.com/songxychn/knife4j-next/pull/1117)）
+- 文档减噪与短耗时解析提示降噪：文档页新增端点信息条并按需隐藏未声明的空请求参数与请求体表格（显式声明的空 `requestBody` 仍保留区块）；引入延迟门控消除本地 Web Worker 短耗时解析造成的顶部提示条与无请求体面板瞬时闪现，精简中/英/日常规加载提示中的规范版本术语并完整保留真实规范结构诊断。（[#1116](https://github.com/songxychn/knife4j-next/issues/1116)、[#1117](https://github.com/songxychn/knife4j-next/pull/1117)）
+
+**OAS2 兼容 UI（`knife4j-openapi2-ui` / Vue 3）**
+
+- 对齐同一套现代浅色设计体系（纯视觉与布局收敛，保持全部 OAS2 路由、本地存储、复制按钮、右键菜单与 WebJar 兼容契约）：统一浅色侧边栏、OAS2 标识胶囊、44px 顶栏、顶部水平胶囊模式栏、统一方法徽章、清透冰蓝主页 Hero、无请求参数空表格按需隐藏及现代浅色 `SwaggerModels` 模型卡片；将在线调试请求地址栏改为单行弹性布局，修复窄屏下「重置」按钮折行。（[#1118](https://github.com/songxychn/knife4j-next/pull/1118)）
+- 升级 Ace 代码编辑器为浅色行号区、矢量 SVG 折叠箭头、现代浅色语法配色与 20px 动态行高，隐藏 80 列竖向打印辅助线并保留响应字段中文说明偏移定位。（[#1118](https://github.com/songxychn/knife4j-next/pull/1118)）
+
+**示例工程（`knife4j-demo-openapi3`）**
+
+- 重构 OpenAPI 3 示例工程为核心业务、鉴权/流式/文件、参数校验与扩展三大业务分组，补齐多层嵌套泛型与递归模型、安全方案闭环、SSE 流、混合上传、纯 Java 动态 PNG 生成、附加 Markdown 文档与 `DemoOpenApi3SmokeTest` 契约冒烟测试，并通过 Maven 资源过滤自动同步示例服务版本号。（[#1117](https://github.com/songxychn/knife4j-next/pull/1117)）
+
+Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 的支持范围沿用上一版。（[兼容矩阵](https://knife4jnext.com/reference/compatibility)）
+
+### 5.9.2
 
 Java `5.9.2` 与 Knife4x Go / Rust `0.12.2` 同步更新共享 OpenAPI 3 React UI 的参数序列化与展示修复，并升级 Java Boot 4 线依赖基线与 starter 传递依赖收敛。
 
@@ -930,7 +950,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.2</version>
+    <version>5.9.3</version>
 </dependency>
 ```
 
