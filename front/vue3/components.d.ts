@@ -55,6 +55,7 @@ declare module 'vue' {
     GlobalHeader: typeof import('./src/components/GlobalHeader/index.vue')['default']
     GlobalHeaderTab: typeof import('./src/components/GlobalHeaderTab/index.vue')['default']
     HeaderSearch: typeof import('./src/components/HeaderSearch/index.vue')['default']
+    HttpMethodBadge: typeof import('./src/components/common/HttpMethodBadge.vue')['default']
     Markdown: typeof import('./src/components/Markdown/index.vue')['default']
     MethodApi: typeof import('./src/components/common/MethodApi.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

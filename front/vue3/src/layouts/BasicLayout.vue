@@ -3,12 +3,13 @@
     <a-layout class="ant-layout-has-sider">
       <a-layout-sider :trigger="null" collapsible :collapsed="state.collapsed" breakpoint="lg"
                       @collapse="handleMenuCollapse"
-                      :width="state.menuWidth" class="sider" style="background: #1e282c;">
+                      :width="state.menuWidth" :collapsedWidth="64" class="sider knife4j-sider">
         <!-- Brand: logo + product name, always visible -->
         <div class="knife4j-brand">
-          <router-link to="/" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;">
-            <img :src="state.logo" alt="logo" style="width:28px;height:28px;"/>
+          <router-link to="/" class="knife4j-brand-link">
+            <img :src="state.logo" alt="logo" class="knife4j-brand-logo"/>
             <span v-if="!state.collapsed" class="knife4j-brand-title">{{ $t('app.brand') }}</span>
+            <span v-if="!state.collapsed" class="knife4j-brand-edition">OAS2</span>
           </router-link>
         </div>
         <!-- Group switcher (only when expanded) -->
@@ -18,17 +19,17 @@
           </a-select>
         </div>
         <div :class="settings.enableGroup ? 'knife4j-menu' : 'knife4j-menu-all'">
-          <a-menu key="Menu" theme="dark" mode="inline"
+          <a-menu key="Menu" theme="light" mode="inline"
                   @openChange="handleOpenChange"
                   @select="selected" :openKeys="state.openKeys" :selectedKeys="state.selectedKeys"
-                  style="padding: 2px 0; width: 100%">
+                  style="padding: 4px 6px; width: 100%; border-inline-end: 0">
             <three-menu :menuData="state.localMenuData" :collapsed="state.collapsed"/>
           </a-menu>
         </div>
       </a-layout-sider>
       <!-- <SiderMenu :defaultOption="defaultServiceOption" :serviceOptions="serviceOptions" @menuClick='menuClick' :logo="logo" :menuData="MenuData" :collapsed="collapsed" :location="$route" :onCollapse="handleMenuCollapse" :menuWidth="menuWidth" /> -->
-      <a-layout>
-        <a-layout-header style="padding: 0;background: #fff;    height: 56px; line-height: 56px;">
+      <a-layout class="knife4j-main-layout">
+        <a-layout-header class="knife4j-main-header">
           <GlobalHeader @searchKey="searchKey" @searchClear="searchClear" :documentTitle="state.documentTitle"
                         :collapsed="state.collapsed" :headerClass="state.headerClass" :currentUser="currentUser"
                         @languageChange="changeLanguage"
@@ -39,13 +40,16 @@
                 @change="tabChange" @edit="tabEditCallback" class="knife4j-tab">
           <a-tab-pane v-for="pane in state.panels" :key="pane.key" :closable="pane.closable">
             <template #tab>
-              <span :pagekey="pane.key">{{ pane.title }}</span>
+              <span :pagekey="pane.key" class="knife4j-workspace-tab-label">
+                <http-method-badge v-if="pane.method" :method="pane.method" compact />
+                <span>{{ pane.title }}</span>
+              </span>
             </template>
             <component :is="componentMap[pane.content]" :data="pane" @childrenMethods="childrenEmitMethod">
             </component>
           </a-tab-pane>
         </a-tabs>
-        <a-layout-footer style="padding: 0">
+        <a-layout-footer class="knife4j-layout-footer">
           <GlobalFooter/>
         </a-layout-footer>
       </a-layout>
@@ -63,6 +67,7 @@ import SwaggerBootstrapUi from "@/core/Knife4jAsync.js";
 import { findComponentsByPath, findMenuByKey } from "@/components/utils/Knife4jUtils";
 import { urlToList } from "@/components/utils/pathTools";
 import ThreeMenu from "@/components/SiderMenu/ThreeMenu.vue";
+import HttpMethodBadge from "@/components/common/HttpMethodBadge.vue";
 //右键菜单
 import ContextMenu from "@/components/common/ContextMenu.vue";
 import constant from "@/store/constants";
@@ -83,7 +88,7 @@ const SwaggerModels = defineAsyncComponent(() => import('@/views/settings/Swagge
 const OfficelineDocument = defineAsyncComponent(() => import('@/views/settings/OfficelineDocument.vue'))
 const ApiInfo = defineAsyncComponent(() => import('@/views/api/index.vue'))
 
-const constMenuWidth = 320;
+const constMenuWidth = 280;
 
 const componentMap = {
   'Main': Main,
@@ -502,14 +507,23 @@ function onContextmenu(e) {
 }
 
 function  getPageKey(target, depth) {
+  if (!target) {
+    return null;
+  }
+  if (typeof target.closest === "function") {
+    const closestPageKey = target.closest("[pagekey]");
+    if (closestPageKey) {
+      return closestPageKey.getAttribute("pagekey");
+    }
+  }
   depth = depth || 0;
   if (depth > 2) {
     return null;
   }
-  let pageKey = target.getAttribute("pagekey");
+  let pageKey = target.getAttribute ? target.getAttribute("pagekey") : null;
   pageKey =
       pageKey ||
-      (target.previousElementSibling
+      (target.previousElementSibling && target.previousElementSibling.getAttribute
           ? target.previousElementSibling.getAttribute("pagekey")
           : null);
   return (
@@ -638,6 +652,7 @@ function openDefaultTabByPath() {
       // 不存在,添加，否则直接选中tab即可
       panes.push({
         title: menu.tabName ? menu.tabName : menu.name,
+        method: menu.method || '',
         content: menu.component,
         key: menu.key,
         instance: swaggerCurrentInstance.value,
@@ -753,6 +768,7 @@ function menuClick(key) {
       //不存在,添加，否则直接选中tab即可
       panes.push({
         title: menu.name,
+        method: menu.method || '',
         content: menu.component,
         key: menu.key,
         closable: true
@@ -823,7 +839,7 @@ function handleMenuCollapse(collapsed) {
       state.menuWidth = constMenuWidth;
     } else {
       state.headerClass = "knife4j-header-width-collapsed";
-      state.menuWidth = 80;
+      state.menuWidth = 64;
       //this.openKeys = [""];
     }
   }, 10);

@@ -3,12 +3,16 @@
     <!--js脚本示例-->
     <div>
       <div class="api-title" v-html="$t('script.JSExample')"></div>
-      <editor-script :value="jsCode"></editor-script>
+      <div class="knife4j-editor-frame">
+        <editor-script :value="jsCode"></editor-script>
+      </div>
     </div>
     <!--ts脚本示例-->
     <div>
       <div class="api-title" v-html="$t('script.TSExample')"></div>
-      <editor-script :value="tsCode" :tsMode="true"></editor-script>
+      <div class="knife4j-editor-frame">
+        <editor-script :value="tsCode" :tsMode="true"></editor-script>
+      </div>
     </div>
   </div>
 </template>
@@ -79,13 +83,25 @@ export default {
 </script>
 <style lang="less" scoped>
 .api-title {
-  margin-top: 10px;
-  margin-bottom: 5px;
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  margin-bottom: 8px;
+  font-size: 14px;
   font-weight: 600;
-  height: 30px;
-  line-height: 30px;
-  border-left: 4px solid #00ab6d;
-  text-indent: 8px;
+  color: var(--k4j-text-primary, #0f172a);
+  height: 22px;
+  line-height: 22px;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--k4j-accent, #2563eb);
+    border-radius: 999px;
+    flex: 0 0 auto;
+  }
 }
 </style>

@@ -1,8 +1,12 @@
 <template>
-  <div class="header knife4j-header-default" :class="headerClass">
-    <menu-unfold-outlined class="trigger" v-if="collapsed" @click="toggle" />
-    <menu-fold-outlined class="trigger" v-else @click="toggle" />
-    <span class="knife4j-header-title">{{ documentTitle }}</span>
+  <div class="header" :class="headerClass">
+    <div class="header-left">
+      <button type="button" class="trigger-btn" @click="toggle" aria-label="Toggle sidebar">
+        <menu-unfold-outlined v-if="collapsed" />
+        <menu-fold-outlined v-else />
+      </button>
+      <span class="knife4j-header-title" :title="documentTitle">{{ documentTitle }}</span>
+    </div>
 
     <div class="right">
       <HeaderSearch

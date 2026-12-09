@@ -40,12 +40,16 @@ export default {
       var that = this;
       //  重设高度
       setTimeout(() => {
+        if (!that.editor) return;
         var length_editor = that.editor.session.getLength();
         if (length_editor == 1) {
-          length_editor = 10;
+          length_editor = 8;
         }
-        var rows_editor = length_editor * 16;
-        that.editorHeight = rows_editor;
+        var lineHeight = (that.editor.renderer && that.editor.renderer.lineHeight) || 20;
+        that.editorHeight = Math.ceil(length_editor * lineHeight) + 12;
+        that.$nextTick(() => {
+          if (that.editor) that.editor.resize();
+        });
       }, 300);
     },
     change(value) {

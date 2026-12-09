@@ -50,11 +50,16 @@ export default {
       const that = this
       // 重设高度
       setTimeout(() => {
+        if (!that.editor) return;
         let length_editor = that.editor.session.getLength()
         if (length_editor == 1) {
-          length_editor = 10;
+          length_editor = 8;
         }
-        that.editorHeight = length_editor * 16;
+        const lineHeight = (that.editor.renderer && that.editor.renderer.lineHeight) || 20;
+        that.editorHeight = Math.ceil(length_editor * lineHeight) + 12;
+        that.$nextTick(() => {
+          if (that.editor) that.editor.resize();
+        });
       }, 300);
     },
     editorInit(editor) {

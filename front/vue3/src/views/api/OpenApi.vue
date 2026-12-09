@@ -9,7 +9,7 @@
         <DownloadOutlined /> <span> {{$t('open.download')}} </span>
       </a-button>
     </a-row>
-    <div style="margin-top:10px;" :id="'knife4jDocumentOpenApiShowEditor'">
+    <div style="margin-top:10px;" :id="'knife4jDocumentOpenApiShowEditor'" class="knife4j-editor-frame">
       <editor-show v-model:value="openApiRaw" theme="eclipse"></editor-show>
     </div>
   </div>

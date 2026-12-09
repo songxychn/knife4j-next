@@ -7,14 +7,14 @@
       <section class="home-hero">
         <img class="home-hero-mark" :src="knife4jMark" alt="" aria-hidden="true" />
         <div class="home-hero-tags">
-          <a-tag class="home-hero-tag">
+          <span class="home-hero-pill home-hero-pill-primary">
             <CodeOutlined />
             <span>{{ specLabel }}</span>
-          </a-tag>
-          <a-tag class="home-hero-tag">
+          </span>
+          <span class="home-hero-pill">
             <InfoCircleOutlined />
             <span>{{ versionLabel }}</span>
-          </a-tag>
+          </span>
         </div>
         <h1>{{ swaggerCurrentInstance.title || 'Knife4j' }}</h1>
         <div class="home-hero-description" v-if="swaggerCurrentInstance.description" v-html="swaggerCurrentInstance.description" />
@@ -87,7 +87,7 @@
             <div class="method-grid" v-if="methodStats.length">
               <div class="method-item" v-for="method in methodStats" :key="method.method">
                 <div class="method-item-header">
-                  <a-tag :color="method.color">{{ method.method }}</a-tag>
+                  <http-method-badge :method="method.method" />
                   <span>{{ method.count }}</span>
                 </div>
                 <div class="method-progress">
@@ -127,6 +127,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useGlobalsStore } from '@/store/modules/global.js'
 import knife4jMark from '@/assets/logo/knife4j-next-mark.svg'
+import HttpMethodBadge from '@/components/common/HttpMethodBadge.vue'
 import {
   ApiOutlined,
   CloudServerOutlined,
@@ -140,13 +141,13 @@ import {
 } from '@ant-design/icons-vue'
 
 const METHOD_COLORS = {
-  GET: '#61affe',
-  POST: '#49cc90',
-  PUT: '#fca130',
-  DELETE: '#f93e3e',
-  PATCH: '#50e3c2',
-  HEAD: '#9012fe',
-  OPTIONS: '#0d5aa7'
+  GET: '#2563eb',
+  POST: '#16a34a',
+  PUT: '#d97706',
+  DELETE: '#dc2626',
+  PATCH: '#0891b2',
+  HEAD: '#7c3aed',
+  OPTIONS: '#4f46e5'
 }
 
 export default {
@@ -157,6 +158,7 @@ export default {
   },
   components: {
     "MarkdownPreview": defineAsyncComponent(() => import('@/components/Markdown/index.vue')),
+    HttpMethodBadge,
     ApiOutlined,
     CloudServerOutlined,
     CodeOutlined,
@@ -281,29 +283,30 @@ export default {
 </script>
 <style scoped>
 .home-page {
-  padding: 20px;
-  background: #f6f8fb;
+  padding: 20px 24px 28px;
+  background: var(--k4j-bg-canvas, #f8fafc);
   min-height: 100%;
 }
 
 .home-hero {
   position: relative;
-  padding: 28px 32px;
+  padding: 24px 28px;
   margin-bottom: 16px;
   overflow: hidden;
-  color: #fff;
-  background: linear-gradient(135deg, #1677ff 0%, #13a8a8 52%, #32c785 100%);
-  border-radius: 8px;
-  box-shadow: 0 8px 22px rgba(22, 119, 255, 0.18);
+  color: var(--k4j-text-primary, #0f172a);
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 52%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 }
 
 .home-hero-mark {
   position: absolute;
-  right: -24px;
-  bottom: -28px;
-  width: 220px;
-  height: 220px;
-  opacity: 0.08;
+  right: 16px;
+  bottom: -24px;
+  width: 170px;
+  height: 170px;
+  opacity: 0.06;
   pointer-events: none;
 }
 
@@ -314,34 +317,46 @@ export default {
   margin-bottom: 10px;
 }
 
-.home-hero-tag {
+.home-hero-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.22);
-  border: 0;
-  border-radius: 4px;
+  gap: 5px;
+  padding: 2px 10px;
+  font-family: var(--k4j-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+}
+
+.home-hero-pill-primary {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
 }
 
 .home-hero h1 {
   position: relative;
   max-width: 900px;
   margin: 0;
-  color: #fff;
-  font-size: 30px;
+  color: #0f172a;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
   word-break: break-word;
 }
 
 .home-hero-description {
   position: relative;
   max-width: 900px;
-  margin-top: 10px;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-  line-height: 1.7;
+  margin-top: 8px;
+  color: #475569;
+  font-size: 13.5px;
+  line-height: 1.65;
   word-break: break-word;
 }
 
@@ -350,8 +365,8 @@ export default {
 }
 
 .home-hero-description :deep(a) {
-  color: #fff;
-  text-decoration: underline;
+  color: #2563eb;
+  text-decoration: none;
 }
 
 .home-stat-grid {
@@ -361,12 +376,14 @@ export default {
 .home-stat-card,
 .home-card {
   height: 100%;
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(18, 38, 63, 0.06);
+  background: #ffffff;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .home-stat-card :deep(.ant-card-body) {
-  padding: 16px;
+  padding: 15px 16px;
 }
 
 .home-stat-card-inner {
@@ -382,53 +399,54 @@ export default {
 
 .home-stat-icon {
   display: inline-flex;
-  flex: 0 0 42px;
+  flex: 0 0 38px;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
   border-radius: 8px;
 }
 
 .home-stat-icon-primary {
-  color: #1677ff;
-  background: rgba(22, 119, 255, 0.1);
+  color: #2563eb;
+  background: #eff6ff;
 }
 
 .home-stat-icon-success {
-  color: #10a37f;
-  background: rgba(16, 163, 127, 0.12);
+  color: #16a34a;
+  background: #f0fdf4;
 }
 
 .home-stat-icon-warning {
-  color: #d48806;
-  background: rgba(250, 173, 20, 0.14);
+  color: #d97706;
+  background: #fffbeb;
 }
 
 .home-stat-icon-info {
-  color: #13a8a8;
-  background: rgba(19, 168, 168, 0.12);
+  color: #0891b2;
+  background: #ecfeff;
 }
 
 .home-stat-label {
-  margin-bottom: 4px;
-  color: #697386;
+  margin-bottom: 2px;
+  color: #64748b;
   font-size: 12px;
   line-height: 18px;
 }
 
 .home-stat-value {
-  color: #1f2937;
-  font-size: 24px;
+  color: #0f172a;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 30px;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
 }
 
 .home-stat-text {
   max-width: 180px;
   overflow: hidden;
-  font-size: 18px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -438,33 +456,33 @@ export default {
 }
 
 .home-card :deep(.ant-card-head) {
-  min-height: 46px;
-  border-bottom-color: #edf1f7;
+  min-height: 44px;
+  border-bottom-color: #edf2f7;
 }
 
 .home-card :deep(.ant-card-head-title) {
-  padding: 12px 0;
+  padding: 10px 0;
 }
 
 .home-card-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #1f2937;
-  font-size: 14px;
+  color: #0f172a;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
 .method-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 12px;
 }
 
 .method-item {
   padding: 12px;
   background: #f8fafc;
-  border: 1px solid #edf1f7;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
 }
 
@@ -474,20 +492,16 @@ export default {
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
-  color: #1f2937;
-  font-size: 18px;
+  color: #0f172a;
+  font-size: 16px;
   font-weight: 700;
-}
-
-.method-item-header :deep(.ant-tag) {
-  margin-right: 0;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .method-progress {
-  height: 6px;
+  height: 5px;
   overflow: hidden;
-  background: #e8edf4;
+  background: #e2e8f0;
   border-radius: 999px;
 }
 
@@ -499,8 +513,9 @@ export default {
 
 .method-percent {
   margin-top: 6px;
-  color: #697386;
-  font-size: 12px;
+  color: #64748b;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .meta-list {
@@ -512,8 +527,8 @@ export default {
   display: grid;
   grid-template-columns: minmax(110px, 34%) minmax(0, 1fr);
   gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid #edf1f7;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2f7;
 }
 
 .meta-row:last-child {
@@ -525,14 +540,14 @@ export default {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  color: #697386;
-  font-size: 13px;
+  color: #64748b;
+  font-size: 12.5px;
 }
 
 .meta-value {
   min-width: 0;
-  color: #1f2937;
-  font-size: 13px;
+  color: #0f172a;
+  font-size: 12.5px;
   line-height: 20px;
   overflow-wrap: anywhere;
 }
@@ -547,11 +562,11 @@ export default {
   }
 
   .home-hero {
-    padding: 22px 20px;
+    padding: 18px 16px;
   }
 
   .home-hero h1 {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .meta-row {

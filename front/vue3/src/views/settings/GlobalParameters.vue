@@ -275,18 +275,9 @@ export default {
 
 <style scoped>
 .globalparameters {
-  width: 98%;
-  margin: 10px auto;
-}
-
-.gptips {
-  color: #31708f;
-  background-color: #d9edf7;
-  border-color: #bce8f1;
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid transparent;
-  border-radius: 4px;
+  padding: 0 20px;
+  width: 100%;
+  margin: 12px auto;
 }
 
 .gptable {

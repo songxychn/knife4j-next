@@ -1,7 +1,7 @@
 <template>
   <a-layout-content class="knife4j-body-content">
     <a-row v-if="debugSupport" style="display: block">
-      <a-tabs defaultActiveKey="doc" tabPosition="left" class="api-tab">
+      <a-tabs defaultActiveKey="doc" tabPosition="top" class="api-tab">
         <a-tab-pane key="doc">
           <template #tab>
             <my-icon type="icon-wendang" /><span>{{ $t('doc.title') }}</span>
