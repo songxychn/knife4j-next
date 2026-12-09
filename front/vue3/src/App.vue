@@ -36,26 +36,6 @@ const knife4jTheme = {
     borderRadius: 6,
     fontSize: 13,
   },
-  components: {
-    Menu: {
-      itemBg: 'transparent',
-      subMenuItemBg: 'transparent',
-      itemSelectedBg: '#eff6ff',
-      itemSelectedColor: '#1d4ed8',
-      itemHoverBg: '#f1f5f9',
-      itemHeight: 34,
-      itemBorderRadius: 6,
-    },
-    Table: {
-      headerBg: '#f8fafc',
-      headerColor: '#334155',
-      borderColor: '#e2e8f0',
-      rowHoverBg: '#f8fafc',
-    },
-    Tabs: {
-      cardBg: '#f1f5f9',
-    },
-  },
 }
 
 const showLoading = computed(() => {
@@ -103,10 +83,10 @@ watchEffect(() => {
   font-family: var(--k4j-font-sans);
 }
 
-/* Ace relies on monospace metrics to keep cursor and text positions aligned. */
+/* Ace relies on uniform monospace metrics to keep cursor and text positions aligned. */
 .ace_editor,
 .ace_editor * {
-  font-family: Monaco, Menlo, Consolas, 'Liberation Mono', monospace !important;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace !important;
   font-variant-ligatures: none;
   letter-spacing: 0 !important;
 }

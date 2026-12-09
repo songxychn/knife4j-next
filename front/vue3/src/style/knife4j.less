@@ -636,6 +636,152 @@
   border: 1px solid var(--k4j-border, #e2e8f0);
   border-radius: 8px;
   background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus-within {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+  }
+}
+
+/**
+ * 现代浅色 Ace Editor 行号栏、折叠箭头与语法高亮（覆盖旧式 Eclipse 灰色凸起行号栏与 80 列打印线）
+ */
+.ace_editor,
+.ace_editor.ace-eclipse {
+  font-size: 13px !important;
+  line-height: 20px !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+
+  .ace_gutter {
+    background: #f8fafc !important;
+    border-right: 1px solid #edf2f7 !important;
+    color: #94a3b8 !important;
+  }
+
+  .ace_gutter-layer {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ace_gutter-cell {
+    padding-left: 10px !important;
+    padding-right: 16px !important;
+    font-size: 12px !important;
+    color: #94a3b8;
+  }
+
+  .ace_gutter-active-line {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    font-weight: 600;
+  }
+
+  .ace_active-line {
+    background: rgba(241, 245, 249, 0.72) !important;
+  }
+
+  /* 隐藏 80 列竖向打印辅助线，但保留 DOM 元素与 style.left 供内联字段说明定位读取 */
+  .ace_print-margin {
+    background: transparent !important;
+  }
+
+  /* 用高清矢量 SVG 箭头替换 Ace 默认的 5x5 像素位图折叠三角与 3D 浮雕边框 */
+  .ace_fold-widget {
+    width: 13px !important;
+    margin: 0 -14px 0 1px !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 10px 10px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    opacity: 0.75;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+
+    &.ace_closed {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M4.5 3L7.5 6L4.5 9' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+      opacity: 1;
+    }
+
+    &.ace_end {
+      background-image: none !important;
+    }
+
+    &:hover,
+    &:active {
+      opacity: 1;
+      border: 0 !important;
+      box-shadow: none !important;
+      background-color: #e2e8f0 !important;
+    }
+  }
+
+  .ace_fold {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+    border-radius: 3px;
+  }
+
+  .ace_indent-guide {
+    background: linear-gradient(to left, #f1f5f9 1px, transparent 1px) !important;
+  }
+
+  .ace_marker-layer .ace_selection {
+    background: #dbeafe !important;
+  }
+
+  .ace_marker-layer .ace_bracket {
+    border: 1px solid #93c5fd !important;
+    background: rgba(219, 234, 254, 0.35);
+    border-radius: 2px;
+  }
+
+  .ace_cursor {
+    color: #2563eb !important;
+  }
+
+  /* 现代浅色语法配色（VS Code / GitHub Light 风格，替代旧式 Eclipse 紫红+纯蓝） */
+  .ace_variable,
+  .ace_entity.ace_other.ace_attribute-name {
+    color: #0550ae !important;
+  }
+
+  .ace_string {
+    color: #15803d !important;
+  }
+
+  .ace_constant.ace_numeric {
+    color: #c2410c !important;
+  }
+
+  .ace_constant.ace_language,
+  .ace_constant.ace_buildin {
+    color: #2563eb !important;
+  }
+
+  .ace_keyword,
+  .ace_storage {
+    color: #7c3aed !important;
+  }
+
+  .ace_paren,
+  .ace_punctuation {
+    color: #64748b !important;
+  }
+
+  .ace_comment {
+    color: #64748b !important;
+    font-style: italic;
+  }
+
+  .ace_tag,
+  .ace_meta.ace_tag {
+    color: #0f766e !important;
+  }
 }
 
 /**
