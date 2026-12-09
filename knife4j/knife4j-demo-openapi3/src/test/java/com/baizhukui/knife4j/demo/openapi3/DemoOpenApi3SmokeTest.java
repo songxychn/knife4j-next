@@ -51,10 +51,7 @@ public class DemoOpenApi3SmokeTest {
     public void shouldServeThreeGroupsCompleteSchemasAndSafeEndpoints() throws IOException {
         context = new SpringApplicationBuilder(DemoApplication.class)
                 .web(WebApplicationType.SERVLET)
-                .properties(
-                        "server.port=0",
-                        "logging.level.root=ERROR")
-                .run();
+                .run("--server.port=0", "--logging.level.root=ERROR");
 
         int port = context.getEnvironment().getRequiredProperty("local.server.port", Integer.class);
 
@@ -87,7 +84,7 @@ public class DemoOpenApi3SmokeTest {
 
         HttpResult userOk = request(port, "GET", "/api/users/1001", null, null);
         Assert.assertEquals(200, userOk.statusCode);
-        Assert.assertEquals("lin.zhiyuan", OBJECT_MAPPER.readTree(userOk.text()).path("data").path("username").asText());
+        Assert.assertEquals("lin.zhou", OBJECT_MAPPER.readTree(userOk.text()).path("data").path("username").asText());
 
         HttpResult user404 = request(port, "GET", "/api/users/0", null, null);
         Assert.assertEquals(404, user404.statusCode);
