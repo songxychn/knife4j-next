@@ -242,7 +242,7 @@ const enUS = {
   'schema.flag.writeOnly': 'WriteOnly',
   'schema.flag.truncated': 'Truncated',
   'schema.resizeColumn': 'Resize column',
-  'schema.projection.loading.title': 'Resolving OAS 3.1 data models',
+  'schema.projection.loading.title': 'Resolving data models…',
   'schema.projection.loading.description':
     'The compatibility field tree is shown temporarily and will update when resolution completes.',
   'schema.projection.degraded.title': 'Some OAS 3.1 data models use fallback display',
@@ -252,7 +252,7 @@ const enUS = {
     'Data model projection failed, so the compatibility field tree is retained. The original Schema is unchanged.',
   'schema.projection.degraded.description':
     '{{modelCount}} model(s) contain {{count}} semantic item(s) that cannot be fully projected as a field tree (models: {{models}}; keywords: {{keywords}}). The original Schema is unchanged.',
-  'schema.projection.loading.title32': 'Resolving OAS 3.2 data models',
+  'schema.projection.loading.title32': 'Resolving data models…',
   'schema.projection.degraded.title32': 'Some OAS 3.2 data models use fallback display',
   'schema.discriminator.title': 'Discriminator and polymorphic mapping',
   'schema.discriminator.propertyName': 'Discriminator property',
@@ -297,7 +297,7 @@ const enUS = {
   'schema.discriminator.validationIndependent':
     'Default mapping only provides selection/serialization hints and does not change JSON Schema validation results.',
   'schema.discriminator.diagnostic': 'Discriminator diagnostic: {{code}}',
-  'schema.example.loading.title': 'Generating the OAS 3.1 example',
+  'schema.example.loading.title': 'Generating example…',
   'schema.example.loading.description':
     'A candidate is shown or written into debug defaults only after the current Schema validates it.',
   'schema.example.explicitInvalid.title': 'The authored example does not match the current Schema',
@@ -345,7 +345,7 @@ const enUS = {
   'schema.example.budget.maxDurationMs': 'Generation time (milliseconds)',
 
   // OAS 3.1 external resources
-  'resource.summary.discovering.title': 'Checking OAS 3.1 external resources',
+  'resource.summary.discovering.title': 'Checking external references…',
   'resource.summary.discovering.description': 'References are discovered without sending automatic network requests.',
   'resource.summary.pending.title': '{{pending}} external document(s) need authorization',
   'resource.summary.pending.description':
@@ -361,7 +361,7 @@ const enUS = {
   'resource.summary.failed.description':
     'The entry document is unchanged. Inspect the failed phase and retry only eligible resources.',
   'resource.open': 'View resources',
-  'resource.modal.title': 'OAS 3.1 external resources',
+  'resource.modal.title': 'External References',
   'resource.security.title': 'Every URL requires explicit authorization',
   'resource.security.body':
     'Loading sends one GET to each selected exact URL without Cookie, Authorization, or Referer. A server may still receive the request when CORS rejects the response; Knife4j never bypasses CSP, CORS, TLS, or uses a proxy.',
@@ -417,11 +417,11 @@ const enUS = {
   'apiDoc.example.copied': 'Example copied',
   'apiDoc.noResponse': 'No response structure',
   'apiDoc.response.notExpandable': 'Field expansion is not supported for this response',
-  'apiDoc.schemaProjection.loading.title': 'Resolving OAS 3.1 API structures',
+  'apiDoc.schemaProjection.loading.title': 'Resolving API structures…',
   'apiDoc.schemaProjection.loading.description':
     'The compatibility request and response field trees are shown temporarily and will update when resolution completes.',
   'apiDoc.schemaProjection.degraded.title': 'Some OAS 3.1 API structures use fallback display',
-  'apiDoc.schemaProjection.loading.title32': 'Resolving OAS 3.2 API structures',
+  'apiDoc.schemaProjection.loading.title32': 'Resolving API structures…',
   'apiDoc.schemaProjection.degraded.title32': 'Some OAS 3.2 API structures use fallback display',
   'apiDoc.schemaProjection.engineFallback.description':
     'SchemaEngine initialization failed, so the compatibility request and response field trees are retained. The original Schema is unchanged.',
@@ -456,7 +456,7 @@ const enUS = {
   'apiOpenApi.download.versionUnsupported':
     'Single-operation downloads support OpenAPI 3.0.x, 3.1.x, and 3.2.x. You can still view and copy this document.',
   'apiOpenApi.download.oas31Preparing':
-    'Preparing the portable OAS 3.1 document. You can still view and copy the current content.',
+    'Preparing portable single-operation document. You can still view and copy the current content.',
   'apiOpenApi.download.oas31Unavailable':
     'A portable OAS 3.1 document is currently unavailable. You can still view and copy the current content.',
   'apiOpenApi.download.oas31Blocked':
@@ -464,7 +464,7 @@ const enUS = {
   'apiOpenApi.download.oas31Blocked.desc':
     'Load the missing external resources or fix the following references. Preview and copy remain available.',
   'apiOpenApi.download.oas32Preparing':
-    'Preparing the portable OAS 3.2 document. You can still view and copy the current content.',
+    'Preparing portable single-operation document. You can still view and copy the current content.',
   'apiOpenApi.download.oas32Unavailable':
     'A portable OAS 3.2 document is currently unavailable. You can still view and copy the current content.',
   'apiOpenApi.download.oas32Blocked':
@@ -619,7 +619,7 @@ const enUS = {
   'apiDebug.responseSchemaValidation.title': 'Response body does not match the OAS 3.1 JSON Schema',
   'apiDebug.responseSchemaValidation.nonBlocking':
     'This diagnostic does not change the HTTP status, response body, headers, or request history.',
-  'apiDebug.responseSchemaValidation.running': 'Running OAS 3.1 JSON Schema response diagnostics',
+  'apiDebug.responseSchemaValidation.running': 'Validating response schema…',
   'apiDebug.responseSchemaValidation.invalidJson':
     'The response Content-Type declares JSON, but the response body is not valid JSON.',
   'apiDebug.responseSchemaValidation.issue': '{{keyword}} validation failed',
@@ -754,7 +754,7 @@ const enUS = {
   'apiDebug.body.file': 'File',
   'apiDebug.body.selectFile': 'Select File',
   'apiDebug.body.binaryHint':
-    'This OAS 3.1 body sends the selected file unchanged as {{contentType}}; it is not converted to text or multipart.',
+    'Sends the selected file unchanged as {{contentType}}; it is not converted to text or multipart.',
   'apiDebug.body.browserMethodUnsupported':
     'The browser Fetch API cannot send a request body with {{method}}. Use the generated cURL command or change the operation method.',
   'apiDebug.method.browserNormalized':

@@ -237,4 +237,17 @@ describe('external resource panel with real Ant Design controls', () => {
     expect(document.activeElement).toBe(focused);
     expect(checkboxes()).toHaveLength(41);
   });
+
+  test('does not flash an empty discovering banner during fast local document initialization', async () => {
+    resources = {
+      ...resources,
+      status: 'discovering',
+      candidates: [],
+      diagnostics: [],
+      snapshot: null,
+      registrationError: null,
+    };
+    await render();
+    expect(container.querySelector('.knife4j-resource-alert')).toBeNull();
+  });
 });

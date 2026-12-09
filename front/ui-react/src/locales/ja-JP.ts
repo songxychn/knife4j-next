@@ -244,7 +244,7 @@ const jaJP = {
   'schema.flag.writeOnly': '書き込み専用',
   'schema.flag.truncated': '省略',
   'schema.resizeColumn': '列幅を調整',
-  'schema.projection.loading.title': 'OAS 3.1 データモデルを解析しています',
+  'schema.projection.loading.title': 'データモデルを解析しています…',
   'schema.projection.loading.description':
     '現在は互換フィールドツリーを表示しており、解析が完了すると自動的に更新されます。',
   'schema.projection.degraded.title': '一部の OAS 3.1 データモデルを縮退表示しています',
@@ -254,7 +254,7 @@ const jaJP = {
     'データモデルの投影に失敗したため、互換フィールドツリーを維持しています。元の Schema は変更されていません。',
   'schema.projection.degraded.description':
     '{{modelCount}} 件のモデルに、フィールドツリーへ完全には投影できない {{count}} 件のセマンティクスがあります（モデル：{{models}}、キーワード：{{keywords}}）。元の Schema は変更されていません。',
-  'schema.projection.loading.title32': 'OAS 3.2 データモデルを解析しています',
+  'schema.projection.loading.title32': 'データモデルを解析しています…',
   'schema.projection.degraded.title32': '一部の OAS 3.2 データモデルを縮退表示しています',
   'schema.discriminator.title': 'ディスクリミネータと多態マッピング',
   'schema.discriminator.propertyName': '判別プロパティ',
@@ -298,7 +298,7 @@ const jaJP = {
   'schema.discriminator.validationIndependent':
     'デフォルトマッピングは選択/シリアル化のヒントのみで、JSON Schema の検証結果は変えません。',
   'schema.discriminator.diagnostic': 'ディスクリミネータ診断：{{code}}',
-  'schema.example.loading.title': 'OAS 3.1 のサンプルを生成しています',
+  'schema.example.loading.title': 'サンプルを生成しています…',
   'schema.example.loading.description':
     '候補は現在の Schema で検証された後にのみ表示され、デバッグの初期値へ反映されます。',
   'schema.example.explicitInvalid.title': '作成者のサンプルが現在の Schema に適合しません',
@@ -345,7 +345,7 @@ const jaJP = {
   'schema.example.budget.maxDurationMs': '生成時間（ミリ秒）',
 
   // OAS 3.1 外部リソース
-  'resource.summary.discovering.title': 'OAS 3.1 の外部リソースを確認しています',
+  'resource.summary.discovering.title': '外部参照リソースを確認しています…',
   'resource.summary.discovering.description': '参照を検出するだけで、自動的なネットワークリクエストは送信しません。',
   'resource.summary.pending.title': '{{pending}} 件の外部ドキュメントに許可が必要です',
   'resource.summary.pending.description':
@@ -362,7 +362,7 @@ const jaJP = {
   'resource.summary.failed.description':
     '入口ドキュメントは変更されていません。失敗した段階を確認し、対象だけを再試行できます。',
   'resource.open': 'リソースを表示',
-  'resource.modal.title': 'OAS 3.1 外部リソース',
+  'resource.modal.title': '外部参照リソース',
   'resource.security.title': 'URL ごとに明示的な許可が必要です',
   'resource.security.body':
     '選択した正確な URL へ Cookie、Authorization、Referer を含まない GET を 1 回送信します。CORS が応答を拒否してもサーバーに届く場合があります。Knife4j は CSP、CORS、TLS を回避せず、プロキシも使用しません。',
@@ -419,11 +419,11 @@ const jaJP = {
   'apiDoc.example.copied': 'サンプルをコピーしました',
   'apiDoc.noResponse': 'レスポンス構造はありません',
   'apiDoc.response.notExpandable': 'このレスポンスはフィールド展開に対応していません',
-  'apiDoc.schemaProjection.loading.title': 'OAS 3.1 API 構造を解析しています',
+  'apiDoc.schemaProjection.loading.title': 'API 構造を解析しています…',
   'apiDoc.schemaProjection.loading.description':
     '現在は互換リクエスト・レスポンスフィールドツリーを表示しており、解析完了後に自動更新されます。',
   'apiDoc.schemaProjection.degraded.title': '一部の OAS 3.1 API 構造を縮退表示しています',
-  'apiDoc.schemaProjection.loading.title32': 'OAS 3.2 API 構造を解析しています',
+  'apiDoc.schemaProjection.loading.title32': 'API 構造を解析しています…',
   'apiDoc.schemaProjection.degraded.title32': '一部の OAS 3.2 API 構造を縮退表示しています',
   'apiDoc.schemaProjection.engineFallback.description':
     'SchemaEngine の初期化に失敗したため、互換リクエスト・レスポンスフィールドツリーを維持しています。元の Schema は変更されていません。',
@@ -460,7 +460,7 @@ const jaJP = {
   'apiOpenApi.download.versionUnsupported':
     '単一オペレーションのダウンロードは OpenAPI 3.0.x、3.1.x、3.2.x に対応しています。このドキュメントは引き続き表示・コピーできます。',
   'apiOpenApi.download.oas31Preparing':
-    'ポータブルな OAS 3.1 ドキュメントを準備しています。現在の内容は引き続き表示・コピーできます。',
+    'ポータブルな単一 API ドキュメントを準備しています。現在の内容は引き続き表示・コピーできます。',
   'apiOpenApi.download.oas31Unavailable':
     '現在、ポータブルな OAS 3.1 ドキュメントを生成できません。現在の内容は引き続き表示・コピーできます。',
   'apiOpenApi.download.oas31Blocked':
@@ -468,7 +468,7 @@ const jaJP = {
   'apiOpenApi.download.oas31Blocked.desc':
     '不足している外部リソースを読み込むか、次の参照を修正してください。プレビューとコピーは引き続き利用できます。',
   'apiOpenApi.download.oas32Preparing':
-    'ポータブルな OAS 3.2 ドキュメントを準備しています。現在の内容は引き続き表示・コピーできます。',
+    'ポータブルな単一 API ドキュメントを準備しています。現在の内容は引き続き表示・コピーできます。',
   'apiOpenApi.download.oas32Unavailable':
     '現在、ポータブルな OAS 3.2 ドキュメントを生成できません。現在の内容は引き続き表示・コピーできます。',
   'apiOpenApi.download.oas32Blocked':
@@ -626,7 +626,7 @@ const jaJP = {
   'apiDebug.responseSchemaValidation.title': 'レスポンスボディが OAS 3.1 JSON Schema に適合していません',
   'apiDebug.responseSchemaValidation.nonBlocking':
     'この診断は HTTP ステータス、レスポンス本文、Header、リクエスト履歴を変更しません。',
-  'apiDebug.responseSchemaValidation.running': 'OAS 3.1 JSON Schema レスポンス診断を実行中です',
+  'apiDebug.responseSchemaValidation.running': 'レスポンス構造を検証しています…',
   'apiDebug.responseSchemaValidation.invalidJson':
     'レスポンスの Content-Type は JSON ですが、レスポンスボディは有効な JSON ではありません。',
   'apiDebug.responseSchemaValidation.issue': '{{keyword}} の検証に失敗しました',
@@ -760,7 +760,7 @@ const jaJP = {
   'apiDebug.body.file': 'ファイル',
   'apiDebug.body.selectFile': 'ファイルを選択',
   'apiDebug.body.binaryHint':
-    'この OAS 3.1 リクエストボディは、選択したファイルを {{contentType}} としてそのまま送信します。テキストや multipart には変換しません。',
+    '選択したファイルを {{contentType}} としてそのまま送信します。テキストや multipart には変換しません。',
   'apiDebug.body.browserMethodUnsupported':
     'ブラウザーの Fetch API は {{method}} リクエストにボディを送信できません。生成された cURL を使用するか、操作メソッドを変更してください。',
   'apiDebug.method.browserNormalized':

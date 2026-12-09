@@ -1,22 +1,38 @@
 server:
   port: 8080
 
+spring:
+  web:
+    resources:
+      cache:
+        use-last-modified: false
+
 knife4j:
   enable: true
   setting:
     language: zh_cn
+  documents:
+    - group: 核心业务示例
+      name: 接入与调试指南
+      locations: classpath:markdown/*.md
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
     tags-sorter: alpha
-    operations-sorter: alpha
+    operations-sorter: method
   api-docs:
     path: /v3/api-docs
-  info:
-    title: knife4j-next Demo
-    description: knife4j-next 在线预览示例，展示常用功能
-    version: "@project.version@"
-    contact:
-      name: knife4j-next
-      url: https://knife4jnext.com
+  group-configs:
+    - group: business
+      display-name: "1. 核心业务示例"
+      packages-to-scan:
+        - com.baizhukui.knife4j.demo.openapi3.business
+    - group: capabilities
+      display-name: "2. 鉴权、流式与文件"
+      packages-to-scan:
+        - com.baizhukui.knife4j.demo.openapi3.capabilities
+    - group: extensions
+      display-name: "3. 参数校验与扩展特性"
+      packages-to-scan:
+        - com.baizhukui.knife4j.demo.openapi3.extensions

@@ -24,6 +24,7 @@ import {
   type SchemaModelsProjectionState,
 } from '../schema/schemaModelViewState';
 import { resolveSchemaActiveKeys } from './schemaActiveKeys';
+import { useDelayedBoolean } from '../utils/useDelayedBoolean';
 
 const { Title, Text } = Typography;
 
@@ -152,7 +153,11 @@ export default function Schema() {
       }),
     [legacyModels, projectionState, schemaEngine.retrievalUri, schemaEngine.status, usesEngineProjection],
   );
-  const noticeContent = projectionNotice ? projectionNoticeContent(projectionNotice, t, isOas32 ? '3.2' : '3.1') : null;
+  const showDelayedProjectionLoading = useDelayedBoolean(projectionNotice?.kind === 'loading', 260);
+  const noticeContent =
+    projectionNotice && (projectionNotice.kind !== 'loading' || showDelayedProjectionLoading)
+      ? projectionNoticeContent(projectionNotice, t, isOas32 ? '3.2' : '3.1')
+      : null;
   const discriminatorByName = useMemo(() => {
     const map = new Map<string, ReturnType<typeof describeSchemaDiscriminator>>();
     if (!isOas32 || !snapshot) return map;

@@ -77,6 +77,7 @@ import {
   oas32FormFieldsFromInstance,
 } from 'knife4j-core';
 import { OperationModeLayout, useCurrentOperation } from './useCurrentOperation';
+import HttpMethodBadge from '../../components/HttpMethodBadge';
 import Tabs from '../../components/AccessibleTabs';
 import CodeEditor from '../../components/CodeEditor';
 import ResizableBox from '../../components/ResizableBox';
@@ -127,6 +128,7 @@ import { displayQueryParamValue } from './enumParamValue';
 import { readDebugSessionState, removeDebugSessionState, writeDebugSessionState } from './debugSessionState';
 import { resolveSendPreview, triggerMultipartBodyDownload, type RequestPreviewBuild } from './requestPreviewBuild';
 import { copyToClipboard } from '../../utils/clipboard';
+import { useDelayedBoolean } from '../../utils/useDelayedBoolean';
 import {
   EMPTY_BODY_CONTENT_DEFAULTS,
   buildBodyContentDefaults,
@@ -191,7 +193,7 @@ import {
 } from './debugPanelLayout';
 import { PreviewTabPanel } from './DebugRequestPreview';
 import { DebugParameterTable } from './DebugParameterTable';
-import { globalParamValuesForScope, METHOD_COLORS } from './apiDebugShared';
+import { globalParamValuesForScope } from './apiDebugShared';
 
 import { effectiveDebugContentType, useDebugRequestPreview } from './useDebugRequestPreview';
 
@@ -440,6 +442,16 @@ export default function ApiDebug() {
     }
     return null;
   }, [debugModel, isOas31, oas31ExampleIdentity, oas31ExampleState, operation, schemaEngine, swaggerDoc]);
+  const isBodyExampleLoading = Boolean(
+    isOas31 &&
+    debugModel &&
+    debugModel.bodyContents.length > 0 &&
+    activeOas31Examples === null &&
+    (schemaEngine.status === 'loading' ||
+      (oas31ExampleState.status === 'loading' &&
+        sameOas31DebugExampleIdentity(oas31ExampleState.identity, oas31ExampleIdentity))),
+  );
+  const showDelayedBodyExampleLoading = useDelayedBoolean(isBodyExampleLoading, 260);
   const bodyDefaults = useMemo(
     () =>
       defaults32
@@ -1944,13 +1956,7 @@ export default function ApiDebug() {
   const bodyLabel =
     debugModel.bodyContents.length > 0 ? `${t('apiDebug.tab.body')} (${effectiveContentType})` : t('apiDebug.tab.body');
   const currentBodyExampleResult = activeOas31Examples?.resultByMediaType[selectedContentType];
-  const bodyExampleLoading =
-    isOas31 &&
-    debugModel.bodyContents.length > 0 &&
-    activeOas31Examples === null &&
-    (schemaEngine.status === 'loading' ||
-      (oas31ExampleState.status === 'loading' &&
-        sameOas31DebugExampleIdentity(oas31ExampleState.identity, oas31ExampleIdentity)));
+  const bodyExampleLoading = showDelayedBodyExampleLoading;
 
   const applyExample32 = (result: OperationExampleResult, revision: number) => {
     if (
@@ -2631,10 +2637,8 @@ export default function ApiDebug() {
           className="knife4j-api-debug-main"
           style={{ flex: 1, minWidth: 0, paddingRight: settings.enableRequestHistory ? 16 : 0 }}
         >
-          <Space align="center" className="knife4j-debug-heading">
-            <Tag color={METHOD_COLORS[method] ?? 'default'} style={{ fontSize: 14, padding: '2px 8px' }}>
-              {method}
-            </Tag>
+          <Space align="center" size={10} className="knife4j-debug-heading">
+            <HttpMethodBadge method={method} size="md" preserveCase />
             <Title level={1} style={{ margin: 0, fontSize: 16 }}>
               {operation.operation.summary ?? operation.path}
             </Title>

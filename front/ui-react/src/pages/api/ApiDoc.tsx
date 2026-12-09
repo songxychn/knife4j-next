@@ -22,8 +22,10 @@ import type {
 } from '../../types/swagger';
 import { OperationModeLayout, useCurrentOperation } from './useCurrentOperation';
 import DescriptionText from '../../components/DescriptionText';
+import HttpMethodBadge from '../../components/HttpMethodBadge';
 import Markdown from '../../components/Markdown';
 import { copyToClipboard } from '../../utils/clipboard';
+import { useDelayedBoolean } from '../../utils/useDelayedBoolean';
 import SchemaFieldTable, { SchemaTypeLink } from '../../components/schema/SchemaFieldTable';
 import SchemaValueDetails, { type SchemaValueDetailsProps } from '../../components/schema/SchemaValueDetails';
 import { apiDocParameterValues } from './apiDocParameterValues';
@@ -237,17 +239,6 @@ function collectSchemaRefs(
     collectSchemaRefs(additionalProperties as SchemaObject, doc, refs, seenRefs, depth + 1);
   }
 }
-
-const METHOD_COLOR: Record<string, string> = {
-  GET: 'green',
-  POST: 'blue',
-  PUT: 'orange',
-  DELETE: 'red',
-  PATCH: 'cyan',
-  HEAD: 'purple',
-  OPTIONS: 'default',
-  TRACE: 'magenta',
-};
 
 function resolveReferenceObject<T extends object>(value: T, swaggerDoc: SwaggerDoc): T {
   return '$ref' in value && typeof (value as { $ref?: unknown }).$ref === 'string'
@@ -698,9 +689,11 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
     ],
   );
   const bodyFields = schemaView.fieldsByRegion[REQUEST_BODY_REGION_KEY] ?? [];
-  const projectionNotice = schemaView.notice
-    ? projectionNoticeContent(schemaView.notice, t, isOas32 ? '3.2' : '3.1')
-    : null;
+  const showDelayedProjectionLoading = useDelayedBoolean(schemaView.notice?.kind === 'loading', 260);
+  const projectionNotice =
+    schemaView.notice && (schemaView.notice.kind !== 'loading' || showDelayedProjectionLoading)
+      ? projectionNoticeContent(schemaView.notice, t, isOas32 ? '3.2' : '3.1')
+      : null;
   const requestMediaType = firstRequestMedia(op.requestBody)?.mediaType;
   const bodyDiscriminator = useMemo(() => {
     if (!isOas32 || !snapshot32) return undefined;
@@ -758,6 +751,7 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
     oas31Examples === null &&
     (schemaEngine.status === 'loading' ||
       (exampleState.status === 'loading' && sameApiDocExampleIdentity(exampleState.identity, exampleIdentity)));
+  const showDelayedExampleLoading = useDelayedBoolean(exampleLoading, 260);
   const requestExample =
     isOas31 || isOas32 ? null : requestBodyExample(op.requestBody, bodySchema as SchemaObject | undefined, swaggerDoc);
   const respExamples = isOas31 || isOas32 ? [] : responseExamples(op.responses, swaggerDoc);
@@ -787,6 +781,15 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
   };
   const responseOverviewVisibility = resolveResponseOverviewVisibility(settings.enableResponseCode, responses.length);
   const authors = operationAuthors(op);
+  const parameterExampleGroups32 = isOas32 ? exampleGroups32.filter((group) => group.startsWith('parameter:')) : [];
+  const hasRequestParametersSection = parameters.length > 0 || parameterExampleGroups32.length > 0;
+  const hasRequestBodyDetail =
+    bodySchema !== undefined ||
+    requestExample !== null ||
+    oas31RequestExample !== undefined ||
+    (Boolean(op.requestBody) && showDelayedExampleLoading) ||
+    (isOas32 && exampleCatalog32.bodies.length > 0);
+  const hasRequestBodySection = Boolean(op.requestBody) || hasRequestBodyDetail;
 
   return (
     <OperationModeLayout activeKey="doc">
@@ -850,26 +853,14 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
         />
       )}
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 12,
-          marginBottom: 8,
-        }}
-      >
-        <Tag color={METHOD_COLOR[method] ?? 'default'} style={{ fontSize: 14, padding: '2px 10px' }}>
-          {method}
-        </Tag>
+      <div className="knife4j-endpoint-bar">
+        <HttpMethodBadge method={method} size="md" preserveCase />
         {operation.source === 'webhook' && <Tag color="purple">WEBHOOK</Tag>}
-        <Text code style={{ fontSize: 15, wordBreak: 'break-all' }}>
-          {operation.path}
-        </Text>
+        <code className="knife4j-endpoint-path">{operation.path}</code>
         {op.deprecated && <Tag color="red">{t('apiDoc.deprecated')}</Tag>}
         {authors.length > 0 && (
-          <Space size={4} wrap style={{ minWidth: 0 }}>
-            <Text type="secondary" style={{ fontSize: 13 }}>
+          <Space size={4} wrap style={{ minWidth: 0, marginLeft: 'auto' }}>
+            <Text type="secondary" style={{ fontSize: 12.5 }}>
               {t('apiDoc.author')}
             </Text>
             {authors.map((author, index) => (
@@ -923,112 +914,121 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
         />
       )}
 
-      <Title level={5} className="knife4j-operation-section-title">
-        {t('apiDoc.requestParams')}
-      </Title>
-      <Table<ParamRow>
-        columns={paramColumns}
-        dataSource={parameters}
-        pagination={false}
-        size="small"
-        bordered
-        locale={{ emptyText: t('apiDoc.noParams') }}
-      />
+      {hasRequestParametersSection && (
+        <>
+          <Title level={5} className="knife4j-operation-section-title">
+            {t('apiDoc.requestParams')}
+          </Title>
+          <Table<ParamRow>
+            columns={paramColumns}
+            dataSource={parameters}
+            pagination={false}
+            size="small"
+            bordered
+            locale={{ emptyText: t('apiDoc.noParams') }}
+          />
 
-      {isOas32 && (
-        <Tabs
-          size="small"
-          items={exampleGroups32
-            .filter((group) => group.startsWith('parameter:'))
-            .map((group) => ({ key: group, label: group.slice(10), children: renderExample32(group) }))}
-        />
-      )}
-
-      <Title level={5} className="knife4j-operation-section-title">
-        {t('apiDoc.requestBody')}
-      </Title>
-      {op.requestBody?.description && (
-        <div className="knife4j-operation-description" style={{ marginBottom: 8 }}>
-          <Markdown source={op.requestBody.description} preserveLineBreaks />
-        </div>
-      )}
-      {bodySchema !== undefined ||
-      requestExample !== null ||
-      oas31RequestExample !== undefined ||
-      exampleLoading ||
-      (isOas32 && exampleCatalog32.bodies.length > 0) ? (
-        <Tabs
-          size="small"
-          items={[
-            {
-              key: 'schema',
-              label: t('apiDoc.tab.schema'),
-              children: (
-                <>
-                  <SchemaDiscriminatorPanel
-                    metadata={bodyDiscriminator}
-                    snapshot={snapshot32}
-                    session={schemaEngine.status === 'ready' ? schemaEngine.session : undefined}
-                    operationToken={operation.identity?.identity ?? operation.key}
-                  />
-                  <SchemaFieldTable fields={bodyFieldsWithDiscriminator} emptyText={t('apiDoc.body.notExpandable')} />
-                </>
-              ),
-            },
-            ...exampleGroups32
-              .filter((group) => group.startsWith('body:'))
-              .map((group) => ({
+          {parameterExampleGroups32.length > 0 && (
+            <Tabs
+              size="small"
+              items={parameterExampleGroups32.map((group) => ({
                 key: group,
-                label: `${t('apiDoc.tab.requestExample')} ${group.slice(5)}`,
+                label: group.slice(10),
                 children: renderExample32(group),
-              })),
-            ...(isOas31 && oas31RequestExample
-              ? [
-                  {
-                    key: 'example',
-                    label: t('apiDoc.tab.requestExample'),
-                    children: renderOas31Example(oas31RequestExample),
-                  },
-                ]
-              : isOas31 && exampleLoading && op.requestBody
-                ? [
-                    {
-                      key: 'example',
-                      label: t('apiDoc.tab.requestExample'),
-                      children: (
-                        <Alert
-                          type="info"
-                          showIcon
-                          title={t('schema.example.loading.title')}
-                          description={t('schema.example.loading.description')}
-                        />
-                      ),
-                    },
-                  ]
-                : requestExample !== null
+              }))}
+            />
+          )}
+        </>
+      )}
+
+      {hasRequestBodySection && (
+        <>
+          <Title level={5} className="knife4j-operation-section-title">
+            {t('apiDoc.requestBody')}
+          </Title>
+          {op.requestBody?.description && (
+            <div className="knife4j-operation-description" style={{ marginBottom: 8 }}>
+              <Markdown source={op.requestBody.description} preserveLineBreaks />
+            </div>
+          )}
+          {hasRequestBodyDetail ? (
+            <Tabs
+              size="small"
+              items={[
+                {
+                  key: 'schema',
+                  label: t('apiDoc.tab.schema'),
+                  children: (
+                    <>
+                      <SchemaDiscriminatorPanel
+                        metadata={bodyDiscriminator}
+                        snapshot={snapshot32}
+                        session={schemaEngine.status === 'ready' ? schemaEngine.session : undefined}
+                        operationToken={operation.identity?.identity ?? operation.key}
+                      />
+                      <SchemaFieldTable
+                        fields={bodyFieldsWithDiscriminator}
+                        emptyText={t('apiDoc.body.notExpandable')}
+                      />
+                    </>
+                  ),
+                },
+                ...exampleGroups32
+                  .filter((group) => group.startsWith('body:'))
+                  .map((group) => ({
+                    key: group,
+                    label: `${t('apiDoc.tab.requestExample')} ${group.slice(5)}`,
+                    children: renderExample32(group),
+                  })),
+                ...(isOas31 && oas31RequestExample
                   ? [
                       {
                         key: 'example',
                         label: t('apiDoc.tab.requestExample'),
-                        children: (
-                          <CodeBlock
-                            code={requestExample}
-                            onCopy={() =>
-                              copyToClipboard(
-                                requestExample,
-                                () => message.success(t('apiDoc.example.copied')),
-                                () => message.error(t('apiDoc.copy.failed')),
-                              )
-                            }
-                          />
-                        ),
+                        children: renderOas31Example(oas31RequestExample),
                       },
                     ]
-                  : []),
-          ]}
-        />
-      ) : (
-        <SchemaFieldTable fields={[]} emptyText={t('apiDoc.noBody')} />
+                  : isOas31 && showDelayedExampleLoading && op.requestBody
+                    ? [
+                        {
+                          key: 'example',
+                          label: t('apiDoc.tab.requestExample'),
+                          children: (
+                            <Alert
+                              type="info"
+                              showIcon
+                              title={t('schema.example.loading.title')}
+                              description={t('schema.example.loading.description')}
+                            />
+                          ),
+                        },
+                      ]
+                    : requestExample !== null
+                      ? [
+                          {
+                            key: 'example',
+                            label: t('apiDoc.tab.requestExample'),
+                            children: (
+                              <CodeBlock
+                                code={requestExample}
+                                onCopy={() =>
+                                  copyToClipboard(
+                                    requestExample,
+                                    () => message.success(t('apiDoc.example.copied')),
+                                    () => message.error(t('apiDoc.copy.failed')),
+                                  )
+                                }
+                              />
+                            ),
+                          },
+                        ]
+                      : []),
+              ]}
+            />
+          ) : (
+            <SchemaFieldTable fields={[]} emptyText={t('apiDoc.noBody')} />
+          )}
+        </>
       )}
 
       <Title level={5} className="knife4j-operation-section-title">

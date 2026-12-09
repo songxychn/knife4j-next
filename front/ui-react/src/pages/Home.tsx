@@ -21,25 +21,15 @@ import { dereferenceOasReferenceObject, isOpenApi31Version } from 'knife4j-core'
 import { useGroup } from '../context/GroupContext';
 import { useSettings } from '../context/SettingsContext';
 import DescriptionText from '../components/DescriptionText';
+import HttpMethodBadge, { getHttpMethodVisual } from '../components/HttpMethodBadge';
 import Markdown from '../components/Markdown';
 import { getCustomHomeMarkdown } from '../utils/knife4jSettings';
 import knife4jMark from '../assets/logo/knife4j-next-mark.svg';
 import { currentHomeOrigin, normalizeHomeHost, resolveHomeHostLabel, resolveHomeServers } from './homeServerInfo';
 import { collectSpecificationExtensions, type DisplayExtension } from './homeSpecificationExtensions';
-import { buildHomeStats, type HomeHttpMethod } from './homeStats';
+import { buildHomeStats } from './homeStats';
 
 const { Title, Text, Paragraph, Link } = Typography;
-
-const METHOD_COLORS: Record<HomeHttpMethod, string> = {
-  get: '#61affe',
-  post: '#49cc90',
-  put: '#fca130',
-  delete: '#f93e3e',
-  patch: '#50e3c2',
-  head: '#9012fe',
-  options: '#0d5aa7',
-  trace: '#c41d7f',
-};
 
 export default function Home() {
   const { t } = useTranslation();
@@ -103,9 +93,8 @@ export default function Home() {
   const tagTotalOps = stats.topTags.reduce((sum, it) => sum + it.count, 0);
   const maxTagCount = stats.topTags[0]?.count ?? 0;
 
-  const heroBg = `linear-gradient(135deg, ${token.colorPrimary} 0%, ${
-    token.colorInfoHover ?? '#1677ff'
-  } 45%, #40c9a2 100%)`;
+  const heroBg =
+    'radial-gradient(circle at 96% 12%, rgba(37, 99, 235, 0.10), transparent 42%), linear-gradient(135deg, #ffffff 0%, #f8fafc 52%, #eff6ff 100%)';
   const heroSummary = typeof info.summary === 'string' && info.summary.trim().length > 0 ? info.summary : undefined;
   const heroDescription =
     typeof info.description === 'string' && info.description.trim().length > 0 && info.description !== heroSummary
@@ -180,27 +169,39 @@ export default function Home() {
   ];
 
   const renderSummaryCard = (item: (typeof summaryCards)[number]) => (
-    <Card hoverable size="small" styles={{ body: { padding: 16, minHeight: 88 } }}>
+    <Card
+      hoverable
+      size="small"
+      style={{ boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}
+      styles={{ body: { padding: '16px 18px', minHeight: 86 } }}
+    >
       <div className="knife4j-home-stat-content">
         <span
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            flex: '0 0 40px',
-            width: 40,
-            height: 40,
+            flex: '0 0 42px',
+            width: 42,
+            height: 42,
             borderRadius: 10,
             color: item.color,
             background: item.background,
-            fontSize: 20,
+            fontSize: 19,
           }}
         >
           {item.icon}
         </span>
         <div style={{ minWidth: 0, flex: 1 }}>
           <Text
-            style={{ color: token.colorText, display: 'block', fontSize: 13, marginBottom: 6, whiteSpace: 'nowrap' }}
+            style={{
+              color: token.colorTextSecondary,
+              display: 'block',
+              fontSize: 12.5,
+              fontWeight: 500,
+              marginBottom: 4,
+              whiteSpace: 'nowrap',
+            }}
           >
             {item.label}
           </Text>
@@ -208,8 +209,9 @@ export default function Home() {
             <div
               style={{
                 color: token.colorText,
-                fontSize: typeof item.value === 'number' ? 22 : 18,
+                fontSize: typeof item.value === 'number' ? 23 : 17,
                 fontWeight: 700,
+                fontVariantNumeric: 'tabular-nums',
                 lineHeight: '24px',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -276,15 +278,17 @@ export default function Home() {
     <div className="knife4j-home" style={{ padding: 20 }}>
       {/* Hero */}
       <div
+        className="knife4j-home-hero"
         style={{
           position: 'relative',
-          padding: '28px 32px',
+          padding: '24px 28px',
           borderRadius: 12,
-          color: '#fff',
+          color: token.colorText,
           background: heroBg,
+          border: '1px solid #dbeafe',
           overflow: 'hidden',
-          marginBottom: 20,
-          boxShadow: '0 6px 18px rgba(0,0,0,0.08)',
+          marginBottom: 16,
+          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
         }}
       >
         <img
@@ -293,23 +297,54 @@ export default function Home() {
           aria-hidden
           style={{
             position: 'absolute',
-            right: -24,
-            bottom: -24,
-            width: 220,
-            height: 220,
-            opacity: 0.08,
+            right: -18,
+            bottom: -26,
+            width: 196,
+            height: 196,
+            opacity: 0.07,
             pointerEvents: 'none',
           }}
         />
         <Space size={8} wrap style={{ marginBottom: 10 }}>
-          <Tag color="rgba(255,255,255,0.22)" style={{ color: '#fff', border: 0 }}>
+          <Tag
+            style={{
+              color: '#1d4ed8',
+              background: '#eff6ff',
+              border: '1px solid #bfdbfe',
+              borderRadius: 999,
+              padding: '1px 10px',
+              fontWeight: 600,
+              margin: 0,
+            }}
+          >
             <CodeOutlined /> {specLabel}
           </Tag>
-          <Tag color="rgba(255,255,255,0.22)" style={{ color: '#fff', border: 0 }}>
+          <Tag
+            style={{
+              color: '#334155',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
+              borderRadius: 999,
+              padding: '1px 10px',
+              fontFamily: 'var(--k4j-font-mono)',
+              fontWeight: 600,
+              margin: 0,
+            }}
+          >
             {versionLabel}
           </Tag>
           {stats.deprecatedCount > 0 && (
-            <Tag color="rgba(255,180,0,0.22)" style={{ color: '#fff', border: 0 }}>
+            <Tag
+              style={{
+                color: '#b45309',
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                borderRadius: 999,
+                padding: '1px 10px',
+                fontWeight: 600,
+                margin: 0,
+              }}
+            >
               <WarningOutlined /> {stats.deprecatedCount} {t('home.deprecated')}
             </Tag>
           )}
@@ -317,11 +352,12 @@ export default function Home() {
         <Title
           level={1}
           style={{
-            color: '#fff',
+            color: '#0f172a',
             margin: 0,
-            fontSize: 30,
-            lineHeight: 1.2,
-            letterSpacing: 0.2,
+            fontSize: 24,
+            fontWeight: 700,
+            lineHeight: 1.3,
+            letterSpacing: -0.2,
           }}
         >
           {info.title ?? 'Unknown'}
@@ -329,8 +365,8 @@ export default function Home() {
         {heroSummary && (
           <Paragraph
             style={{
-              color: 'rgba(255,255,255,0.9)',
-              marginTop: 10,
+              color: '#334155',
+              marginTop: 8,
               marginBottom: 0,
               maxWidth: 900,
               fontSize: 14,
@@ -342,11 +378,11 @@ export default function Home() {
         {heroDescription && (
           <Paragraph
             style={{
-              color: 'rgba(255,255,255,0.82)',
-              marginTop: heroSummary ? 6 : 10,
+              color: '#475569',
+              marginTop: heroSummary ? 6 : 8,
               marginBottom: 0,
               maxWidth: 900,
-              fontSize: 14,
+              fontSize: 13.5,
             }}
           >
             <Markdown source={heroDescription} preserveLineBreaks />
@@ -382,6 +418,8 @@ export default function Home() {
                 .map((m) => {
                   const c = stats.counts[m];
                   const pct = stats.total > 0 ? Math.round((c / stats.total) * 100) : 0;
+                  const visual = getHttpMethodVisual(m);
+                  const isOas32Doc = Boolean(swaggerDoc.openapi?.startsWith('3.2.'));
                   return (
                     <Col key={m} xs={12} sm={8} md={6} lg={6} xl={6}>
                       <div
@@ -389,7 +427,7 @@ export default function Home() {
                           padding: '10px 12px',
                           border: `1px solid ${token.colorBorderSecondary}`,
                           borderRadius: 8,
-                          background: token.colorFillQuaternary,
+                          background: '#f8fafc',
                         }}
                       >
                         <div
@@ -399,23 +437,27 @@ export default function Home() {
                             justifyContent: 'space-between',
                           }}
                         >
-                          <Tag
-                            color={METHOD_COLORS[m.toLowerCase()] ?? '#999'}
-                            style={{ margin: 0, fontWeight: 700, letterSpacing: 0.5, color: '#001529' }}
+                          <HttpMethodBadge method={m} size="sm" preserveCase={isOas32Doc} />
+                          <span
+                            style={{
+                              fontSize: 18,
+                              fontWeight: 700,
+                              fontVariantNumeric: 'tabular-nums',
+                              color: token.colorText,
+                            }}
                           >
-                            {swaggerDoc.openapi?.startsWith('3.2.') ? m : m.toUpperCase()}
-                          </Tag>
-                          <span style={{ fontSize: 18, fontWeight: 600, color: token.colorText }}>{c}</span>
+                            {c}
+                          </span>
                         </div>
                         <Progress
-                          aria-label={`${t('home.methodDistribution')}: ${swaggerDoc.openapi?.startsWith('3.2.') ? m : m.toUpperCase()}`}
+                          aria-label={`${t('home.methodDistribution')}: ${isOas32Doc ? m : m.toUpperCase()}`}
                           percent={pct}
                           showInfo={false}
-                          strokeColor={METHOD_COLORS[m.toLowerCase()] ?? '#999'}
+                          strokeColor={visual.accent}
                           size="small"
                           style={{ marginTop: 8, marginBottom: 0 }}
                         />
-                        <Text style={{ color: token.colorText, fontSize: 12 }}>{pct}%</Text>
+                        <Text style={{ color: token.colorTextSecondary, fontSize: 12 }}>{pct}%</Text>
                       </div>
                     </Col>
                   );

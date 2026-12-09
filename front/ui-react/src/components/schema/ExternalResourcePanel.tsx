@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExternalResources, type ExternalResourceStatus } from '../../context/SchemaEngineContext';
 import { safeResourceDisplay } from '../../schema/externalResourceGraph';
+import { useDelayedBoolean } from '../../utils/useDelayedBoolean';
 import './ExternalResourcePanel.css';
 
 const { Text } = Typography;
@@ -42,7 +43,16 @@ const ExternalResourcePanel: React.FC = () => {
     setSelected((current) => current.filter((key) => available.has(key)));
   }, [pending]);
 
+  const isEmptyTransientDiscovery =
+    resources.status === 'discovering' &&
+    loaded.length === 0 &&
+    resources.diagnostics.length === 0 &&
+    resources.candidates.length === 0 &&
+    !resources.registrationError;
+  const showDelayedDiscovery = useDelayedBoolean(isEmptyTransientDiscovery, 300);
+
   if (resources.status === 'inactive') return null;
+  if (isEmptyTransientDiscovery && !showDelayedDiscovery) return null;
   if (
     resources.status === 'ready' &&
     loaded.length === 0 &&

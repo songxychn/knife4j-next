@@ -322,4 +322,49 @@ describe('ApiDoc Response metadata rendering', () => {
       loader.dispose();
     }
   });
+
+  test('omits empty request parameter and request body sections when undeclared, but retains declared empty requestBody', async () => {
+    const minimalDoc: SwaggerDoc = {
+      openapi: '3.1.0',
+      info: { title: 'Minimal endpoint', version: '1' },
+      paths: {
+        '/health': {
+          get: {
+            summary: 'Health probe',
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+      },
+    };
+    await render(minimalDoc);
+    const headingsMinimal = [...view.container.querySelectorAll('h4')].map((node) => node.textContent);
+    expect(headingsMinimal).not.toContain('apiDoc.requestParams');
+    expect(headingsMinimal).not.toContain('apiDoc.requestBody');
+    expect(headingsMinimal).toContain('apiDoc.responseStructure');
+
+    state.engine = { status: 'loading' };
+    await render(minimalDoc);
+    const headingsWhileEngineLoading = [...view.container.querySelectorAll('h4')].map((node) => node.textContent);
+    expect(headingsWhileEngineLoading).not.toContain('apiDoc.requestBody');
+    state.engine = { status: 'inactive' };
+
+    const declaredEmptyBodyDoc: SwaggerDoc = {
+      openapi: '3.1.0',
+      info: { title: 'Declared empty request body', version: '1' },
+      paths: {
+        '/ping': {
+          post: {
+            summary: 'Ping',
+            requestBody: { description: 'Raw payload', content: {} },
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+      },
+    };
+    await render(declaredEmptyBodyDoc);
+    const headingsWithDeclaredBody = [...view.container.querySelectorAll('h4')].map((node) => node.textContent);
+    expect(headingsWithDeclaredBody).not.toContain('apiDoc.requestParams');
+    expect(headingsWithDeclaredBody).toContain('apiDoc.requestBody');
+    expect(headingsWithDeclaredBody).toContain('apiDoc.responseStructure');
+  });
 });

@@ -3,14 +3,15 @@ import type { GlobalParamScope, ScopedGlobalParamItem } from '../../context/Glob
 import type { DebugCacheRawMode } from './debugCache';
 
 export const METHOD_COLORS: Record<string, string> = {
-  GET: 'green',
-  POST: 'blue',
+  GET: 'blue',
+  POST: 'green',
   PUT: 'orange',
   DELETE: 'red',
-  PATCH: 'purple',
-  HEAD: 'cyan',
-  OPTIONS: 'default',
+  PATCH: 'cyan',
+  HEAD: 'purple',
+  OPTIONS: 'geekblue',
   TRACE: 'magenta',
+  QUERY: 'blue',
 };
 
 export type RawMode = DebugCacheRawMode;

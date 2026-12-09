@@ -23,8 +23,13 @@ Demo 镜像由正式 Java Release 核验后通过 `.github/workflows/deploy-demo
 
 - 模块路径：`knife4j/knife4j-demo-openapi3`
 - 主类：`com.baizhukui.knife4j.demo.openapi3.DemoApplication`
-- Controller：`com.baizhukui.knife4j.demo.openapi3.UserController` 等
-- DTO：`com.baizhukui.knife4j.demo.openapi3.dto.*`
+- OpenAPI 与安全方案配置：`com.baizhukui.knife4j.demo.openapi3.config.OpenApiConfig`
+- 三组业务与特性包：
+  - `com.baizhukui.knife4j.demo.openapi3.business.*`（`1. 核心业务示例`）
+  - `com.baizhukui.knife4j.demo.openapi3.capabilities.*`（`2. 鉴权、流式与文件`）
+  - `com.baizhukui.knife4j.demo.openapi3.extensions.*`（`3. 参数校验与扩展特性`）
+- 通用响应模型：`com.baizhukui.knife4j.demo.openapi3.model.*`
+- 内置附加 Markdown 文档：`src/main/resources/markdown/*.md`
 
 ### 技术栈
 
@@ -40,14 +45,13 @@ Jackson 修复自 `5.7.10` 起提供，`5.9.2` 进一步将 Boot4 线升级至 S
 
 ### 展示了什么
 
-`UserController` 等示例覆盖 OpenAPI 3 注解下最常见的用法，全部使用 `io.swagger.v3.oas.annotations.*`：
+示例按 `springdoc.group-configs` 拆分为 3 个独立分组，覆盖 OpenAPI 3（`io.swagger.v3.oas.annotations.*`）与 Knife4j 增强注解的典型组合：
 
-- `@Tag` 分组
-- `@Operation` + `@Parameter` + `@RequestBody` 描述接口与参数
-- `@Schema` 描述 DTO 字段
-- 分页、CRUD、路径参数、请求体参数组合
-- 文件上传（`multipart/form-data` + JSON part，`encoding.contentType=application/json`）
-- 校验分组、SSE 流式接口与文件下载
+- **多模块分组与附加文档**：`1. 核心业务示例`、`2. 鉴权、流式与文件`、`3. 参数校验与扩展特性` 三组切换，配合 `@ApiSupport` / `@ApiOperationSupport` 排序与 `knife4j.documents` 侧边栏 Markdown 指南
+- **多层嵌套与递归 Schema**：统一泛型响应 `ApiResult<T>`、分页查询对象 `@ParameterObject`、三层嵌套订单模型、自引用类目树、多请求示例 `@ExampleObject` 与多状态码文档
+- **鉴权与上下文回显闭环**：`BearerAuth`（JWT）与 `ApiKeyHeader`（`X-API-Key`）声明、演示令牌签发（配合调试页 JSONPath 响应提取）及请求头/Query/Cookie 脱敏回显校验
+- **流式响应与二进制传输**：`text/event-stream` 定时心跳流与模拟 AI 增量对话流、`multipart/form-data` 文件 + JSON 元数据混合上传、附件报表下载及内存动态 PNG 图片响应内联预览
+- **服务端校验扩展**：Validation Groups 按分组推导差异化必填集合（`x-validation-groups`）与 Bean Validation 字段约束自动推导（`x-field-constraints`）
 
 建议作为接入 knife4j-next 的**基线模板**。
 
