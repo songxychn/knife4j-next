@@ -29,6 +29,7 @@ import com.baizhukui.knife4j.demo.openapi3.model.ErrorResponse;
 import com.baizhukui.knife4j.demo.openapi3.model.PageResult;
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.github.xiaoymin.knife4j.annotations.ApiSupport;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -40,6 +41,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -113,22 +115,21 @@ public class UserController {
 
         int pageNum = Math.max(1, query.getPageNum());
         int pageSize = Math.max(1, Math.min(query.getPageSize(), 50));
-        int fromIndex = Math.min((pageNum - 1) * pageSize, filtered.size());
-        int toIndex = Math.min(fromIndex + pageSize, filtered.size());
+        int fromIndex = (int) Math.min(((long) pageNum - 1L) * pageSize, filtered.size());
+        int toIndex = (int) Math.min((long) fromIndex + pageSize, filtered.size());
         return ApiResult.ok(new PageResult<>(pageNum, pageSize, filtered.size(), filtered.subList(fromIndex, toIndex)));
     }
 
     @Operation(summary = "根据 ID 查询用户详情", description = "输入预置 ID（如 `1001`、`1002`）返回完整档案；输入 `0` 或负数可触发 `404` 错误响应结构演示。", responses = {
-            @ApiResponse(responseCode = "200", description = "查询成功"),
+            @ApiResponse(responseCode = "200", description = "查询成功", useReturnTypeSchema = true),
             @ApiResponse(responseCode = "404", description = "指定用户不存在", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @ApiOperationSupport(order = 2, author = "Knife4j Team")
     @GetMapping("/{id}")
-    public ResponseEntity<?> getById(
-                                     @Parameter(description = "用户唯一 ID（传 <= 0 可体验 404 响应）", example = "1001") @PathVariable Long id) {
+    public ResponseEntity<ApiResult<UserDetailVO>> getById(
+                                                           @Parameter(description = "用户唯一 ID（传 <= 0 可体验 404 响应）", example = "1001") @PathVariable Long id) {
         if (id == null || id <= 0) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ErrorResponse("USER_NOT_FOUND", "未找到 ID 为 " + id + " 的用户档案"));
+            throw new UserNotFoundException("未找到 ID 为 " + id + " 的用户档案");
         }
         UserDetailVO found = SAMPLE_USERS.stream()
                 .filter(u -> u.getId().equals(id))
@@ -233,5 +234,19 @@ public class UserController {
                         "deletedId", id,
                         "archived", true,
                         "deletedAt", OffsetDateTime.now().toString()));
+    }
+
+    @Hidden
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse("USER_NOT_FOUND", ex.getMessage()));
+    }
+
+    private static final class UserNotFoundException extends RuntimeException {
+
+        private UserNotFoundException(String message) {
+            super(message);
+        }
     }
 }

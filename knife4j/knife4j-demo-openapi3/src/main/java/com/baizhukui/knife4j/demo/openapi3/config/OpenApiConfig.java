@@ -26,6 +26,10 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
 @Configuration
 public class OpenApiConfig {
 
@@ -34,8 +38,7 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI knife4jDemoOpenApi() {
-        String implVersion = OpenApiConfig.class.getPackage().getImplementationVersion();
-        String version = (implVersion != null && !implVersion.isBlank()) ? implVersion : "5.9.2";
+        String version = resolveDemoVersion();
 
         return new OpenAPI()
                 .info(new Info()
@@ -61,5 +64,22 @@ public class OpenApiConfig {
                                 .in(SecurityScheme.In.HEADER)
                                 .name("X-API-Key")
                                 .description("应用级网关凭证（例如 ak_demo_knife4j_2026）。")));
+    }
+
+    static String resolveDemoVersion() {
+        try (InputStream in = OpenApiConfig.class.getResourceAsStream("/knife4j-demo.properties")) {
+            if (in != null) {
+                Properties props = new Properties();
+                props.load(in);
+                String filtered = props.getProperty("knife4j.demo.version");
+                if (filtered != null && !filtered.isBlank() && !filtered.startsWith("${")) {
+                    return filtered.trim();
+                }
+            }
+        } catch (IOException ignored) {
+            // Fall through to package metadata.
+        }
+        String implVersion = OpenApiConfig.class.getPackage().getImplementationVersion();
+        return (implVersion != null && !implVersion.isBlank()) ? implVersion.trim() : "dev";
     }
 }

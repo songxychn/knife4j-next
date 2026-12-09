@@ -38,6 +38,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Tag(name = "订单与嵌套模型", description = "演示多层嵌套泛型结构、幂等请求头与自引用树形 Schema 展开")
 @ApiSupport(order = 2, author = "Knife4j Team")
@@ -52,11 +53,14 @@ public class OrderController {
                                                 @Parameter(in = ParameterIn.HEADER, description = "客户端请求幂等唯一键（UUID）", required = true, example = "8f14e45f-ceea-467a-a832-9c25b8431b19") @RequestHeader("Idempotency-Key") String idempotencyKey,
                                                 @Parameter(description = "是否仅执行价格试算而不实际锁库", example = "false") @RequestParam(defaultValue = "false") boolean dryRun,
                                                 @RequestBody OrderCreateRequest request) {
-        List<OrderItemVO> items = (request.getItems() == null || request.getItems().isEmpty())
+        List<OrderItemInput> rawItems = request == null || request.getItems() == null
+                ? List.of()
+                : request.getItems().stream().filter(Objects::nonNull).toList();
+        List<OrderItemVO> items = rawItems.isEmpty()
                 ? List.of(new OrderItemVO("SKU-PRO-01", "云原生网关企业订阅（年付）", 1, new BigDecimal("1999.00")))
-                : request.getItems().stream()
+                : rawItems.stream()
                         .map(it -> new OrderItemVO(
-                                it.getSkuCode(),
+                                it.getSkuCode() != null ? it.getSkuCode() : "SKU-DEMO-01",
                                 it.getProductName() != null ? it.getProductName() : "标准规格商品",
                                 Math.max(1, it.getQuantity()),
                                 it.getUnitPrice() != null ? it.getUnitPrice() : new BigDecimal("99.00")))
@@ -65,7 +69,7 @@ public class OrderController {
         BigDecimal subtotal = items.stream()
                 .map(OrderItemVO::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal discount = (request.getCouponCode() != null && !request.getCouponCode().isBlank())
+        BigDecimal discount = (request != null && request.getCouponCode() != null && !request.getCouponCode().isBlank())
                 ? subtotal.multiply(new BigDecimal("0.10")).setScale(2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         BigDecimal payable = subtotal.subtract(discount).max(BigDecimal.ZERO);
@@ -73,13 +77,13 @@ public class OrderController {
         OrderDetailVO detail = new OrderDetailVO(
                 dryRun ? "DRYRUN-20261209-001" : "ORD-20261209-8821",
                 dryRun ? OrderStatus.QUOTED : OrderStatus.PENDING_PAYMENT,
-                request.getCurrency() != null ? request.getCurrency() : CurrencyCode.CNY,
+                request != null && request.getCurrency() != null ? request.getCurrency() : CurrencyCode.CNY,
                 subtotal,
                 discount,
                 payable,
                 idempotencyKey,
                 items,
-                request.getShippingAddress() != null
+                request != null && request.getShippingAddress() != null
                         ? request.getShippingAddress()
                         : new ShippingAddressDTO("张明", "13800138000", "浙江省", "杭州市", "西湖区文三路 90 号"),
                 OffsetDateTime.now().toString());

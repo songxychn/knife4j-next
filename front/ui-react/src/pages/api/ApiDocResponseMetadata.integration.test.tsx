@@ -342,6 +342,12 @@ describe('ApiDoc Response metadata rendering', () => {
     expect(headingsMinimal).not.toContain('apiDoc.requestBody');
     expect(headingsMinimal).toContain('apiDoc.responseStructure');
 
+    state.engine = { status: 'loading' };
+    await render(minimalDoc);
+    const headingsWhileEngineLoading = [...view.container.querySelectorAll('h4')].map((node) => node.textContent);
+    expect(headingsWhileEngineLoading).not.toContain('apiDoc.requestBody');
+    state.engine = { status: 'inactive' };
+
     const declaredEmptyBodyDoc: SwaggerDoc = {
       openapi: '3.1.0',
       info: { title: 'Declared empty request body', version: '1' },

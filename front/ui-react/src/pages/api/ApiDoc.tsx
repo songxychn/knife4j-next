@@ -787,7 +787,7 @@ function ApiDocContent({ swaggerDoc, operation }: { swaggerDoc: SwaggerDoc; oper
     bodySchema !== undefined ||
     requestExample !== null ||
     oas31RequestExample !== undefined ||
-    exampleLoading ||
+    (Boolean(op.requestBody) && showDelayedExampleLoading) ||
     (isOas32 && exampleCatalog32.bodies.length > 0);
   const hasRequestBodySection = Boolean(op.requestBody) || hasRequestBodyDetail;
 
