@@ -33,11 +33,11 @@ features:
     link: /release-notes/
     linkText: 发布说明
   - title: OpenAPI 3.1 契约
-    details: 5.9.2 对 OpenAPI 3.1.x 使用同一 JSON Schema 2020-12、受控外部资源、调试诊断与可移植交付契约，并公开已知限制。
+    details: 5.9.3 对 OpenAPI 3.1.x 使用同一 JSON Schema 2020-12、受控外部资源、调试诊断与可移植交付契约，并公开已知限制。
     link: /guide/openapi31
     linkText: 支持与迁移
   - title: OpenAPI 3.2 消费
-    details: 5.9.2 可按 3.2 语义消费合法文档，不降级成 3.1；不能把 springdoc 3.0/3.1 输出改版本号冒充 3.2 生成。
+    details: 5.9.3 可按 3.2 语义消费合法文档，不降级成 3.1；不能把 springdoc 3.0/3.1 输出改版本号冒充 3.2 生成。
     link: /guide/openapi32
     linkText: 支持矩阵
   - title: Gateway 与多服务聚合
@@ -46,7 +46,7 @@ features:
     linkText: 网关接入
 ---
 
-::: tip Knife4x 0.12.2 · Go 与 Rust
+::: tip Knife4x 0.12.3 · Go 与 Rust
 在 Go 或 Rust 服务中嵌入同一套 OpenAPI 3 文档与调试 UI。Go 提供标准库 Handler，Rust 提供框架无关核心和可选 Axum 适配。[Go 接入](/knife4x/) · [Rust 接入](/knife4x/rust)。
 :::
 
@@ -67,7 +67,7 @@ features:
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-boot4-spring-boot-starter</artifactId>
-    <version>5.9.2</version>
+    <version>5.9.3</version>
 </dependency>
 ```
 
@@ -77,7 +77,7 @@ features:
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.2</version>
+    <version>5.9.3</version>
 </dependency>
 ```
 
@@ -95,6 +95,10 @@ knife4j:
 或 `swagger-ui.tags-sorter` 等扫描与排序配置。
 
 启动应用后访问 `http://localhost:8080/doc.html`。完整流程见 [快速开始](/guide/getting-started)。
+
+## 5.9.3 版本亮点
+
+Java `5.9.3` 与 Knife4x Go / Rust `0.12.3` 完成 OpenAPI 3 React UI 的现代浅色视觉重构、顶部胶囊模式栏与短耗时解析提示降噪，同时将 Java OAS2 Vue 3 兼容 UI（含 Ace 代码编辑器）对齐至同一套现代浅色设计体系，并升级 OpenAPI 3 三分组演示工程。详见[发布说明](/release-notes/)。
 
 ## 5.9.2 版本亮点
 
