@@ -15,49 +15,52 @@
  */
 
 
-package com.baizhukui.knife4j.demo.openapi3.dto;
+package com.baizhukui.knife4j.demo.openapi3.business.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "用户视图对象")
-public class UserVO {
+@Schema(description = "所属组织部门信息")
+public class DepartmentVO {
 
-    @Schema(description = "用户 ID", example = "1")
-    private Long id;
+    @Schema(description = "部门编码", example = "DEPT-INFRA-01")
+    private String code;
 
-    @Schema(description = "用户名", example = "张三")
+    @Schema(description = "部门名称", example = "基础架构研发部")
     private String name;
 
-    @Schema(description = "邮箱地址", example = "zhangsan@example.com")
-    private String email;
+    @Schema(description = "完整组织路径", example = "技术中心 / 云原生平台 / 基础架构研发部")
+    private String fullPath;
 
-    public UserVO() {
+    public DepartmentVO() {
     }
 
-    public UserVO(Long id, String name, String email) {
-        this.id = id;
+    public DepartmentVO(String code, String name, String fullPath) {
+        this.code = code;
         this.name = name;
-        this.email = email;
+        this.fullPath = fullPath;
     }
 
-    public Long getId() {
-        return id;
+    public String getCode() {
+        return code;
     }
-    public void setId(Long id) {
-        this.id = id;
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
 
-    public String getEmail() {
-        return email;
+    public String getFullPath() {
+        return fullPath;
     }
-    public void setEmail(String email) {
-        this.email = email;
+
+    public void setFullPath(String fullPath) {
+        this.fullPath = fullPath;
     }
 }

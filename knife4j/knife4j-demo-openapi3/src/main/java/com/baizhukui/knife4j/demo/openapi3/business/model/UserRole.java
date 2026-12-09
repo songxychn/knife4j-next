@@ -15,24 +15,14 @@
  */
 
 
-package com.baizhukui.knife4j.demo.openapi3.dto;
+package com.baizhukui.knife4j.demo.openapi3.business.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
 
-/**
- * 文件上传附带的 JSON 元数据 DTO（用于演示 multipart + JSON part 场景）
- */
-@Data
-@Schema(description = "文件上传元数据")
-public class UploadMetaDTO {
-
-    @Schema(description = "文件描述", example = "用户头像")
-    private String description;
-
-    @Schema(description = "文件分类标签", example = "avatar")
-    private String category;
-
-    @Schema(description = "是否公开", example = "true")
-    private Boolean isPublic;
+@Schema(description = "系统用户角色枚举：ADMIN-平台管理员，DEVELOPER-研发工程师，AUDITOR-安全审计员，VIEWER-只读访客")
+public enum UserRole {
+    ADMIN,
+    DEVELOPER,
+    AUDITOR,
+    VIEWER
 }

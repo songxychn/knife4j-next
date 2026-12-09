@@ -15,40 +15,41 @@
  */
 
 
-package com.baizhukui.knife4j.demo.openapi3.dto;
+package com.baizhukui.knife4j.demo.openapi3.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
 
-@Schema(description = "分页结果")
+@Schema(description = "通用分页结果集")
 public class PageResult<T> {
 
-    @Schema(description = "当前页码", example = "1")
+    @Schema(description = "当前页码（从 1 开始）", example = "1")
     private int pageNum;
 
     @Schema(description = "每页条数", example = "10")
     private int pageSize;
 
-    @Schema(description = "总记录数", example = "100")
+    @Schema(description = "符合条件的总记录数", example = "3")
     private long total;
 
-    @Schema(description = "数据列表")
-    private List<T> list;
+    @Schema(description = "当前页数据明细")
+    private List<T> records;
 
     public PageResult() {
     }
 
-    public PageResult(int pageNum, int pageSize, long total, List<T> list) {
+    public PageResult(int pageNum, int pageSize, long total, List<T> records) {
         this.pageNum = pageNum;
         this.pageSize = pageSize;
         this.total = total;
-        this.list = list;
+        this.records = records;
     }
 
     public int getPageNum() {
         return pageNum;
     }
+
     public void setPageNum(int pageNum) {
         this.pageNum = pageNum;
     }
@@ -56,6 +57,7 @@ public class PageResult<T> {
     public int getPageSize() {
         return pageSize;
     }
+
     public void setPageSize(int pageSize) {
         this.pageSize = pageSize;
     }
@@ -63,14 +65,16 @@ public class PageResult<T> {
     public long getTotal() {
         return total;
     }
+
     public void setTotal(long total) {
         this.total = total;
     }
 
-    public List<T> getList() {
-        return list;
+    public List<T> getRecords() {
+        return records;
     }
-    public void setList(List<T> list) {
-        this.list = list;
+
+    public void setRecords(List<T> records) {
+        this.records = records;
     }
 }
