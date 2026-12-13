@@ -59,7 +59,7 @@ final class OperationExtensions {
                 if (StrUtil.isNotBlank(author)) {
                     operation.addExtension(ExtensionsConstants.EXTENSION_AUTHOR, author);
                 }
-                if (apiSupport.order() != 0) {
+                if (apiSupport.order() != Integer.MAX_VALUE) {
                     operation.addExtension(ExtensionsConstants.EXTENSION_ORDER, apiSupport.order());
                 }
             }

@@ -66,6 +66,18 @@ public class Knife4jOpenApiCustomizerOrderTest {
     static class NoOrderController {
     }
 
+    @RestController
+    @Tag(name = "AuthorOnly")
+    @ApiSupport(author = "zhangsan")
+    static class AuthorOnlyController {
+    }
+
+    @RestController
+    @Tag(name = "ZeroOrder")
+    @ApiSupport(order = 0)
+    static class ZeroOrderController {
+    }
+
     // ---- helpers ----
 
     private Knife4jOpenApiCustomizer buildCustomizer(String... packages) {
@@ -167,5 +179,21 @@ public class Knife4jOpenApiCustomizerOrderTest {
         customizer.customise(openApi);
 
         Assert.assertNull(op.getExtensions());
+    }
+
+    @Test
+    public void tagWithAuthorOnlyApiSupportDoesNotWriteMaxValueOrderWhileZeroOrderIsWritten() {
+        String pkg = AuthorOnlyController.class.getPackage().getName();
+        Knife4jOpenApiCustomizer customizer = buildCustomizer(pkg);
+        OpenAPI openApi = buildOpenApi("AuthorOnly", "ZeroOrder");
+        customizer.customise(openApi);
+
+        io.swagger.v3.oas.models.tags.Tag authorOnlyTag = openApi.getTags().stream()
+                .filter(t -> "AuthorOnly".equals(t.getName())).findFirst().orElseThrow(AssertionError::new);
+        Assert.assertNull(authorOnlyTag.getExtensions());
+
+        io.swagger.v3.oas.models.tags.Tag zeroOrderTag = openApi.getTags().stream()
+                .filter(t -> "ZeroOrder".equals(t.getName())).findFirst().orElseThrow(AssertionError::new);
+        Assert.assertEquals(0, zeroOrderTag.getExtensions().get(ExtensionsConstants.EXTENSION_ORDER));
     }
 }
