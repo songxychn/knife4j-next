@@ -97,6 +97,17 @@ describe('GroupContext sorter fallback and explicit UI settings override (#1124)
       'cancelOrder',
     ]);
 
+    // Single-axis UI override: overriding only operationsSorter keeps tag x-order intact.
+    await act(async () => {
+      settings.setSetting('operationsSorter', 'alpha');
+    });
+    expect(group.menuTags.map((t) => t.tag)).toEqual(['OrderController', 'AuditController', 'ZAuthorController']);
+    expect(group.menuTags.find((t) => t.tag === 'OrderController')?.operations.map((op) => op.operationId)).toEqual([
+      'cancelOrder',
+      'createOrder',
+      'getOrder',
+    ]);
+
     // Explicit UI override -> alpha overrides x-order on both tags and operations.
     await act(async () => {
       settings.setSetting('tagsSorter', 'alpha');

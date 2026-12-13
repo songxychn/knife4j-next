@@ -895,5 +895,21 @@ describe('knife4jClient', () => {
     });
     expect(overriddenPreserve.map((tag) => tag.tag)).toEqual(['z-first-declared', 'a-second-declared']);
     expect(overriddenPreserve[1].operations.map((op) => op.operationId)).toEqual(['firstDeclared', 'secondDeclared']);
+
+    const tagOnlyOverride = parseMenuTags(doc, {
+      tagsSorter: 'preserve',
+      operationsSorter: 'preserve',
+      overrideTagOrder: true,
+    });
+    expect(tagOnlyOverride.map((tag) => tag.tag)).toEqual(['z-first-declared', 'a-second-declared']);
+    expect(tagOnlyOverride[1].operations.map((op) => op.operationId)).toEqual(['secondDeclared', 'firstDeclared']);
+
+    const opOnlyOverride = parseMenuTags(doc, {
+      tagsSorter: 'preserve',
+      operationsSorter: 'preserve',
+      overrideOperationOrder: true,
+    });
+    expect(opOnlyOverride.map((tag) => tag.tag)).toEqual(['a-second-declared', 'z-first-declared']);
+    expect(opOnlyOverride[0].operations.map((op) => op.operationId)).toEqual(['firstDeclared', 'secondDeclared']);
   });
 });
