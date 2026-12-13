@@ -36,6 +36,8 @@ import { fetchWithAcceptLanguage } from './acceptLanguage';
 import { buildRouteProxyHeaders } from './routeProxyHeader';
 
 const KNIFE4J_ORDER_EXTENSION = 'x-order';
+/** Java @ApiSupport.order() 默认未配置哨兵值（Integer.MAX_VALUE），视为未显式指定 x-order */
+const JAVA_INT_MAX_ORDER_SENTINEL = 2147483647;
 const DEFAULT_SWAGGER_INFO: SwaggerInfo = { title: 'API Docs', version: '' };
 
 export interface SwaggerDocFetchResult {
@@ -280,6 +282,10 @@ export interface MenuSortOptions {
   onOperationLimit?: (diagnostic: OperationEnumerationDiagnostic) => void;
   tagsSorter?: TagsSorter;
   operationsSorter?: OperationsSorter;
+  /** 用户在个性化设置中显式选择分组排序（非 'auto'）时为 true，此时跳过 tag x-order */
+  overrideTagOrder?: boolean;
+  /** 用户在个性化设置中显式选择接口排序（非 'auto'）时为 true，此时跳过 operation x-order */
+  overrideOperationOrder?: boolean;
   filterMultipartApis?: boolean;
   filterMultipartApiMethodType?: string;
   retrievalUri?: string;
@@ -361,11 +367,11 @@ function sortOperations(ops: MenuOperation[], sorter: OperationsSorter): MenuOpe
 
 function parseKnife4jOrder(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return value;
+    return value === JAVA_INT_MAX_ORDER_SENTINEL ? null : value;
   }
   if (typeof value === 'string' && value.trim().length > 0) {
     const order = Number(value);
-    return Number.isFinite(order) ? order : null;
+    return Number.isFinite(order) && order !== JAVA_INT_MAX_ORDER_SENTINEL ? order : null;
   }
   return null;
 }
@@ -423,6 +429,8 @@ function filterMultipartOperations(operations: ParsedOperation[], methodType: st
 export function parseMenuTags(doc: SwaggerDoc, options: MenuSortOptions = {}): MenuTag[] {
   const tagsSorter = options.tagsSorter ?? 'preserve';
   const operationsSorter = options.operationsSorter ?? 'preserve';
+  const overrideTagOrder = options.overrideTagOrder ?? false;
+  const overrideOperationOrder = options.overrideOperationOrder ?? false;
   const filterMultipartApis = options.filterMultipartApis ?? false;
 
   const tagMap = new Map<string, MenuTag>();
@@ -580,24 +588,29 @@ export function parseMenuTags(doc: SwaggerDoc, options: MenuSortOptions = {}): M
 
   let tags = Array.from(tagMap.values());
 
-  // 优先按 Knife4j 扩展字段排序；未提供时回落到现有 springdoc / 用户 sorter 策略。
+  // 先按生效的 operationsSorter 建立基底顺序；未显式覆盖时再执行 x-order 稳定排序，
+  // 使显式不同 x-order 仍优先，而同值平局（如继承自 @ApiSupport.order）及未标注项回落到 sorter。
   tags = tags.map((t) => {
-    const orderedOperations = sortByKnife4jOrder(t.operations, (op) => op.operation[KNIFE4J_ORDER_EXTENSION]);
-    if (orderedOperations) {
-      return { ...t, operations: orderedOperations };
+    const baseOperations =
+      operationsSorter !== 'preserve' ? sortOperations(t.operations, operationsSorter) : t.operations;
+    if (!overrideOperationOrder) {
+      const orderedOperations = sortByKnife4jOrder(baseOperations, (op) => op.operation[KNIFE4J_ORDER_EXTENSION]);
+      if (orderedOperations) {
+        return { ...t, operations: orderedOperations };
+      }
     }
-    if (operationsSorter !== 'preserve') {
-      return { ...t, operations: sortOperations(t.operations, operationsSorter) };
-    }
-    return t;
+    return baseOperations === t.operations ? t : { ...t, operations: baseOperations };
   });
 
-  // 优先按 Knife4j 扩展字段排序；未提供时回落到现有 springdoc / 用户 sorter 策略。
-  const orderedTags = sortByKnife4jOrder(tags, (t) => tagOrders.get(t.tag));
-  if (orderedTags) {
-    tags = orderedTags;
-  } else if (tagsSorter === 'alpha') {
+  // 先按生效的 tagsSorter 建立基底顺序；未显式覆盖时再执行 x-order 稳定排序。
+  if (tagsSorter === 'alpha') {
     tags = [...tags].sort((a, b) => a.tag.localeCompare(b.tag));
+  }
+  if (!overrideTagOrder) {
+    const orderedTags = sortByKnife4jOrder(tags, (t) => tagOrders.get(t.tag));
+    if (orderedTags) {
+      tags = orderedTags;
+    }
   }
 
   return tags;

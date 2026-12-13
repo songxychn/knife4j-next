@@ -797,4 +797,103 @@ describe('knife4jClient', () => {
       'aWebhook',
     ]);
   });
+
+  it('ignores Java Integer.MAX_VALUE default x-order sentinel on tags and operations (#1124)', () => {
+    const doc: SwaggerDoc = {
+      openapi: '3.1.0',
+      info: { title: 'sentinel', version: '1.0.0' },
+      tags: [
+        { name: 'z-author-only', 'x-order': 2147483647 },
+        { name: 'm-string-sentinel', 'x-order': '2147483647' },
+        { name: 'a-unannotated' },
+      ],
+      paths: {
+        '/z-op': {
+          post: { tags: ['a-unannotated'], operationId: 'zOp', 'x-order': 2147483647 },
+        },
+        '/m-op': {
+          get: { tags: ['a-unannotated'], operationId: 'mOp', 'x-order': '2147483647' },
+        },
+        '/a-op': {
+          delete: { tags: ['a-unannotated'], operationId: 'aOp' },
+        },
+      },
+    };
+
+    const sorted = parseMenuTags(doc, { tagsSorter: 'alpha', operationsSorter: 'alpha' });
+    expect(sorted.map((tag) => tag.tag)).toEqual(['a-unannotated', 'm-string-sentinel', 'z-author-only']);
+    expect(sorted[0].operations.map((op) => op.operationId)).toEqual(['aOp', 'mOp', 'zOp']);
+  });
+
+  it('falls back to configured sorters when x-order values tie or are partially declared (#1124)', () => {
+    const doc: SwaggerDoc = {
+      openapi: '3.1.0',
+      info: { title: 'tie-fallback', version: '1.0.0' },
+      tags: [
+        { name: 'z-tied', 'x-order': 1 },
+        { name: 'a-tied', 'x-order': 1 },
+        { name: 'z-rest' },
+        { name: 'a-rest' },
+      ],
+      paths: {
+        '/orders/m-create': {
+          post: { tags: ['a-tied'], operationId: 'createOrder', 'x-order': 1 },
+        },
+        '/orders/a-cancel': {
+          delete: { tags: ['a-tied'], operationId: 'cancelOrder', 'x-order': 1 },
+        },
+        '/orders/z-query': {
+          get: { tags: ['a-tied'], operationId: 'getOrder', 'x-order': 1 },
+        },
+        '/orders/pinned': {
+          put: { tags: ['a-tied'], operationId: 'pinnedOrder', 'x-order': 0 },
+        },
+      },
+    };
+
+    const byMethod = parseMenuTags(doc, { tagsSorter: 'alpha', operationsSorter: 'method' });
+    expect(byMethod.map((tag) => tag.tag)).toEqual(['a-tied', 'z-tied', 'a-rest', 'z-rest']);
+    expect(byMethod[0].operations.map((op) => op.operationId)).toEqual([
+      'pinnedOrder',
+      'getOrder',
+      'createOrder',
+      'cancelOrder',
+    ]);
+
+    const byAlpha = parseMenuTags(doc, { tagsSorter: 'alpha', operationsSorter: 'alpha' });
+    expect(byAlpha[0].operations.map((op) => op.operationId)).toEqual([
+      'pinnedOrder',
+      'cancelOrder',
+      'createOrder',
+      'getOrder',
+    ]);
+  });
+
+  it('skips x-order when explicit UI sorter override flags are enabled (#1124)', () => {
+    const doc: SwaggerDoc = {
+      openapi: '3.1.0',
+      info: { title: 'override', version: '1.0.0' },
+      tags: [
+        { name: 'z-first-declared', 'x-order': 2 },
+        { name: 'a-second-declared', 'x-order': 1 },
+      ],
+      paths: {
+        '/z-first': {
+          post: { tags: ['a-second-declared'], operationId: 'firstDeclared', 'x-order': 2 },
+        },
+        '/a-second': {
+          get: { tags: ['a-second-declared'], operationId: 'secondDeclared', 'x-order': 1 },
+        },
+      },
+    };
+
+    const overriddenPreserve = parseMenuTags(doc, {
+      tagsSorter: 'preserve',
+      operationsSorter: 'preserve',
+      overrideTagOrder: true,
+      overrideOperationOrder: true,
+    });
+    expect(overriddenPreserve.map((tag) => tag.tag)).toEqual(['z-first-declared', 'a-second-declared']);
+    expect(overriddenPreserve[1].operations.map((op) => op.operationId)).toEqual(['firstDeclared', 'secondDeclared']);
+  });
 });

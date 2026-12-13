@@ -1038,11 +1038,11 @@ const zhCN = {
   // 侧边栏排序（对应 springdoc.swagger-ui.tags-sorter / operations-sorter）
   'settings.tagsSorter': '分组排序（tagsSorter）',
   'settings.tagsSorter.desc':
-    '默认跟随 springdoc.swagger-ui.tags-sorter；支持按名称字母序或保持原序，选择后覆盖后端配置。',
+    '默认跟随 springdoc.swagger-ui.tags-sorter 与 x-order；支持按名称字母序或保持原序，选择后覆盖后端配置与 x-order。',
   'settings.tagsSorter.alpha': '按名称字母序（alpha）',
   'settings.operationsSorter': '接口排序（operationsSorter）',
   'settings.operationsSorter.desc':
-    '默认跟随 springdoc.swagger-ui.operations-sorter；支持按路径字母序、HTTP 方法顺序或保持原序。',
+    '默认跟随 springdoc.swagger-ui.operations-sorter 与 x-order；支持按路径字母序、HTTP 方法顺序或保持原序，选择后覆盖后端配置与 x-order。',
   'settings.operationsSorter.alpha': '按路径字母序（alpha）',
   'settings.sorter.auto': '自动（跟随后端）',
   'settings.sorter.method': '按方法（method）',

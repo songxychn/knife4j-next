@@ -209,6 +209,9 @@ export const GroupProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return normalizeOperationsSorter(swaggerUiConfig?.operationsSorter);
   }, [settings.operationsSorter, swaggerUiConfig]);
 
+  const overrideTagOrder = settings.tagsSorter !== 'auto';
+  const overrideOperationOrder = settings.operationsSorter !== 'auto';
+
   // 派生数据
   const { menuTags, operationEnumerationLimit } = useMemo(() => {
     let operationEnumerationLimit: OperationEnumerationDiagnostic | undefined;
@@ -221,6 +224,8 @@ export const GroupProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           resourceSnapshot: operationSnapshot,
           tagsSorter: effectiveTagsSorter,
           operationsSorter: effectiveOperationsSorter,
+          overrideTagOrder,
+          overrideOperationOrder,
           filterMultipartApis: settings.enableFilterMultipartApis,
           filterMultipartApiMethodType: settings.enableFilterMultipartApiMethodType,
         })
@@ -232,6 +237,8 @@ export const GroupProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     operationSnapshot,
     effectiveTagsSorter,
     effectiveOperationsSorter,
+    overrideTagOrder,
+    overrideOperationOrder,
     settings.enableFilterMultipartApis,
     settings.enableFilterMultipartApiMethodType,
   ]);
