@@ -1132,11 +1132,11 @@ const enUS = {
   // Sidebar sorting (mirrors springdoc.swagger-ui.tags-sorter / operations-sorter)
   'settings.tagsSorter': 'Tag sort (tagsSorter)',
   'settings.tagsSorter.desc':
-    'Defaults to springdoc.swagger-ui.tags-sorter; supports alphabetic by name or preserve, and selecting a value overrides the backend config.',
+    'Defaults to springdoc.swagger-ui.tags-sorter and x-order; supports alphabetic by name or preserve, and selecting a value overrides backend config and x-order.',
   'settings.tagsSorter.alpha': 'Alphabetic by name (alpha)',
   'settings.operationsSorter': 'Operation sort (operationsSorter)',
   'settings.operationsSorter.desc':
-    'Defaults to springdoc.swagger-ui.operations-sorter; supports alphabetic by path, HTTP method order, or preserve.',
+    'Defaults to springdoc.swagger-ui.operations-sorter and x-order; supports alphabetic by path, HTTP method order, or preserve, and selecting a value overrides backend config and x-order.',
   'settings.operationsSorter.alpha': 'Alphabetic by path (alpha)',
   'settings.sorter.auto': 'Auto (follow backend)',
   'settings.sorter.method': 'By HTTP method',

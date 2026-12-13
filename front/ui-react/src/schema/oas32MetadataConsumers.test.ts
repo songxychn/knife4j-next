@@ -184,7 +184,7 @@ describe('F metadata adapters', () => {
       })),
     );
     const navigation = oas32TagMenu(document, groups, apis, '')!;
-    expect(navigation.roots.map((node) => node.name)).toEqual(['parent', '%2F', '']);
+    expect(navigation.roots.map((node) => node.name)).toEqual(['parent', '', '%2F']);
     expect(navigation.roots[0].operations).toEqual([]);
     expect(navigation.roots[0].children[0].operations[0]).toBe(apis[0]);
     expect(oas32TagMenu(document, groups, apis, 'Parent summary')!.nodes.map((node) => node.name)).toEqual([
