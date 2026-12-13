@@ -7,13 +7,59 @@ import path from "node:path";
 
 const DAY = 24 * 60 * 60 * 1000;
 const HANDLEE_FONT_URL = new URL("./assets/handlee-latin.woff2", import.meta.url);
+const HANDLEE_LICENSE_URL = new URL("./assets/HANDLEE-LICENSE.txt", import.meta.url);
+
+// Exact advance widths (per 1000 unitsPerEm) for ASCII 32..126 from Handlee-Regular hmtx table.
+const HANDLEE_ASCII_WIDTHS = [
+  226, 233, 324, 595, 539, 735, 338, 186, 274, 238, 442, 454, 183, 545, 226, 491,
+  644, 338, 568, 524, 544, 578, 581, 486, 600, 504, 245, 244, 473, 602, 473, 440,
+  524, 694, 696, 738, 757, 630, 602, 761, 721, 244, 477, 644, 535, 861, 781, 815,
+  671, 782, 693, 627, 645, 686, 672, 1047, 643, 597, 644, 364, 481, 355, 444, 725,
+  356, 449, 452, 446, 473, 473, 314, 466, 488, 200, 201, 472, 238, 668, 476, 490,
+  471, 463, 398, 436, 358, 458, 449, 672, 387, 442, 440, 331, 201, 292, 558,
+];
+
 let cachedFontBase64;
+let cachedFontLicense;
 
 function getHandleeFontBase64() {
   if (!cachedFontBase64) {
     cachedFontBase64 = readFileSync(HANDLEE_FONT_URL).toString("base64");
   }
   return cachedFontBase64;
+}
+
+function getHandleeLicenseText() {
+  if (!cachedFontLicense) {
+    cachedFontLicense = readFileSync(HANDLEE_LICENSE_URL, "utf8").trim();
+  }
+  return cachedFontLicense;
+}
+
+function measureHandleeText(text, fontSize, boldFactor = 1.05) {
+  let units = 0;
+  for (const ch of String(text)) {
+    const code = ch.codePointAt(0);
+    units += code >= 32 && code <= 126 ? HANDLEE_ASCII_WIDTHS[code - 32] : 850;
+  }
+  return (units / 1000) * fontSize * boldFactor;
+}
+
+function truncateToPixelWidth(text, fontSize, maxWidthPx) {
+  const str = String(text);
+  if (measureHandleeText(str, fontSize) <= maxWidthPx) return str;
+  const ellipsis = "...";
+  let low = 0;
+  let high = str.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (measureHandleeText(`${str.slice(0, mid)}${ellipsis}`, fontSize) <= maxWidthPx) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return `${str.slice(0, low)}${ellipsis}`;
 }
 
 function mergePoint(points, point) {
@@ -136,7 +182,41 @@ function monotoneCubicPath(points) {
   return pathData;
 }
 
-function selectDateTicks(points, timeSpan) {
+function layoutTickLabel(tickX, label, canvasWidth, fontSize = 15, marginPx = 10) {
+  const labelWidth = measureHandleeText(label, fontSize);
+  if (tickX + labelWidth / 2 > canvasWidth - marginPx) {
+    const labelX = Math.min(tickX, canvasWidth - marginPx);
+    return {
+      tickX,
+      labelX,
+      anchor: "end",
+      label,
+      leftEdge: labelX - labelWidth,
+      rightEdge: labelX,
+    };
+  }
+  if (tickX - labelWidth / 2 < marginPx) {
+    const labelX = Math.max(tickX, marginPx);
+    return {
+      tickX,
+      labelX,
+      anchor: "start",
+      label,
+      leftEdge: labelX,
+      rightEdge: labelX + labelWidth,
+    };
+  }
+  return {
+    tickX,
+    labelX: tickX,
+    anchor: "middle",
+    label,
+    leftEdge: tickX - labelWidth / 2,
+    rightEdge: tickX + labelWidth / 2,
+  };
+}
+
+function selectDateTicks(points, timeSpan, canvasWidth) {
   const useMonthLabels = timeSpan >= 45 * DAY;
   const formatter = new Intl.DateTimeFormat(
     "en-US",
@@ -144,7 +224,8 @@ function selectDateTicks(points, timeSpan) {
       ? { month: "short", year: "numeric", timeZone: "UTC" }
       : { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" },
   );
-  const minSpacingPx = useMonthLabels ? 82 : 112;
+  const minTickSpacingPx = useMonthLabels ? 82 : 96;
+  const minLabelGapPx = 16;
 
   const candidates = [];
   if (useMonthLabels) {
@@ -160,30 +241,33 @@ function selectDateTicks(points, timeSpan) {
     candidates.push(...points);
   }
 
+  const laidOut = candidates.map((point) =>
+    layoutTickLabel(point.x, formatter.format(point.time), canvasWidth),
+  );
+
   const visible = [];
-  let lastX = -Infinity;
-  for (const candidate of candidates) {
-    if (candidate.x - lastX >= minSpacingPx) {
-      visible.push(candidate);
-      lastX = candidate.x;
+  for (const item of laidOut) {
+    const prev = visible.at(-1);
+    if (!prev || (item.tickX - prev.tickX >= minTickSpacingPx && item.leftEdge - prev.rightEdge >= minLabelGapPx)) {
+      visible.push(item);
     }
   }
 
-  if (candidates.length > 0) {
-    const finalCandidate = candidates.at(-1);
-    if (!visible.length || visible.at(-1).x !== finalCandidate.x) {
-      if (visible.length && finalCandidate.x - visible.at(-1).x < minSpacingPx) {
-        visible[visible.length - 1] = finalCandidate;
-      } else {
-        visible.push(finalCandidate);
+  if (laidOut.length > 0) {
+    const finalItem = laidOut.at(-1);
+    if (!visible.length || visible.at(-1).tickX !== finalItem.tickX) {
+      while (
+        visible.length > 0 &&
+        (finalItem.tickX - visible.at(-1).tickX < minTickSpacingPx ||
+          finalItem.leftEdge - visible.at(-1).rightEdge < minLabelGapPx)
+      ) {
+        visible.pop();
       }
+      visible.push(finalItem);
     }
   }
 
-  return visible.map((point) => ({
-    x: point.x,
-    label: formatter.format(point.time),
-  }));
+  return visible;
 }
 
 function renderSvg(history) {
@@ -247,34 +331,50 @@ function renderSvg(history) {
     );
   }
 
-  const xElements = selectDateTicks(coordinates, maximumTime - minimumTime).map(({ x: px, label }) => {
-    const formattedX = px.toFixed(1);
-    return `<line class="xk-tick" x1="${formattedX}" y1="${top + plotHeight}" x2="${formattedX}" y2="${top + plotHeight + 6}" filter="url(#xkcdify)"/><text class="xk-text" x="${formattedX}" y="${top + plotHeight + 25}" font-size="15" text-anchor="middle">${escapeXml(label)}</text>`;
+  const dateTicks = selectDateTicks(coordinates, maximumTime - minimumTime, width);
+  const xElements = dateTicks.map(({ tickX, labelX, anchor, label }) => {
+    const formattedTickX = tickX.toFixed(1);
+    const formattedLabelX = labelX.toFixed(1);
+    return `<line class="xk-tick" x1="${formattedTickX}" y1="${top + plotHeight}" x2="${formattedTickX}" y2="${top + plotHeight + 6}" filter="url(#xkcdify)"/><text class="xk-text" x="${formattedLabelX}" y="${top + plotHeight + 25}" font-size="15" text-anchor="${anchor}">${escapeXml(label)}</text>`;
   });
 
+  const legendX = left + 16;
+  const legendY = top + 12;
+  const maxLegendWidth = plotWidth - 32;
+  const legendPaddingWidth = 44;
+  const maxRepoTextWidth = maxLegendWidth - legendPaddingWidth;
+
   const rawRepo = String(history.repository);
-  const displayRepo = rawRepo.length > 52 ? `${rawRepo.slice(0, 49)}...` : rawRepo;
+  const displayRepo = truncateToPixelWidth(rawRepo, 16, maxRepoTextWidth);
   const escapedRepo = escapeXml(rawRepo);
   const escapedDisplayRepo = escapeXml(displayRepo);
   const escapedUpdated = escapeXml(history.updated);
 
-  const legendX = left + 16;
-  const legendY = top + 12;
-  const legendWidth = Math.min(plotWidth - 32, Math.round(displayRepo.length * 7.1 + 42));
+  const measuredRepoWidth = Math.ceil(measureHandleeText(displayRepo, 16));
+  const legendWidth = Math.min(maxLegendWidth, Math.max(88, measuredRepoWidth + legendPaddingWidth));
   const legendHeight = 34;
 
   const lastPoint = coordinates.at(-1);
-  const badgeX = Math.max(lastPoint.x - 10, left + 20).toFixed(1);
+  const badgeText = formatCompact(latest.stars);
+  const badgeWidth = measureHandleeText(badgeText, 18);
+  const badgeX = Math.max(lastPoint.x - 10, left + badgeWidth + 8).toFixed(1);
   const badgeY = Math.max(lastPoint.y - 12, top - 6).toFixed(1);
   const fontBase64 = getHandleeFontBase64();
+  const escapedFontLicense = escapeXml(getHandleeLicenseText());
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">
   <title id="title">${escapedRepo} Star History</title>
   <desc id="description">GitHub stars by date, last updated ${escapedUpdated}</desc>
+  <metadata id="font-license">${escapedFontLicense}</metadata>
   <defs>
     <style>
-      /* Handlee Regular (SIL Open Font License 1.1, see .github/scripts/assets/HANDLEE-LICENSE.txt) */
+      /*
+       * Embedded font: Handlee Regular
+       * Copyright (c) 2011, Admix Designs (http://www.admixdesigns.com/) with Reserved Font Name Handlee.
+       * Copyright (c) 2011, Joe Prince, Vissol Ltd. (http://www.vissol.co.uk/mavenpro/) with Reserved Font Name "Handlee".
+       * Licensed under the SIL Open Font License, Version 1.1 (full license included in metadata#font-license above).
+       */
       @font-face {
         font-family: "Handlee";
         src: url("data:font/woff2;charset=utf-8;base64,${fontBase64}") format("woff2");
@@ -320,6 +420,7 @@ function renderSvg(history) {
         stroke-width: 1.8;
       }
       .xk-swatch { fill: var(--xk-line); }
+      .xk-area-stop { stop-color: var(--xk-line); }
       .xk-area { fill: url(#xk-area-grad); }
       .xk-line {
         fill: none;
@@ -344,9 +445,12 @@ function renderSvg(history) {
       <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
     <linearGradient id="xk-area-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.01"/>
+      <stop class="xk-area-stop" offset="0%" stop-opacity="0.18"/>
+      <stop class="xk-area-stop" offset="100%" stop-opacity="0.01"/>
     </linearGradient>
+    <clipPath id="xk-legend-clip">
+      <rect x="${legendX + 28}" y="${legendY + 2}" width="${legendWidth - 36}" height="${legendHeight - 4}"/>
+    </clipPath>
   </defs>
   <rect class="xk-bg" width="${width}" height="${height}" rx="10"/>
   <text class="xk-text" x="${width / 2}" y="38" font-size="23" text-anchor="middle">Star History</text>
@@ -358,11 +462,11 @@ function renderSvg(history) {
   <line class="xk-axis" x1="${left}" y1="${top - 6}" x2="${left}" y2="${top + plotHeight}" filter="url(#xkcdify)"/>
   <line class="xk-axis" x1="${left}" y1="${top + plotHeight}" x2="${width - right + 4}" y2="${top + plotHeight}" filter="url(#xkcdify)"/>
   <circle class="xk-dot" cx="${lastPoint.x.toFixed(1)}" cy="${lastPoint.y.toFixed(1)}" r="5.2" filter="url(#xkcdify)"/>
-  <text class="xk-count" x="${badgeX}" y="${badgeY}" font-size="18" text-anchor="end">${formatCompact(latest.stars)}</text>
+  <text class="xk-count" x="${badgeX}" y="${badgeY}" font-size="18" text-anchor="end">${badgeText}</text>
   <g>
     <rect class="xk-legend-box" x="${legendX}" y="${legendY}" width="${legendWidth}" height="${legendHeight}" rx="5" ry="5" filter="url(#xkcdify)"/>
     <rect class="xk-swatch" x="${legendX + 12}" y="${legendY + 11}" width="11" height="11" rx="2.5" ry="2.5" filter="url(#xkcdify)"/>
-    <text class="xk-text" x="${legendX + 31}" y="${legendY + 23}" font-size="16">${escapedDisplayRepo}</text>
+    <text class="xk-text" x="${legendX + 31}" y="${legendY + 23}" font-size="16" clip-path="url(#xk-legend-clip)">${escapedDisplayRepo}</text>
   </g>
 </svg>
 `;
@@ -436,6 +540,9 @@ function selfTest() {
   assert.match(singlePointSvg, /@font-face/);
   assert.match(singlePointSvg, /id="xkcdify"/);
   assert.match(singlePointSvg, /prefers-color-scheme: dark/);
+  assert.match(singlePointSvg, /Copyright \(c\) 2011, Admix Designs/);
+  assert.match(singlePointSvg, /SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(singlePointSvg, /\.xk-area-stop \{ stop-color: var\(--xk-line\); \}/);
   assert.match(singlePointSvg, />3<\/text>/);
   assert.doesNotMatch(singlePointSvg, /NaN|Infinity/);
 
@@ -446,6 +553,53 @@ function selfTest() {
   });
   assert.match(zeroStarSvg, /owner\/zero&amp;&lt;repo&gt; Star History/);
   assert.doesNotMatch(zeroStarSvg, /NaN|Infinity/);
+
+  // Short-window (< 45 days) multi-point chart: right-most full date label ("Dec 28, 2026") must stay within [10, 790]
+  const shortSpanTicks = selectDateTicks(
+    [
+      { x: 86, date: "2026-12-01", time: Date.parse("2026-12-01T00:00:00Z") },
+      { x: 425, date: "2026-12-14", time: Date.parse("2026-12-14T00:00:00Z") },
+      { x: 764, date: "2026-12-28", time: Date.parse("2026-12-28T00:00:00Z") },
+    ],
+    27 * DAY,
+    800,
+  );
+  assert.equal(shortSpanTicks.at(-1).label, "Dec 28, 2026");
+  assert.equal(shortSpanTicks.at(-1).anchor, "end");
+  for (const tick of shortSpanTicks) {
+    assert(tick.leftEdge >= 10 && tick.rightEdge <= 790, `tick out of bounds: ${JSON.stringify(tick)}`);
+  }
+  const shortSpanSvg = renderSvg({
+    repository: "owner/short-window",
+    updated: "2026-12-28",
+    points: [
+      { date: "2026-12-01", stars: 5 },
+      { date: "2026-12-14", stars: 19 },
+      { date: "2026-12-28", stars: 42 },
+    ],
+  });
+  assert.match(shortSpanSvg, /text-anchor="end">Dec 28, 2026<\/text>/);
+
+  // Wide-glyph long repository name ("W" = 1.047em) must truncate and keep legend box within plot frame
+  const wideRepo = `${"W".repeat(32)}/${"M".repeat(32)}`;
+  const wideRepoSvg = renderSvg({
+    repository: wideRepo,
+    updated: "2026-12-28",
+    points: [
+      { date: "2026-04-23", stars: 10 },
+      { date: "2026-12-28", stars: 120 },
+    ],
+  });
+  const legendBoxMatch = wideRepoSvg.match(/class="xk-legend-box" x="(\d+)" y="\d+" width="(\d+)"/);
+  assert(legendBoxMatch, "missing legend box");
+  const legendRightEdge = Number(legendBoxMatch[1]) + Number(legendBoxMatch[2]);
+  assert(legendRightEdge <= 800 - 36, `legend box overflowed plot frame: ${legendRightEdge}`);
+  const legendTextMatch = wideRepoSvg.match(/clip-path="url\(#xk-legend-clip\)">([^<]+)<\/text>/);
+  assert(legendTextMatch && legendTextMatch[1].endsWith("..."), "wide repo label was not truncated");
+  assert(
+    measureHandleeText(legendTextMatch[1], 16) <= Number(legendBoxMatch[2]) - 40,
+    "truncated repo text still exceeds legend box inner width",
+  );
 
   // Irregular date gap: 90 days followed by 1 day jump must keep strictly increasing X control points
   const unevenPath = monotoneCubicPath([
