@@ -1,4 +1,4 @@
-import { sha256Hex, stableSerializeJson } from '../utils/stableJson';
+import { sha256Hex } from '../utils/stableJson';
 import {
   enumerateOpenApiOperations,
   OperationEnumerationBudget,
@@ -48,6 +48,16 @@ export function resolveOperationReference(
   return value.found ? { ...target, value: value.value } : null;
 }
 
+function sameOrderedJson(left: unknown, right: unknown): boolean {
+  try {
+    const leftText = JSON.stringify(left);
+    const rightText = JSON.stringify(right);
+    return leftText !== undefined && leftText === rightText;
+  } catch {
+    return false;
+  }
+}
+
 export function enumerateRegistryOperations(
   document: SwaggerDoc,
   retrievalUri = 'https://knife4j.invalid/openapi.json',
@@ -57,8 +67,7 @@ export function enumerateRegistryOperations(
   // Same graph as the asynchronous resource UI, with no grants and no network capability used here.
   const graph = snapshot ?? new ExternalResourceLoader(document, retrievalUri).currentSnapshot();
   const entry = graph.nodes.get(graph.entryRetrievalUri)?.document;
-  if (!entry || stableSerializeJson(entry) !== stableSerializeJson(document))
-    return { snapshot: graph, operations: [] };
+  if (!entry || !sameOrderedJson(entry, document)) return { snapshot: graph, operations: [] };
   const budget = new OperationEnumerationBudget(limits);
   const linkTargets: OpenApiLinkedOperationTarget[] = [];
   for (const edge of graph.edges) {

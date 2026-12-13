@@ -240,7 +240,7 @@ describe('typed registry references and physical identities', () => {
       values: ['read', 'unlisted', 'read'],
       valueKind: 'scopes',
     });
-    expect(projection.schemes.map(({ name }) => name)).toEqual(['Middle', 'Outer', 'Target']);
+    expect(projection.schemes.map(({ name }) => name)).toEqual(['Outer', 'Middle', 'Target']);
     expect(snapshotEvidence(data.snapshot)).toBe(before);
     expect(data.fetchImpl).not.toHaveBeenCalled();
   });
