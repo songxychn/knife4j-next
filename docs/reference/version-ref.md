@@ -8,6 +8,7 @@ title: 版本对照
 
 | knife4j-next 版本 | Spring Boot 2.x | Spring Boot 3.x | Spring Boot 4.x | 说明 |
 | --- | --- | --- | --- | --- |
+| `5.9.4` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | `@ApiSupport` 默认排序哨兵过滤、`x-order` 平局回退与设置覆盖、OAS 3.2 资源图键序保留 |
 | `5.9.3` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | OAS3 React 与 OAS2 Vue3 现代浅色视觉统一、解析提示降噪与三分组示例升级 |
 | `5.9.2` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | Boot4 依赖基线升级与传递依赖收敛；OAS 3.0 查询对象参数展开与非请求体 binary 类型展示对齐 |
 | `5.9.1` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.2 | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
@@ -64,7 +65,7 @@ title: 版本对照
 | `5.0.0` | ✅ 2.7.18 | ✅ 3.4.0 ~ 3.5.0 | ❌ | 首个正式稳定版本 |
 
 > knife4j-next 从 `5.0.0` 起采用独立 [SemVer](https://semver.org/lang/zh-CN/) 版本号，与上游 knife4j 版本号无关。
-> `5.9.3` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.3`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.3`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.3` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.3`。
+> `5.9.4` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.4`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.4`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.4` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.4`。
 
 ## 5.7.7 依赖更新
 
@@ -161,9 +162,13 @@ Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2
 
 共享 React UI 完成全浅色现代视觉重构、顶部胶囊模式栏与短耗时本地 Worker 解析提示降噪，适用于 Java `5.9.3` 与 Knife4x Go / Rust `0.12.3`；Java OAS2 Vue 3 UI（含 Ace 代码编辑器）对齐同一现代浅色设计体系且保持既有兼容契约，同时升级 `knife4j-demo-openapi3` 三分组演示工程。Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 支持边界保持不变。详见[发布说明](../release-notes/)。
 
+## 5.9.4 排序链路与 OAS 3.2 资源顺序修复
+
+Java `5.9.4` 修复 `@ApiSupport` 未显式指定 `order` 时向 Tag 与 Operation 写入 `Integer.MAX_VALUE` 默认哨兵的问题，保留显式 `order = 0` 输出；共享 React UI（Java `5.9.4` 与 Knife4x Go / Rust `0.12.4`）同步忽略旧版 `x-order` 默认哨兵，支持 `x-order` 平局回退 `sorter` 与「个性化设置」单维度显式覆盖，并保留 OpenAPI 3.2 资源图入口文档对象键顺序及收紧快照一致性校验。Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 支持边界保持不变。详见[发布说明](../release-notes/)。
+
 ## 核心依赖版本
 
-以下为 `knife4j-next 5.9.3` 内部管理的依赖版本，用户一般不需要手动指定。
+以下为 `knife4j-next 5.9.4` 内部管理的依赖版本，用户一般不需要手动指定。
 
 ### Boot 2.x（非 Jakarta）线
 
@@ -216,7 +221,8 @@ Boot `4.0.8`、`4.1.0` 与 `4.1.3` 的 WebMVC smoke 验证均通过；Gateway `2
 
 | upstream 版本 | knife4j-next 版本 | 说明 |
 | --- | --- | --- |
-| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.3` | OAS3 React 与 OAS2 Vue3 现代浅色视觉统一、解析提示降噪与三分组示例升级 |
+| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.4` | `@ApiSupport` 默认排序哨兵过滤、`x-order` 平局回退与设置覆盖、OAS 3.2 资源图键序保留 |
+| `4.5.0` | `5.9.3` | OAS3 React 与 OAS2 Vue3 现代浅色视觉统一、解析提示降噪与三分组示例升级 |
 | `4.5.0` | `5.9.2` | Boot4 依赖基线升级与传递依赖收敛；OAS 3.0 查询对象参数展开与非请求体 binary 类型展示对齐 |
 | `4.5.0` | `5.9.1` | OAS3 静态资源哈希与排序说明澄清；OAS2 Vue3 兼容修复与清理 |
 | `4.5.0` | `5.9.0` | OAS3 声明式响应提取、调试布局和全局参数交互 |
