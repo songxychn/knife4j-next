@@ -12,9 +12,24 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.3`，Knife4x Go / Rust 当前版本为 `0.12.3`（见 [Knife4x 0.12.3](../knife4x/releases.md#v0-12-3)）。
+Java 当前版本为 `5.9.4`，Knife4x Go / Rust 当前版本为 `0.12.4`（见 [Knife4x 0.12.4](../knife4x/releases.md#v0-12-4)）。
 
-### 5.9.3 <Badge type="tip" text="最新版本" />
+### 5.9.4 <Badge type="tip" text="最新版本" />
+
+Java `5.9.4` 与 Knife4x Go / Rust `0.12.4` 修复 OpenAPI 3 分组与接口排序链路，并修正 OAS 3.2 资源图的对象键保序与快照校验。
+
+**Java（OAS3 `@ApiSupport` 排序扩展）**
+
+- `@ApiSupport` 未显式指定 `order`（保持默认值 `Integer.MAX_VALUE`）时，不再向 Tag 扩展或方法级 Operation 扩展写入 `x-order: 2147483647` 默认哨兵，仅输出 `x-author` 等已配置扩展；显式指定 `order = 0` 等非哨兵值时正常写入 Tag 与 Operation `x-order`。（[#1123](https://github.com/songxychn/knife4j-next/issues/1123)、[#1125](https://github.com/songxychn/knife4j-next/pull/1125)）
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 侧边栏排序兼容与个性化覆盖：忽略旧版后端写入的 `x-order` 默认哨兵（`2147483647`）；默认跟随服务端配置时，在 `x-order` 取值相同（如仅类级声明 `@ApiSupport(order = N)`）或部分声明时回退到配置的 `tagsSorter` / `operationsSorter`；在「个性化设置」中显式选择分组或接口排序规则（非「自动（跟随后端）」）时，对应维度独立覆盖文档内的 `x-order`。（[#1124](https://github.com/songxychn/knife4j-next/issues/1124)、[#1126](https://github.com/songxychn/knife4j-next/pull/1126)）
+- 保留 OpenAPI 3.2 资源图入口文档的对象键声明顺序，不再在深冻结克隆阶段按字典序重排对象属性，从而使未声明显式排序时的 `paths`、响应状态码、媒体类型与 Links 保持服务端原始顺序；同时收紧资源快照与当前入口文档的一致性比对，仅键顺序变化时也拒绝复用旧快照。（[#1105](https://github.com/songxychn/knife4j-next/issues/1105)、[#1122](https://github.com/songxychn/knife4j-next/pull/1122)）
+
+Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 的支持范围沿用上一版。（[兼容矩阵](https://knife4jnext.com/reference/compatibility)）
+
+### 5.9.3
 
 Java `5.9.3` 与 Knife4x Go / Rust `0.12.3` 同步完成 OpenAPI 3 React UI 的现代浅色视觉重构与解析提示降噪，同时将 Java OAS2 Vue 3 兼容 UI 对齐至同一视觉风格，并升级 OpenAPI 3 三分组示例工程。
 
@@ -950,7 +965,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.3</version>
+    <version>5.9.4</version>
 </dependency>
 ```
 
