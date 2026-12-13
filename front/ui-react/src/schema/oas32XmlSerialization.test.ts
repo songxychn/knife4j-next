@@ -1062,11 +1062,17 @@ describe('OAS 3.2 XML serialization of known logical data', () => {
   });
   test('accepts equal C/D content despite key order, then rejects both directions of a genuine mismatch', async () => {
     const f = await fixture({ type: 'object', properties: { value: { type: 'string' } }, xml: { name: 'current' } });
-    const node = await f.session.resolve('#/components/schemas/Root');
+    const reorderedSession = await sessionFor(
+      documentFor({ Root: { xml: { name: 'current' }, properties: { value: { type: 'string' } }, type: 'object' } }),
+      f.snapshot,
+    );
+    const node = await reorderedSession.resolve('#/components/schemas/Root');
     const raw = (f.snapshot.nodes.get(uri)!.document as SwaggerDoc).components!.schemas!.Root;
     expect(JSON.stringify(raw)).not.toBe(JSON.stringify(node.schema));
     expect(raw).toEqual(node.schema);
-    expect(output(await f.run({ value: 'x' })).xml).toBe('<current><value>x</value></current>');
+    expect(output(await f.run({ value: 'x' }, { session: reorderedSession })).xml).toBe(
+      '<current><value>x</value></current>',
+    );
     const currentSnapshot = f.snapshot;
     const old = await fixture({ type: 'object', xml: { name: 'old' }, properties: { value: { type: 'string' } } });
     unavailable(await old.run({ value: 'x' }, { snapshot: currentSnapshot }), 'SCHEMA_CONTEXT_MISMATCH');

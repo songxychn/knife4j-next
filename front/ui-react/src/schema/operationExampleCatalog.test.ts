@@ -131,7 +131,7 @@ describe('OAS 3.2 shared Example catalog', () => {
       expect(result.schemaResult).toMatchObject({ status: 'value', validation: 'valid', authored: true });
       expect(
         exampleDefaultTarget(catalog.targets.filter((target) => target.group === 'body:application/json'))?.name,
-      ).toBe('empty');
+      ).toBe('null');
       const nullTarget = catalog.targets.find(
         (target) => target.group === 'body:application/json' && target.name === 'null',
       )!;
@@ -813,5 +813,74 @@ describe('reviewed catalog codec integration', () => {
       expect(isOas32ExampleDocument(document)).toBe(false);
       expect(locateOperationExampleCatalog(document, operation(document)).targets).toEqual([]);
     }
+  });
+
+  test('preserves authored media types, examples and named form field order from the entry document (#1105)', () => {
+    const document = {
+      openapi: '3.2.0',
+      info: { title: 'Authored order', version: '1' },
+      paths: {
+        '/submit': {
+          post: {
+            requestBody: {
+              required: true,
+              content: {
+                'text/plain': {
+                  schema: { type: 'string' },
+                  examples: {
+                    recommended: { summary: '推荐示例', dataValue: 'first' },
+                    edgeCase: { summary: '边界示例', dataValue: 'second' },
+                  },
+                },
+                'multipart/form-data': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      zField: { type: 'string' },
+                      aField: { type: 'string' },
+                    },
+                  },
+                },
+                'application/json': {
+                  schema: { type: 'object' },
+                },
+              },
+            },
+            responses: {
+              default: {
+                description: 'fallback',
+                content: {
+                  'text/plain': { schema: { type: 'string' } },
+                  'application/json': { schema: { type: 'object' } },
+                },
+              },
+              '2XX': { description: 'ok' },
+            },
+          },
+        },
+      },
+    } as unknown as SwaggerDoc;
+
+    const op = operation(document);
+    const catalog = locateOperationExampleCatalog(document, op);
+    expect(catalog.bodies.map((body) => body.mediaType)).toEqual([
+      'text/plain',
+      'multipart/form-data',
+      'application/json',
+    ]);
+    const textTargets = catalog.targets.filter((target) => target.group === 'body:text/plain');
+    expect(textTargets.filter((target) => target.source !== undefined).map((target) => target.name)).toEqual([
+      'recommended',
+      'edgeCase',
+    ]);
+    expect(exampleDefaultTarget(textTargets)?.name).toBe('recommended');
+    expect(
+      catalog.bodies.find((body) => body.mediaType === 'multipart/form-data')?.oas32Form?.fields.map((f) => f.name),
+    ).toEqual(['zField', 'aField']);
+    expect(
+      catalog.targets
+        .filter((target) => target.direction === 'response' && target.name === 'candidate')
+        .map((target) => `${target.statusCode}:${target.mediaType}`),
+    ).toEqual(['default:text/plain', 'default:application/json']);
   });
 });

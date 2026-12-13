@@ -298,12 +298,16 @@ export function cloneAndCountEntry(
   document: unknown,
   limits: Pick<ResourceDocumentLimits, 'maxParsedNodesPerDocument' | 'maxDepth'>,
 ): { document: unknown; nodes: number; text: string } {
-  let text: string;
+  let rawText: string | undefined;
   try {
-    text = stableSerializeJson(document);
+    rawText = JSON.stringify(document);
   } catch (error) {
     throw new ResourceLoadError('DOCUMENT_PARSE_FAILED', 'The entry document is not valid JSON data.', {}, error);
   }
-  const parsed = new StrictJsonParser(text, limits.maxParsedNodesPerDocument, limits.maxDepth).parse();
+  if (rawText === undefined) {
+    throw new ResourceLoadError('DOCUMENT_PARSE_FAILED', 'The entry document is not valid JSON data.');
+  }
+  const parsed = new StrictJsonParser(rawText, limits.maxParsedNodesPerDocument, limits.maxDepth).parse();
+  const text = stableSerializeJson(parsed.value);
   return { document: freezeJsonValue(parsed.value), nodes: parsed.nodes, text };
 }

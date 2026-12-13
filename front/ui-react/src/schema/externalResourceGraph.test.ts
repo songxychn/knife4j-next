@@ -1149,4 +1149,47 @@ describe('bounded scheduling, cancellation, retry, and generation isolation', ()
     expect(second.nodes.get(resourceUri)?.authorizationScope).toBe('generation');
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
+
+  test('preserves entry document object key order while keeping documentScope and contentDigest stable (#1105)', () => {
+    const first = entryDocument(
+      {
+        ZModel: { type: 'object', properties: { zProp: { type: 'string' }, aProp: { type: 'string' } } },
+        AModel: { type: 'string' },
+      },
+      {
+        paths: {
+          '/z': { get: { responses: { default: { description: 'fallback' }, '2XX': { description: 'ok' } } } },
+          '/a': { get: { responses: { '200': { description: 'ok' } } } },
+        },
+      },
+    );
+    const permuted = entryDocument(
+      {
+        AModel: { type: 'string' },
+        ZModel: { type: 'object', properties: { aProp: { type: 'string' }, zProp: { type: 'string' } } },
+      },
+      {
+        paths: {
+          '/a': { get: { responses: { '200': { description: 'ok' } } } },
+          '/z': { get: { responses: { '2XX': { description: 'ok' }, default: { description: 'fallback' } } } },
+        },
+      },
+    );
+
+    const firstLoader = new ExternalResourceLoader(first, entryUri, { pageUri });
+    const permutedLoader = new ExternalResourceLoader(permuted, entryUri, { pageUri });
+    const firstNode = firstLoader.currentSnapshot().nodes.get(entryUri)!;
+    const permutedNode = permutedLoader.currentSnapshot().nodes.get(entryUri)!;
+    const entryDoc = firstNode.document as {
+      paths: Record<string, { get: { responses: Record<string, unknown> } }>;
+      components: { schemas: { ZModel: { properties: Record<string, unknown> }; AModel: unknown } };
+    };
+
+    expect(Object.keys(entryDoc.paths)).toEqual(['/z', '/a']);
+    expect(Object.keys(entryDoc.paths['/z'].get.responses)).toEqual(['default', '2XX']);
+    expect(Object.keys(entryDoc.components.schemas)).toEqual(['ZModel', 'AModel']);
+    expect(Object.keys(entryDoc.components.schemas.ZModel.properties)).toEqual(['zProp', 'aProp']);
+    expect(firstLoader.documentScope).toBe(permutedLoader.documentScope);
+    expect(firstNode.contentDigest).toBe(permutedNode.contentDigest);
+  });
 });

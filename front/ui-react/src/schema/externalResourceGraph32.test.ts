@@ -1153,7 +1153,7 @@ describe('OAS 3.2 RFC 3986 URI references', () => {
     expect(snapshot.anchorTargets.get('urn:example:api#leaf')).toMatchObject({
       pointer: '#/components/schemas/Root/$defs/Child',
     });
-    expect(snapshot.edges.map((edge) => edge.resolvedUri)).toEqual(['urn:example:api#leaf', 'https:g#named']);
+    expect(snapshot.edges.map((edge) => edge.resolvedUri)).toEqual(['https:g#named', 'urn:example:api#leaf']);
     expect(loader.currentDiscovery().candidates).toEqual([]);
   });
 

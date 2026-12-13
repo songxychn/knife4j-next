@@ -719,4 +719,82 @@ describe('knife4jClient', () => {
       'webhook:post:changed',
     ]);
   });
+
+  it('preserves OAS 3.2 source order for paths, undeclared tags, webhooks, callbacks and additionalOperations (#1105)', () => {
+    const doc = {
+      openapi: '3.2.0',
+      info: { title: 'demo-web-api', version: '1.0.0' },
+      paths: {
+        '/manage/auth/a3': {
+          post: {
+            tags: ['ZAuth'],
+            summary: 'A01.测试排序a1',
+            operationId: 'AuthController_selectA3',
+            responses: { '200': { description: 'OK' } },
+            callbacks: {
+              zHook: {
+                '{$request.body#/zUrl}': { post: { responses: { '200': { description: 'OK' } } } },
+                '{$request.body#/aUrl}': { post: { responses: { '200': { description: 'OK' } } } },
+              },
+              aHook: {
+                '{$request.body#/only}': { post: { responses: { '200': { description: 'OK' } } } },
+              },
+            },
+          },
+          additionalOperations: {
+            'Z-METHOD': { tags: ['ZAuth'], summary: 'custom-z', responses: { '200': { description: 'OK' } } },
+            'A-METHOD': { tags: ['ZAuth'], summary: 'custom-a', responses: { '200': { description: 'OK' } } },
+          },
+        },
+        '/manage/auth/a2': {
+          post: {
+            tags: ['ZAuth'],
+            summary: 'A02.测试排序a2',
+            operationId: 'AuthController_selectA2',
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+        '/manage/auth/a1': {
+          post: {
+            tags: ['ZAuth'],
+            summary: 'A03.测试排序a3',
+            operationId: 'AuthController_selectA1',
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+        '/common/ping': {
+          get: {
+            tags: ['ACommon'],
+            summary: 'A00.在线文档',
+            responses: { '200': { description: 'OK' } },
+          },
+        },
+      },
+      webhooks: {
+        zWebhook: { post: { responses: { '200': { description: 'OK' } } } },
+        aWebhook: { post: { responses: { '200': { description: 'OK' } } } },
+      },
+    } as unknown as SwaggerDoc;
+
+    const menuTags = parseMenuTags(doc, { tagsSorter: 'preserve', operationsSorter: 'preserve' });
+    expect(menuTags.map((tag) => tag.tag)).toEqual(['ZAuth', 'callbacks', 'ACommon', 'webhooks']);
+    expect(
+      menuTags.find((tag) => tag.tag === 'ZAuth')!.operations.map((op) => `${op.method} ${op.path} (${op.summary})`),
+    ).toEqual([
+      'POST /manage/auth/a3 (A01.测试排序a1)',
+      'Z-METHOD /manage/auth/a3 (custom-z)',
+      'A-METHOD /manage/auth/a3 (custom-a)',
+      'POST /manage/auth/a2 (A02.测试排序a2)',
+      'POST /manage/auth/a1 (A03.测试排序a3)',
+    ]);
+    expect(menuTags.find((tag) => tag.tag === 'callbacks')!.operations.map((op) => op.path)).toEqual([
+      '{$request.body#/zUrl}',
+      '{$request.body#/aUrl}',
+      '{$request.body#/only}',
+    ]);
+    expect(menuTags.find((tag) => tag.tag === 'webhooks')!.operations.map((op) => op.path)).toEqual([
+      'zWebhook',
+      'aWebhook',
+    ]);
+  });
 });

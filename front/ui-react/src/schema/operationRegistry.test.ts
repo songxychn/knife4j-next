@@ -15,7 +15,7 @@ import { buildBodyContentDefaults, buildInitialParamValues } from '../pages/api/
 import { buildOpenApiViewState } from '../pages/api/openApiViewState';
 import { locateOperationRecord, locatePathItemMember } from './openApiDocumentPointer';
 import { ExternalResourceLoader } from './externalResourceGraph';
-import { operationSchemaDocuments, resolveOperationLink } from './operationRegistry';
+import { operationResponseLinks, operationSchemaDocuments, resolveOperationLink } from './operationRegistry';
 import { generateCode } from '../pages/api/ScriptView';
 import type { SwaggerDoc } from '../types/swagger';
 
@@ -254,5 +254,47 @@ describe('OAS 3.2 operation consumers', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(Object.isFrozen(snapshot.edges.find((edge) => edge.target)?.target)).toBe(true);
     loader.dispose();
+  });
+
+  test('preserves response links order and rejects a snapshot whose entry document only differs by key order (#1105)', () => {
+    const firstDoc = {
+      openapi: '3.2.0',
+      info: { title: 'Order', version: '1.0.0' },
+      paths: {
+        '/z': {
+          post: {
+            responses: {
+              default: {
+                description: 'fallback',
+                links: {
+                  zLink: { operationId: 'targetZ' },
+                  aLink: { operationId: 'targetA' },
+                },
+              },
+              '2XX': { description: 'ok' },
+            },
+          },
+        },
+        '/a': { get: { responses: { '200': { description: 'ok' } } } },
+      },
+    } as unknown as SwaggerDoc;
+    const reorderedDoc = {
+      ...firstDoc,
+      paths: {
+        '/a': firstDoc.paths['/a'],
+        '/z': firstDoc.paths['/z'],
+      },
+    } as unknown as SwaggerDoc;
+
+    const firstLoader = new ExternalResourceLoader(firstDoc, entryUri);
+    const firstSnapshot = firstLoader.currentSnapshot();
+    const tags = parseMenuTags(firstDoc, { retrievalUri: entryUri, resourceSnapshot: firstSnapshot });
+    const zOp = tags[0].operations.find((op) => op.path === '/z')!;
+    expect(operationResponseLinks(zOp).map((item) => item.name)).toEqual(['default / zLink', 'default / aLink']);
+
+    // Passing a snapshot built from an entry document with different key order must not silently reuse old order.
+    const mismatched = parseMenuTags(reorderedDoc, { retrievalUri: entryUri, resourceSnapshot: firstSnapshot });
+    expect(mismatched.flatMap((tag) => tag.operations)).toEqual([]);
+    firstLoader.dispose();
   });
 });
