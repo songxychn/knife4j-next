@@ -22,10 +22,12 @@ import com.github.xiaoymin.knife4j.core.conf.ExtensionsConstants;
 import com.github.xiaoymin.knife4j.spring.configuration.Knife4jProperties;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
 import org.junit.Assert;
 import org.junit.Test;
 import org.springdoc.core.SpringDocConfigProperties;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.HandlerMethod;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -52,6 +54,24 @@ public class Knife4jOpenApiCustomizerOrderTest {
     @RestController
     @Tag(name = "NoOrder")
     static class NoOrderController {
+    }
+
+    @RestController
+    @Tag(name = "AuthorOnly")
+    @ApiSupport(author = "zhangsan")
+    static class AuthorOnlyController {
+
+        public void listItems() {
+        }
+    }
+
+    @RestController
+    @Tag(name = "ZeroOrder")
+    @ApiSupport(order = 0, author = "lisi")
+    static class ZeroOrderController {
+
+        public void listZero() {
+        }
     }
 
     // ---- helpers ----
@@ -138,5 +158,36 @@ public class Knife4jOpenApiCustomizerOrderTest {
         OpenAPI openApi = buildOpenApi("Alpha");
         customizer.customise(openApi);
         Assert.assertNull(openApi.getTags().get(0).getExtensions());
+    }
+
+    @Test
+    public void apiSupportWithoutExplicitOrderDoesNotWriteDefaultMaxValueOrder() throws Exception {
+        String pkg = AuthorOnlyController.class.getPackage().getName();
+        Knife4jOpenApiCustomizer openApiCustomizer = buildCustomizer(pkg);
+        OpenAPI openApi = buildOpenApi("AuthorOnly", "ZeroOrder");
+        openApiCustomizer.customise(openApi);
+
+        io.swagger.v3.oas.models.tags.Tag authorOnlyTag = openApi.getTags().stream()
+                .filter(t -> "AuthorOnly".equals(t.getName())).findFirst().orElseThrow(AssertionError::new);
+        Assert.assertNull(authorOnlyTag.getExtensions());
+
+        io.swagger.v3.oas.models.tags.Tag zeroOrderTag = openApi.getTags().stream()
+                .filter(t -> "ZeroOrder".equals(t.getName())).findFirst().orElseThrow(AssertionError::new);
+        Assert.assertEquals(0, zeroOrderTag.getExtensions().get(ExtensionsConstants.EXTENSION_ORDER));
+
+        Knife4jOperationCustomizer opCustomizer = new Knife4jOperationCustomizer();
+        Operation authorOnlyOp = new Operation();
+        opCustomizer.customize(
+                authorOnlyOp,
+                new HandlerMethod(new AuthorOnlyController(), AuthorOnlyController.class.getMethod("listItems")));
+        Assert.assertEquals("zhangsan", authorOnlyOp.getExtensions().get(ExtensionsConstants.EXTENSION_AUTHOR));
+        Assert.assertFalse(authorOnlyOp.getExtensions().containsKey(ExtensionsConstants.EXTENSION_ORDER));
+
+        Operation zeroOrderOp = new Operation();
+        opCustomizer.customize(
+                zeroOrderOp,
+                new HandlerMethod(new ZeroOrderController(), ZeroOrderController.class.getMethod("listZero")));
+        Assert.assertEquals("lisi", zeroOrderOp.getExtensions().get(ExtensionsConstants.EXTENSION_AUTHOR));
+        Assert.assertEquals(0, zeroOrderOp.getExtensions().get(ExtensionsConstants.EXTENSION_ORDER));
     }
 }

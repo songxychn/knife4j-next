@@ -87,7 +87,9 @@ final class OpenApiExtensions {
                         Tag tag = getTag(clazz);
                         if (Objects.nonNull(tag)) {
                             ApiSupport apiSupport = clazz.getAnnotation(ApiSupport.class);
-                            tagOrderMap.putIfAbsent(tag.name(), apiSupport.order());
+                            if (apiSupport.order() != Integer.MAX_VALUE) {
+                                tagOrderMap.putIfAbsent(tag.name(), apiSupport.order());
+                            }
                         }
                     });
             // 往openApi tags字段添加x-order增强属性

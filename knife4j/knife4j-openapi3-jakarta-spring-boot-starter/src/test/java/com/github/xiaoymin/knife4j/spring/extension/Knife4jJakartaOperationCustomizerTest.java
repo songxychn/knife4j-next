@@ -17,6 +17,8 @@
 
 package com.github.xiaoymin.knife4j.spring.extension;
 
+import com.github.xiaoymin.knife4j.annotations.ApiSupport;
+import com.github.xiaoymin.knife4j.core.conf.ExtensionsConstants;
 import com.github.xiaoymin.knife4j.spring.configuration.Knife4jAutoConfiguration;
 import com.github.xiaoymin.knife4j.spring.configuration.Knife4jProperties;
 import io.swagger.v3.oas.models.Operation;
@@ -38,6 +40,22 @@ public class Knife4jJakartaOperationCustomizerTest {
     static class SampleController {
 
         public String findUser() {
+            return "ok";
+        }
+    }
+
+    @ApiSupport(author = "zhangsan")
+    static class AuthorOnlyController {
+
+        public String listItems() {
+            return "ok";
+        }
+    }
+
+    @ApiSupport(order = 0, author = "lisi")
+    static class ZeroOrderController {
+
+        public String listZero() {
             return "ok";
         }
     }
@@ -91,5 +109,24 @@ public class Knife4jJakartaOperationCustomizerTest {
         ConditionalOnClass condition = beanMethod.getAnnotation(ConditionalOnClass.class);
         Assert.assertNotNull(condition);
         Assert.assertArrayEquals(new String[]{"tools.jackson.databind.ObjectMapper"}, condition.name());
+    }
+
+    @Test
+    public void apiSupportDefaultMaxValueOrderIsOmittedWhileExplicitZeroOrderIsWritten() throws Exception {
+        Knife4jJakartaOperationCustomizer customizer = new Knife4jJakartaOperationCustomizer();
+
+        Operation authorOnlyOp = new Operation();
+        customizer.customize(
+                authorOnlyOp,
+                new HandlerMethod(new AuthorOnlyController(), AuthorOnlyController.class.getMethod("listItems")));
+        Assert.assertEquals("zhangsan", authorOnlyOp.getExtensions().get(ExtensionsConstants.EXTENSION_AUTHOR));
+        Assert.assertFalse(authorOnlyOp.getExtensions().containsKey(ExtensionsConstants.EXTENSION_ORDER));
+
+        Operation zeroOrderOp = new Operation();
+        customizer.customize(
+                zeroOrderOp,
+                new HandlerMethod(new ZeroOrderController(), ZeroOrderController.class.getMethod("listZero")));
+        Assert.assertEquals("lisi", zeroOrderOp.getExtensions().get(ExtensionsConstants.EXTENSION_AUTHOR));
+        Assert.assertEquals(0, zeroOrderOp.getExtensions().get(ExtensionsConstants.EXTENSION_ORDER));
     }
 }
