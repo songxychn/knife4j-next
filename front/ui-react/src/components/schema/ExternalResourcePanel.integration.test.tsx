@@ -3,6 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ExternalResourceContextValue } from '../../context/SchemaEngineContext';
+import { stubComputedStyle } from '../../test/reactTestRoot';
 import type { ResourceCandidate, ResourceDiagnostic, ResourceGraphNode } from '../../schema/externalResourceGraph';
 import ExternalResourcePanel from './ExternalResourcePanel';
 
@@ -51,8 +52,7 @@ beforeEach(() => {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   }));
-  const computedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => computedStyle(element));
+  stubComputedStyle();
   resources = {
     status: 'pending',
     generation: 1,

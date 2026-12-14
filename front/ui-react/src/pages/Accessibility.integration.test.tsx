@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import type { i18n as I18n } from 'i18next';
 import type { MenuOperation, SwaggerDoc } from '../types/swagger';
 import { DEFAULT_SETTINGS } from '../types/settings';
+import { stubComputedStyle } from '../test/reactTestRoot';
 import Home from './Home';
 import ApiDebug from './api/ApiDebug';
 import CodeEditor from '../components/CodeEditor';
@@ -73,8 +74,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   }));
-  const getComputedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => getComputedStyle(element));
+  stubComputedStyle();
   const operation = {
     tags: ['Pets'],
     requestBody: { content: { 'application/json': { schema: { type: 'object' }, example: {} } } },
