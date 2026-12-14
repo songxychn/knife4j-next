@@ -1,3 +1,5 @@
+import { safeDecodeURIComponent } from 'knife4j-core';
+
 const OPERATION_MODE_SUFFIXES = ['/doc', '/debug', '/openapi', '/script'] as const;
 
 export type TabCloseSide = 'left' | 'right';
@@ -11,24 +13,43 @@ const isIndexOnSide = (index: number, anchorIndex: number, side: TabCloseSide) =
   side === 'left' ? index < anchorIndex : index > anchorIndex;
 
 /**
+ * Canonicalize the leading group segment of an operation route or menu key so
+ * percent-encoded URL pathnames match sidebar menu keys and legacy persisted
+ * tabs (where non-ASCII or spaced group names were stored unencoded).
+ */
+export function normalizeOperationGroupSegment(key: string): string {
+  if (!key.startsWith('/')) return key;
+  const secondSlash = key.indexOf('/', 1);
+  if (secondSlash <= 1) return key;
+  const rawGroup = key.slice(1, secondSlash);
+  const encodedGroup = encodeURIComponent(safeDecodeURIComponent(rawGroup));
+  return encodedGroup === rawGroup ? key : `/${encodedGroup}${key.slice(secondSlash)}`;
+}
+
+/**
  * Strip the trailing operation mode segment from a route key to obtain the
  * corresponding sidebar menu key.
  */
-export const routeKeyToMenuKey = (key: string) =>
-  key.endsWith('/doc')
-    ? key.slice(0, -4)
-    : key.endsWith('/debug')
-      ? key.slice(0, -6)
-      : key.endsWith('/openapi')
-        ? key.slice(0, -8)
-        : key.endsWith('/script')
-          ? key.slice(0, -7)
-          : key.includes('/schema')
-            ? key.replace(/\/schema\/.*$/, '/schema')
-            : key;
+export const routeKeyToMenuKey = (key: string) => {
+  if (isOperationRouteKey(key)) {
+    const normalized = normalizeOperationGroupSegment(key);
+    return normalized.endsWith('/doc')
+      ? normalized.slice(0, -4)
+      : normalized.endsWith('/debug')
+        ? normalized.slice(0, -6)
+        : normalized.endsWith('/openapi')
+          ? normalized.slice(0, -8)
+          : normalized.slice(0, -7);
+  }
+  return key.includes('/schema') ? key.replace(/\/schema\/.*$/, '/schema') : key;
+};
 
 export function isOperationRouteKey(key: string): boolean {
   return OPERATION_MODE_SUFFIXES.some((suffix) => key.endsWith(suffix));
+}
+
+export function normalizeOperationRouteKey(key: string): string {
+  return isOperationRouteKey(key) ? normalizeOperationGroupSegment(key) : key;
 }
 
 export function hasClosableTabsOnSide<T extends { key: string }>(
@@ -61,7 +82,11 @@ export function closeTabsOnSide<T extends { key: string }>(
 }
 
 export function findOperationRouteKey(items: Array<{ key: string }>, menuKey: string): string | null {
-  return items.find((item) => isOperationRouteKey(item.key) && routeKeyToMenuKey(item.key) === menuKey)?.key ?? null;
+  const canonicalMenuKey = normalizeOperationGroupSegment(menuKey);
+  const matched = items.find(
+    (item) => isOperationRouteKey(item.key) && routeKeyToMenuKey(item.key) === canonicalMenuKey,
+  );
+  return matched ? normalizeOperationRouteKey(matched.key) : null;
 }
 
 export function upsertOperationRoutePane<T extends { key: string; label: string }>(
@@ -70,23 +95,24 @@ export function upsertOperationRoutePane<T extends { key: string; label: string 
   label: string,
   createPane: (key: string, label: string) => T,
 ): T[] {
-  const existingRouteIndex = items.findIndex((item) => item.key === routeKey);
+  const canonicalRouteKey = normalizeOperationRouteKey(routeKey);
+  const existingRouteIndex = items.findIndex((item) => item.key === canonicalRouteKey);
   if (existingRouteIndex >= 0) {
     const existingRoutePane = items[existingRouteIndex];
     if (existingRoutePane.label === label) return items;
     return items.map((item, index) => (index === existingRouteIndex ? ({ ...item, label } as T) : item));
   }
 
-  const menuKey = routeKeyToMenuKey(routeKey);
+  const menuKey = routeKeyToMenuKey(canonicalRouteKey);
   const operationRouteIndex = items.findIndex(
     (item) => isOperationRouteKey(item.key) && routeKeyToMenuKey(item.key) === menuKey,
   );
 
   if (operationRouteIndex >= 0) {
     return items.map((item, index) =>
-      index === operationRouteIndex ? ({ ...item, key: routeKey, label } as T) : item,
+      index === operationRouteIndex ? ({ ...item, key: canonicalRouteKey, label } as T) : item,
     );
   }
 
-  return [...items, createPane(routeKey, label)];
+  return [...items, createPane(canonicalRouteKey, label)];
 }

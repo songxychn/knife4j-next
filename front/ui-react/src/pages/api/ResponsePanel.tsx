@@ -94,6 +94,14 @@ interface ResponsePanelProps {
   bodyHeight?: number;
   /** callback invoked when the user drags or resets the response body height */
   onBodyHeightChange?: (height: number | undefined) => void;
+  /** controlled active response tab key (preserved across workspace tab switches) */
+  activeTab?: string;
+  /** callback invoked when the user changes the active response tab */
+  onActiveTabChange?: (key: string) => void;
+  /** controlled response collapse state (preserved across workspace tab switches) */
+  collapsed?: boolean;
+  /** callback invoked when the user collapses or expands the response section */
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 function sequentialItemSchemaLabel(status: Oas32SequentialSchemaStatus): string {
@@ -211,29 +219,48 @@ export default function ResponsePanel({
   schemaDiagnostic,
   bodyHeight,
   onBodyHeightChange,
+  activeTab,
+  onActiveTabChange,
+  collapsed,
+  onCollapsedChange,
 }: ResponsePanelProps) {
   const { t } = useTranslation();
   const responseBodyId = useId();
-  const [activeKey, setActiveKey] = useState<string>('content');
+  const [uncontrolledActiveKey, setUncontrolledActiveKey] = useState<string>('content');
   const [showDescription, setShowDescription] = useState(true);
   const [diagnosticExpanded, setDiagnosticExpanded] = useState(false);
-  const [responseCollapsed, setResponseCollapsed] = useState(false);
+  const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(false);
   const [uncontrolledBodyHeight, setUncontrolledBodyHeight] = useState<number | undefined>(undefined);
   const sseLogRef = useRef<HTMLDivElement>(null);
   const sequentialLogRef = useRef<HTMLDivElement>(null);
 
+  const activeKey = activeTab ?? uncontrolledActiveKey;
+  const setActiveKey = onActiveTabChange ?? setUncontrolledActiveKey;
+  const responseCollapsed = collapsed ?? uncontrolledCollapsed;
+  const setResponseCollapsed = (next: boolean) => {
+    if (onCollapsedChange) {
+      onCollapsedChange(next);
+    } else {
+      setUncontrolledCollapsed(next);
+    }
+  };
+
   const effectiveBodyHeight = onBodyHeightChange ? bodyHeight : uncontrolledBodyHeight;
   const handleBodyHeightChange = onBodyHeightChange ?? setUncontrolledBodyHeight;
 
-  // When a new response arrives, reset focus back to the Content tab, re-expand the
-  // response section, and keep schema diagnostics collapsed into the status bar by default.
+  // When a new response arrives, reset focus back to the Content tab (uncontrolled),
+  // re-expand the response section (uncontrolled), and keep schema diagnostics collapsed.
   useEffect(() => {
     if (response) {
-      setActiveKey('content');
-      setResponseCollapsed(false);
+      if (activeTab === undefined) {
+        setUncontrolledActiveKey('content');
+      }
+      if (collapsed === undefined) {
+        setUncontrolledCollapsed(false);
+      }
       setDiagnosticExpanded(false);
     }
-  }, [response]);
+  }, [activeTab, collapsed, response]);
 
   useEffect(() => {
     if (!schemaDiagnostic) {
@@ -572,7 +599,7 @@ export default function ResponsePanel({
               aria-expanded={!responseCollapsed}
               aria-controls={responseBodyId}
               data-response-collapse-toggle=""
-              onClick={() => setResponseCollapsed((prev) => !prev)}
+              onClick={() => setResponseCollapsed(!responseCollapsed)}
               style={{ flexShrink: 0 }}
             >
               {responseCollapsed ? t('apiDebug.response.expand') : t('apiDebug.response.collapse')}

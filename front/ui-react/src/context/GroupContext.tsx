@@ -270,7 +270,7 @@ export const GroupProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const apis: ApiItem[] = isActive
           ? menuTags.flatMap((t) =>
               t.operations.map((op) => ({
-                key: `/${activeGroupValue}/${op.key}`,
+                key: `/${encodeURIComponent(activeGroupValue)}/${op.key}`,
                 method: operationHttpMethod(op),
                 path: op.path,
                 summary: op.summary,

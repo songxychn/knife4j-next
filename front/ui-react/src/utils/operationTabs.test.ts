@@ -3,6 +3,7 @@ import {
   closeTabsOnSide,
   findOperationRouteKey,
   hasClosableTabsOnSide,
+  normalizeOperationRouteKey,
   routeKeyToMenuKey,
   upsertOperationRoutePane,
 } from './operationTabs';
@@ -53,6 +54,23 @@ describe('operationTabs', () => {
       createPane('/default/Pet/list/debug', 'GET list'),
       createPane('/default/Store/list/doc', 'GET stores'),
     ]);
+  });
+
+  it('normalizes non-ASCII and spaced group segments so sub-tab switches update the existing pane', () => {
+    const encodedGroup = encodeURIComponent('1. 核心业务示例');
+    const encodedTag = encodeURIComponent('用户管理');
+    const legacyDocKey = `/1. 核心业务示例/${encodedTag}/pageUsers/doc`;
+    const canonicalDebugKey = `/${encodedGroup}/${encodedTag}/pageUsers/debug`;
+    const canonicalMenuKey = `/${encodedGroup}/${encodedTag}/pageUsers`;
+
+    expect(normalizeOperationRouteKey(legacyDocKey)).toBe(`/${encodedGroup}/${encodedTag}/pageUsers/doc`);
+    expect(routeKeyToMenuKey(legacyDocKey)).toBe(canonicalMenuKey);
+    expect(routeKeyToMenuKey(canonicalDebugKey)).toBe(canonicalMenuKey);
+
+    const legacyItems = [createPane('/group/home', 'Home'), createPane(legacyDocKey, 'GET 分页查询用户列表')];
+    const updated = upsertOperationRoutePane(legacyItems, canonicalDebugKey, 'GET 分页查询用户列表', createPane);
+    expect(updated).toEqual([createPane('/group/home', 'Home'), createPane(canonicalDebugKey, 'GET 分页查询用户列表')]);
+    expect(findOperationRouteKey(updated, canonicalMenuKey)).toBe(canonicalDebugKey);
   });
 
   it('closes every closable tab to the left while keeping Home and the anchor', () => {

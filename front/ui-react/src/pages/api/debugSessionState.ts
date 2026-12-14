@@ -14,6 +14,14 @@ export interface DebugSessionState {
   sequentialStream?: Oas32SequentialStreamView | null;
   /** In-memory execution summary for post-response variable extraction (never persisted). */
   extractionLog?: ResponseExtractionRunLog | null;
+  /** Active inner request tab key preserved across workspace tab switches. */
+  activeRequestTab?: string;
+  /** Whether the request input section was collapsed by the user. */
+  requestCollapsed?: boolean;
+  /** Active inner response tab key preserved across workspace tab switches. */
+  activeResponseTab?: string;
+  /** Whether the response section was collapsed by the user. */
+  responseCollapsed?: boolean;
 }
 
 const debugSessionStates = new Map<string, DebugSessionState>();

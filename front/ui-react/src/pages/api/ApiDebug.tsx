@@ -516,6 +516,8 @@ export default function ApiDebug() {
   const [activeTab, setActiveTab] = useState<string | undefined>(undefined);
   const requestSectionId = useId();
   const [requestCollapsed, setRequestCollapsed] = useState(false);
+  const [responseTab, setResponseTab] = useState<string>('content');
+  const [responseCollapsed, setResponseCollapsed] = useState(false);
   const [panelLayout, setPanelLayout] = useState<DebugPanelLayout>(() => readDebugPanelLayout());
 
   const handleRequestBodyHeightChange = useCallback((height: number | undefined) => {
@@ -631,6 +633,10 @@ export default function ApiDebug() {
       { resetActiveTab: true },
     );
     setLoading(false);
+    setActiveTab(cachedSession?.activeRequestTab);
+    setRequestCollapsed(cachedSession?.requestCollapsed ?? false);
+    setResponseTab(cachedSession?.activeResponseTab ?? 'content');
+    setResponseCollapsed(cachedSession?.responseCollapsed ?? false);
     setResponse(cachedSession?.response ?? null);
     setError(cachedSession?.error ?? null);
     setBuiltRequest(cachedSession?.builtRequest ?? null);
@@ -659,13 +665,16 @@ export default function ApiDebug() {
 
   useEffect(() => {
     if (debugCacheKey === null || hydratedDebugCacheKey !== debugCacheKey) return;
+    const hasCustomUiState =
+      activeTab !== undefined || requestCollapsed || responseTab !== 'content' || responseCollapsed;
     if (
       !response &&
       !error &&
       !builtRequest &&
       sseEvents === null &&
       sequentialStream === null &&
-      extractionLog === null
+      extractionLog === null &&
+      !hasCustomUiState
     ) {
       removeDebugSessionState(debugCacheKey);
       return;
@@ -678,15 +687,23 @@ export default function ApiDebug() {
       sseEvents,
       sequentialStream: sequentialStream ? { ...sequentialStream, streaming: false } : sequentialStream,
       extractionLog,
+      activeRequestTab: activeTab,
+      requestCollapsed,
+      activeResponseTab: responseTab,
+      responseCollapsed,
     });
   }, [
+    activeTab,
     builtRequest,
     builtRequestCookieSource,
     debugCacheKey,
     error,
     extractionLog,
     hydratedDebugCacheKey,
+    requestCollapsed,
     response,
+    responseCollapsed,
+    responseTab,
     sseEvents,
     sequentialStream,
   ]);
@@ -1717,6 +1734,8 @@ export default function ApiDebug() {
       }
     }
     setResponse(null);
+    setResponseTab('content');
+    setResponseCollapsed(false);
     setSseEvents(null);
     setSequentialStream(null);
     setSseStreaming(false);
@@ -1744,6 +1763,8 @@ export default function ApiDebug() {
         currentSchemaEngineRef.current.status === 'ready' ? currentSchemaEngineRef.current.session : undefined,
       finalizeHistory: (update) => finalizeHistoryEntry(requestDebugCacheKey, pendingHistoryId, update),
       onResponseCompleted: (completedResponse) => {
+        setResponseTab('content');
+        setResponseCollapsed(false);
         if (!settings.enableAfterScript) return;
         runResponseExtraction(
           {
@@ -1896,6 +1917,8 @@ export default function ApiDebug() {
     setLoading(false);
     setResponseProgress(null);
     setResponse(null);
+    setResponseTab('content');
+    setResponseCollapsed(false);
     setError(null);
     setExtractionLog(null);
   };
@@ -2919,6 +2942,10 @@ export default function ApiDebug() {
             schemaDiagnostic={responseSchemaDiagnostic}
             bodyHeight={panelLayout.responseBodyHeight}
             onBodyHeightChange={handleResponseBodyHeightChange}
+            activeTab={responseTab}
+            onActiveTabChange={setResponseTab}
+            collapsed={responseCollapsed}
+            onCollapsedChange={setResponseCollapsed}
           />
         </div>
 

@@ -235,6 +235,39 @@ pre,
   color: var(--k4j-text-primary);
 }
 
+.knife4j-sidebar-menu.ant-menu-light .knife4j-sidebar-api-tag.ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected {
+  position: relative;
+  font-weight: 600;
+  background-color: #dbeafe;
+  color: #1e40af;
+  box-shadow: inset 0 0 0 1px #93c5fd;
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected:hover {
+  background-color: #cde2fe;
+  color: #1e3a8a;
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  inset-block: 5px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--k4j-primary);
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected .knife4j-sidebar-count-pill {
+  color: #1e40af;
+  background: #bfdbfe;
+}
+
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-sub.ant-menu-inline {
   background: transparent !important;
 }
@@ -753,6 +786,12 @@ pre,
     top: 0;
     z-index: 1;
     background: var(--k4j-bg-sider);
+  }
+
+  .knife4j-sidebar-menu.ant-menu-inline
+    > .knife4j-sidebar-api-tag.ant-menu-submenu-open.ant-menu-submenu-selected
+    > .ant-menu-submenu-title {
+    background: #eff6ff;
   }
 
   .knife4j-main-layout.ant-layout {

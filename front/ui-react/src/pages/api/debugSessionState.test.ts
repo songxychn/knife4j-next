@@ -120,4 +120,22 @@ describe('debugSessionState', () => {
     expect(readDebugSessionState('first')).toBeNull();
     expect(readDebugSessionState('second')).toBeNull();
   });
+
+  it('preserves debug request/response UI tab and collapse state across tab switches', () => {
+    const key = '1. 核心业务示例|用户管理|pageUsers|GET|/api/users';
+    writeDebugSessionState(key, {
+      ...makeState(),
+      activeRequestTab: 'headers',
+      requestCollapsed: true,
+      activeResponseTab: 'raw',
+      responseCollapsed: false,
+    });
+
+    expect(readDebugSessionState(key)).toMatchObject({
+      activeRequestTab: 'headers',
+      requestCollapsed: true,
+      activeResponseTab: 'raw',
+      responseCollapsed: false,
+    });
+  });
 });

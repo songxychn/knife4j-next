@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Button, Input, Menu, MenuProps, Tooltip } from 'antd';
 import {
   ApiOutlined,
@@ -25,6 +25,7 @@ import Markdown from './Markdown';
 import HttpMethodBadge from './HttpMethodBadge';
 import { oas32TagMenu, oas32TagPresentationParents } from '../schema/oas32TagMenu';
 import { useDelayedBoolean } from '../utils/useDelayedBoolean';
+import { findMenuAncestorKeys, mergeOpenKeys, scrollSelectedMenuItemIntoView } from './sidebarNavigation';
 
 const API_CHANGE_UNAVAILABLE_KEYS: Record<ApiChangeUnavailableReason, string> = {
   preparing: 'sidebar.apiChange.unavailable.preparing',
@@ -77,6 +78,8 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
   const { t } = useTranslation();
   const [searchText, setSearchText] = useState('');
   const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const menuRef = useRef<ComponentRef<typeof Menu>>(null);
+  const prevGroupRef = useRef(activeGroup.value);
   const showDelayedPreparing = useDelayedBoolean(
     apiChanges.enabled && apiChanges.unavailableReason === 'preparing',
     300,
@@ -86,13 +89,6 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
     [swaggerDoc, menuTags, activeGroup.apis, searchText],
   );
   const tagKey = (name: string) => `tag-${name}`;
-
-  // Reset search text when switching groups to prevent stale queries from one
-  // group contaminating filter results in another (issue #285 / upstream #833).
-  useEffect(() => {
-    setSearchText('');
-    setOpenKeys([]);
-  }, [activeGroup.value]);
 
   useEffect(() => {
     if (!settings.enableSearch) {
@@ -359,6 +355,61 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
     t,
   ]);
 
+  const selectedAncestorKeys = useMemo(() => findMenuAncestorKeys(menuItems, selectedKey), [menuItems, selectedKey]);
+  const selectedAncestorSignature = selectedAncestorKeys.join('\u0000');
+  const selectedAncestorKeysRef = useRef(selectedAncestorKeys);
+  selectedAncestorKeysRef.current = selectedAncestorKeys;
+
+  const searchExpandedKeys = useMemo(() => {
+    if (!searchText.trim()) return [];
+    if (navigation32) {
+      return navigation32.nodes
+        .filter((node) => node.children.length || node.operations.length)
+        .map((node) => tagKey(node.name));
+    }
+    return Array.from(filteredByTag.keys()).map((tag) => tagKey(tag));
+  }, [filteredByTag, navigation32, searchText]);
+
+  // Reset search & stale open keys when switching groups (issue #285 / upstream #833),
+  // and auto-expand the ancestor submenu(s) for the active tab or F5-reloaded route.
+  useEffect(() => {
+    const ancestorKeys = selectedAncestorKeysRef.current;
+    if (prevGroupRef.current !== activeGroup.value) {
+      prevGroupRef.current = activeGroup.value;
+      setSearchText('');
+      setOpenKeys(collapsed ? [] : ancestorKeys);
+      return;
+    }
+    if (!collapsed && ancestorKeys.length > 0) {
+      setOpenKeys((prev) => mergeOpenKeys(prev, ancestorKeys));
+    }
+  }, [activeGroup.value, selectedKey, selectedAncestorSignature, collapsed]);
+
+  // Keep the selected sidebar item scrolled into view when switching tabs or reloading.
+  useEffect(() => {
+    if (collapsed || !selectedKey || searchText.trim()) return;
+    const ancestorKeys = selectedAncestorKeysRef.current;
+    const resolveMenuEl = () =>
+      menuRef.current?.menu?.list ?? document.querySelector<HTMLElement>('#knife4j-navigation .knife4j-sidebar-menu');
+
+    let timerId: number | undefined;
+    const frameId = window.requestAnimationFrame(() => {
+      scrollSelectedMenuItemIntoView(resolveMenuEl());
+      if (ancestorKeys.length > 0) {
+        timerId = window.setTimeout(() => {
+          scrollSelectedMenuItemIntoView(resolveMenuEl());
+        }, 260);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [activeGroup.value, selectedKey, selectedAncestorSignature, collapsed, searchText]);
+
   return (
     <>
       {!collapsed &&
@@ -422,19 +473,20 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
         </div>
       )}
       <Menu
+        ref={menuRef}
         className="knife4j-sidebar-menu"
         theme="light"
         mode="inline"
         inlineCollapsed={collapsed}
-        {...(navigation32 && !collapsed
+        {...(navigation32 && !collapsed ? { inlineIndent: 10 } : {})}
+        {...(!collapsed
           ? {
-              inlineIndent: 10,
-              openKeys: searchText.trim()
-                ? navigation32.nodes
-                    .filter((node) => node.children.length || node.operations.length)
-                    .map((node) => tagKey(node.name))
-                : openKeys,
-              onOpenChange: setOpenKeys,
+              openKeys: searchText.trim() ? searchExpandedKeys : openKeys,
+              onOpenChange: (nextKeys) => {
+                if (!searchText.trim()) {
+                  setOpenKeys(nextKeys);
+                }
+              },
             }
           : {})}
         selectedKeys={[selectedKey]}
