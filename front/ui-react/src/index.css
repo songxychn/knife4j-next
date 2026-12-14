@@ -235,22 +235,29 @@ pre,
   color: var(--k4j-text-primary);
 }
 
-.knife4j-sidebar-menu.ant-menu-light .knife4j-sidebar-api-tag.ant-menu-submenu-selected > .ant-menu-submenu-title {
-  color: #1d4ed8;
-  background-color: #eff6ff;
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: #1e3a8a;
+  font-weight: 700;
+  background-color: #dbeafe;
+  box-shadow: inset 0 0 0 1px #93c5fd;
+}
+
+.knife4j-sidebar-menu.ant-menu-light .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+  color: #172554;
+  background-color: #cde2fe;
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected {
   position: relative;
   font-weight: 600;
-  background-color: #dbeafe;
-  color: #1e40af;
-  box-shadow: inset 0 0 0 1px #93c5fd;
+  background-color: #bfdbfe;
+  color: #1e3a8a;
+  box-shadow: inset 0 0 0 1px #60a5fa;
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected:hover {
-  background-color: #cde2fe;
-  color: #1e3a8a;
+  background-color: #b1d4fd;
+  color: #172554;
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected::before {
@@ -260,12 +267,12 @@ pre,
   inset-inline-start: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background-color: var(--k4j-primary);
+  background-color: #1d4ed8;
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected .knife4j-sidebar-count-pill {
-  color: #1e40af;
-  background: #bfdbfe;
+  color: #1e3a8a;
+  background: #93c5fd;
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-sub.ant-menu-inline {
@@ -791,7 +798,13 @@ pre,
   .knife4j-sidebar-menu.ant-menu-inline
     > .knife4j-sidebar-api-tag.ant-menu-submenu-open.ant-menu-submenu-selected
     > .ant-menu-submenu-title {
-    background: #eff6ff;
+    background: #dbeafe;
+  }
+
+  .knife4j-sidebar-menu.ant-menu-inline
+    > .knife4j-sidebar-api-tag.ant-menu-submenu-open.ant-menu-submenu-selected
+    > .ant-menu-submenu-title:hover {
+    background: #cde2fe;
   }
 
   .knife4j-main-layout.ant-layout {
