@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createReactTestRoot, stubLayoutApis } from '../../test/reactTestRoot';
 import type { MenuOperation, SwaggerDoc } from '../../types/swagger';
@@ -313,6 +313,58 @@ describe('ResponsePanel diagnostic integration', () => {
     );
     expect(view.container.querySelector('#knife4j-response-schema-diagnostics')).toBeNull();
     expect(view.container.querySelector('[data-response-body-section]')).not.toBeNull();
+  });
+
+  test('keeps controlled diagnostics expanded across collapse restore and controlled tab switches', async () => {
+    const diagnostic = {
+      status: 'invalid' as const,
+      totalIssues: 1,
+      issues: [
+        {
+          instanceLocation: '/items/0/id',
+          keyword: 'type',
+          absoluteKeywordLocation: 'https://fixture.test/openapi.json#/type',
+          message: 'expected string',
+        },
+      ],
+    };
+
+    function ControlledWrapper({ currentResponse }: { currentResponse: DebugResponsePayload }) {
+      const [tab, setTab] = useState('content');
+      const [collapsed, setCollapsed] = useState(true);
+      return (
+        <ResponsePanel
+          response={currentResponse}
+          error={null}
+          builtRequest={null}
+          schemaDiagnostic={diagnostic}
+          activeTab={tab}
+          onActiveTabChange={setTab}
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+        />
+      );
+    }
+
+    await view.render(<ControlledWrapper currentResponse={response} />);
+    const collapseBtn = view.container.querySelector<HTMLButtonElement>('[data-response-collapse-toggle]')!;
+    expect(collapseBtn.getAttribute('aria-expanded')).toBe('false');
+    expect(view.container.querySelector('#knife4j-response-schema-diagnostics')).toBeNull();
+
+    // Opening diagnostics from a collapsed controlled response must expand both without resetting diagnostics.
+    const diagnosticToggle = view.container.querySelector<HTMLButtonElement>('[data-diagnostic-toggle]')!;
+    await act(async () => diagnosticToggle.click());
+    expect(collapseBtn.getAttribute('aria-expanded')).toBe('true');
+    expect(view.container.querySelector('#knife4j-response-schema-diagnostics')).not.toBeNull();
+
+    // Switching controlled response tabs keeps the diagnostic alert open.
+    await selectTab('raw');
+    expect(view.container.querySelector('[role="tabpanel"]:not([hidden]) pre')?.textContent).toBe(response.rawText);
+    expect(view.container.querySelector('#knife4j-response-schema-diagnostics')).not.toBeNull();
+
+    // A newly arriving response still collapses diagnostics back into the status bar.
+    await view.render(<ControlledWrapper currentResponse={{ ...response, rawText: '{"items":[{"id":3}]}' }} />);
+    expect(view.container.querySelector('#knife4j-response-schema-diagnostics')).toBeNull();
   });
 
   test('renders OAS 3.2 sequential items with per-item and complete schema status', async () => {

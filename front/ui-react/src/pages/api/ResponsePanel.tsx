@@ -234,6 +234,8 @@ export default function ResponsePanel({
   const sseLogRef = useRef<HTMLDivElement>(null);
   const sequentialLogRef = useRef<HTMLDivElement>(null);
 
+  const isActiveTabControlled = activeTab !== undefined;
+  const isCollapsedControlled = collapsed !== undefined;
   const activeKey = activeTab ?? uncontrolledActiveKey;
   const setActiveKey = onActiveTabChange ?? setUncontrolledActiveKey;
   const responseCollapsed = collapsed ?? uncontrolledCollapsed;
@@ -248,19 +250,25 @@ export default function ResponsePanel({
   const effectiveBodyHeight = onBodyHeightChange ? bodyHeight : uncontrolledBodyHeight;
   const handleBodyHeightChange = onBodyHeightChange ?? setUncontrolledBodyHeight;
 
-  // When a new response arrives, reset focus back to the Content tab (uncontrolled),
-  // re-expand the response section (uncontrolled), and keep schema diagnostics collapsed.
+  // When a new response arrives, keep schema diagnostics collapsed in the status bar
+  // by default without reacting to controlled tab or collapse toggles.
   useEffect(() => {
     if (response) {
-      if (activeTab === undefined) {
-        setUncontrolledActiveKey('content');
-      }
-      if (collapsed === undefined) {
-        setUncontrolledCollapsed(false);
-      }
       setDiagnosticExpanded(false);
     }
-  }, [activeTab, collapsed, response]);
+  }, [response]);
+
+  // Reset uncontrolled tab/collapse state only when a new response arrives.
+  useEffect(() => {
+    if (response) {
+      if (!isActiveTabControlled) {
+        setUncontrolledActiveKey('content');
+      }
+      if (!isCollapsedControlled) {
+        setUncontrolledCollapsed(false);
+      }
+    }
+  }, [isActiveTabControlled, isCollapsedControlled, response]);
 
   useEffect(() => {
     if (!schemaDiagnostic) {
