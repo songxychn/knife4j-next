@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildChromeLaunchOptions,
+  createChromeProcessStopper,
   launchChromeWithRetry,
   resolveChromeStartupTimeoutMs,
 } from './chrome-startup.mjs';
@@ -180,29 +181,7 @@ async function withChrome(run) {
         userDataDir: path.join(temporary, `profile-${attempt}`),
       });
       const child = spawn(chromePath, chromeArgs, spawnOptions);
-      const stopped = new Promise((resolve) => {
-        child.once('close', resolve);
-        child.once('error', () => {
-          if (child.pid === undefined) resolve();
-        });
-      });
-      let stopping = false;
-      const stop = async () => {
-        if (stopping) {
-          await stopped;
-          return;
-        }
-        stopping = true;
-        if (child.exitCode === null && child.signalCode === null) {
-          try {
-            child.kill('SIGKILL');
-          } catch {
-            // Process may already have exited between check and kill.
-          }
-        }
-        await stopped;
-      };
-      return { child, stop };
+      return { child, stop: createChromeProcessStopper(child) };
     },
   });
   try {

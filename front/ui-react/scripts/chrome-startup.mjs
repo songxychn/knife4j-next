@@ -8,10 +8,11 @@ export function resolveChromeStartupTimeoutMs(env = process.env) {
     return DEFAULT_CHROME_STARTUP_TIMEOUT_MS;
   }
   const parsed = Number(raw);
-  if (!Number.isFinite(parsed) || parsed <= 0) {
+  const floored = Math.floor(parsed);
+  if (!Number.isFinite(parsed) || floored <= 0) {
     return DEFAULT_CHROME_STARTUP_TIMEOUT_MS;
   }
-  return Math.floor(parsed);
+  return floored;
 }
 
 /**
@@ -110,6 +111,55 @@ export function waitForChromeDevTools(child, { executable, timeoutMs = DEFAULT_C
     child.once('error', onError);
     child.once('close', onClose);
   });
+}
+
+/**
+ * Create an idempotent, bounded teardown helper for a spawned Chrome process.
+ * Destroying stderr after SIGKILL prevents `close` from hanging when a helper
+ * descendant (e.g. crashpad or zygote) still holds an inherited stderr fd.
+ */
+export function createChromeProcessStopper(child, { teardownTimeoutMs = 5000 } = {}) {
+  let closed = false;
+  const stopped = new Promise((resolve) => {
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      resolve();
+    };
+    child.once('close', finish);
+    child.once('error', () => {
+      if (child.pid === undefined) finish();
+    });
+  });
+
+  let stopPromise = null;
+  return () => {
+    if (stopPromise) return stopPromise;
+    stopPromise = (async () => {
+      if (!closed) {
+        if (child.exitCode === null && child.signalCode === null) {
+          try {
+            child.kill('SIGKILL');
+          } catch {
+            // Process may already have exited between check and kill.
+          }
+        }
+        // Only destroy stderr during explicit teardown, never before waitForChromeDevTools settles.
+        child.stderr?.destroy();
+      }
+      if (closed) return;
+      let timer;
+      await Promise.race([
+        stopped,
+        new Promise((resolve) => {
+          timer = setTimeout(resolve, teardownTimeoutMs);
+          timer.unref?.();
+        }),
+      ]);
+      clearTimeout(timer);
+    })();
+    return stopPromise;
+  };
 }
 
 /**

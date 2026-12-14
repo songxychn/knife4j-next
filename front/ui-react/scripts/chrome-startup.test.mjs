@@ -4,6 +4,7 @@ import { PassThrough } from 'node:stream';
 import { spawn } from 'node:child_process';
 import {
   buildChromeLaunchOptions,
+  createChromeProcessStopper,
   DEFAULT_CHROME_STARTUP_TIMEOUT_MS,
   launchChromeWithRetry,
   resolveChromeStartupTimeoutMs,
@@ -130,10 +131,11 @@ test('actual subprocess preserves final stderr on nonzero exit', async () => {
 });
 
 test('buildChromeLaunchOptions applies lean CI headless flags, ignores stdout, and strips malformed Linux D-Bus address', () => {
+  const originalLinuxEnv = { PATH: '/usr/bin', DBUS_SESSION_BUS_ADDRESS: 'disabled:' };
   const linux = buildChromeLaunchOptions({
     userDataDir: '/tmp/profile-1',
     platform: 'linux',
-    env: { PATH: '/usr/bin', DBUS_SESSION_BUS_ADDRESS: 'disabled:' },
+    env: originalLinuxEnv,
   });
   expect(linux.args).toContain('--headless=new');
   expect(linux.args).toContain('--password-store=basic');
@@ -143,6 +145,7 @@ test('buildChromeLaunchOptions applies lean CI headless flags, ignores stdout, a
   expect(linux.args).toContain('--user-data-dir=/tmp/profile-1');
   expect(linux.spawnOptions.stdio).toEqual(['ignore', 'ignore', 'pipe']);
   expect(linux.spawnOptions.env.DBUS_SESSION_BUS_ADDRESS).toBeUndefined();
+  expect(originalLinuxEnv.DBUS_SESSION_BUS_ADDRESS).toBe('disabled:');
 
   const linuxValidDbus = buildChromeLaunchOptions({
     userDataDir: '/tmp/profile-2',
@@ -165,6 +168,7 @@ test('resolveChromeStartupTimeoutMs defaults to 30s and validates env overrides'
   expect(resolveChromeStartupTimeoutMs({})).toBe(30000);
   expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '45000' })).toBe(45000);
   expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '0' })).toBe(30000);
+  expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '0.5' })).toBe(30000);
   expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '-100' })).toBe(30000);
   expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: 'invalid' })).toBe(30000);
 });
@@ -283,4 +287,39 @@ test('launchChromeWithRetry reports every attempt when all retries time out', as
     pid: 3001,
     stderrTail: 'stalled-1',
   });
+});
+
+test('launchChromeWithRetry does not retry spawn errors', async () => {
+  const attempts = [];
+  const error = await launchChromeWithRetry({
+    executable: '/nonexistent/knife4j-1054-chrome',
+    timeoutMs: 100,
+    maxAttempts: 2,
+    launchAttempt(attempt) {
+      attempts.push(attempt);
+      const child = spawn('/nonexistent/knife4j-1054-chrome', [], { stdio: ['ignore', 'ignore', 'pipe'] });
+      return { child, stop: createChromeProcessStopper(child, { teardownTimeoutMs: 200 }) };
+    },
+  }).catch((e) => e);
+
+  expect(attempts).toEqual([1]);
+  expect(error.chromeStartup).toMatchObject({
+    attempt: 1,
+    maxAttempts: 2,
+    reason: 'spawn-error',
+    pid: null,
+  });
+  expect(error.chromeStartup.previousAttempts).toBeUndefined();
+});
+
+test('createChromeProcessStopper resolves promptly even when a descendant still holds stderr open', async () => {
+  const child = spawn('/bin/sh', ['-c', 'sleep 2 & wait'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const stop = createChromeProcessStopper(child, { teardownTimeoutMs: 1000 });
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  const started = Date.now();
+  await stop();
+  const elapsedMs = Date.now() - started;
+  expect(elapsedMs).toBeLessThan(500);
+  // Idempotent second call resolves immediately.
+  await stop();
 });
