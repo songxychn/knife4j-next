@@ -6,6 +6,11 @@ title: Knife4x 版本记录
 
 从 `0.12.0` 起，Go module 与 Rust crate 同版发布。接入方式见 [Go 快速开始](./index.md) 和 [Rust 快速开始](./rust.md)。
 
+## v0.12.5
+
+- 同步共享 React UI：在刷新、切换顶部多页签或切组时自动展开目标接口所属祖先分组（含 OAS 3.2 多级嵌套与 Markdown 分组）并避让吸顶标题滚动定位，不抢占手动折叠状态；加深侧边栏选中接口与所属分组标题的三级对比度高亮；统一分组路径段编码以保留多页签的 `doc / debug / openapi / script` 子页签及接口调试页请求区、响应区子页签与折叠态。（[#1129](https://github.com/songxychn/knife4j-next/issues/1129)、[#1130](https://github.com/songxychn/knife4j-next/pull/1130)）
+- Go module 与 Rust crate 公共 API、配置与路由语义不变，Go 公共库继续支持 Go 1.22+，独立 Gin 示例使用 Go 1.26+。
+
 ## v0.12.4
 
 - 同步共享 React UI：忽略旧版 Java 后端写入的 `x-order` 默认哨兵（`2147483647`），在 `x-order` 平局或部分声明时回退到生效的 `tagsSorter` / `operationsSorter`，并支持页面「个性化设置」单维度显式覆盖文档 `x-order`；保留 OpenAPI 3.2 资源图入口文档的对象键声明顺序，收紧资源快照与当前入口文档的键序一致性校验。（[#1105](https://github.com/songxychn/knife4j-next/issues/1105)、[#1122](https://github.com/songxychn/knife4j-next/pull/1122)、[#1124](https://github.com/songxychn/knife4j-next/issues/1124)、[#1126](https://github.com/songxychn/knife4j-next/pull/1126)）
