@@ -12,9 +12,21 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.4`，Knife4x Go / Rust 当前版本为 `0.12.4`（见 [Knife4x 0.12.4](../knife4x/releases.md#v0-12-4)）。
+Java 当前版本为 `5.9.5`，Knife4x Go / Rust 当前版本为 `0.12.5`（见 [Knife4x 0.12.5](../knife4x/releases.md#v0-12-5)）。
 
-### 5.9.4 <Badge type="tip" text="最新版本" />
+### 5.9.5 <Badge type="tip" text="最新版本" />
+
+Java `5.9.5` 与 Knife4x Go / Rust `0.12.5` 同步优化共享 OpenAPI 3 React UI 的侧边栏导航定位、选中高亮层级与多页签调试状态保留。
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 左侧分组联动展开与定位：非折叠状态下统一受控 `openKeys`，在页面刷新（F5）、切换顶部多页签或切换文档分组时自动展开目标接口所属祖先分组（覆盖 OAS 3.0/3.1 扁平分组、OAS 3.2 多级嵌套分组与 Markdown 分组）并滚动至可视区域，避让吸顶分组标题且不抢占用户手动折叠状态。（[#1129](https://github.com/songxychn/knife4j-next/issues/1129)、[#1130](https://github.com/songxychn/knife4j-next/pull/1130)）
+- 加深左侧选中高亮与所属分组对比度：建立侧边栏底色 `#f8fafc` → 当前接口所属分组 `#dbeafe` → 当前选中接口 `#bfdbfe` 三级视觉层次，所属分组标题在展开、折叠及桌面端吸顶/悬停态下均可清晰辨识。（[#1129](https://github.com/songxychn/knife4j-next/issues/1129)、[#1130](https://github.com/songxychn/knife4j-next/pull/1130)）
+- 多页签子页签与调试状态保留：统一对 `api.key` 的分组路径段进行 URL 编码并兼容旧版 `sessionStorage` 键，修复含中文或空格分组切换 `doc / debug / openapi / script` 子页签后切回重置回文档页的问题；在内存会话态内保留每个接口调试页的请求区与响应区子页签及折叠态，同时修复受控态下切换响应页签误收起诊断面板的问题。（[#1129](https://github.com/songxychn/knife4j-next/issues/1129)、[#1130](https://github.com/songxychn/knife4j-next/pull/1130)）
+
+Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 的支持范围沿用上一版。（[兼容矩阵](https://knife4jnext.com/reference/compatibility)）
+
+### 5.9.4
 
 Java `5.9.4` 与 Knife4x Go / Rust `0.12.4` 修复 OpenAPI 3 分组与接口排序链路，并修正 OAS 3.2 资源图的对象键保序与快照校验。
 
@@ -965,7 +977,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.4</version>
+    <version>5.9.5</version>
 </dependency>
 ```
 
