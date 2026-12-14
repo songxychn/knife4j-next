@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from './i18n';
+import { stubComputedStyle } from './test/reactTestRoot';
 
 const state = vi.hoisted(() => ({
   group: {
@@ -82,8 +83,7 @@ async function click(label: string) {
 beforeEach(async () => {
   width = 390;
   queries.clear();
-  const computedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => computedStyle(element));
+  stubComputedStyle();
   vi.stubGlobal(
     'ResizeObserver',
     class {

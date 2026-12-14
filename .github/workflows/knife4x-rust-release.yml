@@ -13,6 +13,7 @@ concurrency:
 jobs:
   candidate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       version: ${{ steps.context.outputs.version }}
       exists: ${{ steps.registry.outputs.exists }}
@@ -54,6 +55,7 @@ jobs:
     if: needs.candidate.outputs.exists == 'false'
     environment: crates-io
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
@@ -73,6 +75,7 @@ jobs:
     needs: [candidate, publish]
     if: ${{ !cancelled() && needs.candidate.result == 'success' && (needs.publish.result == 'success' || needs.candidate.outputs.exists == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:

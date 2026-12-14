@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import type { i18n as I18n } from 'i18next';
 import type { MenuOperation, SwaggerDoc } from '../../types/swagger';
 import { DEFAULT_SETTINGS } from '../../types/settings';
+import { stubComputedStyle } from '../../test/reactTestRoot';
 import ApiDebug from './ApiDebug';
 
 // Bun on Linux needs more time for real meta-schema validation and UI rendering.
@@ -77,8 +78,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   }));
-  const getComputedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => getComputedStyle(element));
+  stubComputedStyle();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);

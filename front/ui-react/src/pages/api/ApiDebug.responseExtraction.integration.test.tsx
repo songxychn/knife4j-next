@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import type { i18n as I18n } from 'i18next';
 import { GlobalParamProvider } from '../../context/GlobalParamContext';
 import { DEFAULT_SETTINGS, type AppSettings } from '../../types/settings';
+import { stubComputedStyle } from '../../test/reactTestRoot';
 import type { MenuOperation, SwaggerDoc } from '../../types/swagger';
 import ApiDebug from './ApiDebug';
 import { clearDebugSessionStatesForTest } from './debugSessionState';
@@ -112,14 +113,7 @@ beforeEach(() => {
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
   }));
-  vi.spyOn(window, 'getComputedStyle').mockImplementation(
-    (element) =>
-      ({
-        ...(element instanceof HTMLElement ? element.style : {}),
-        getPropertyValue: (prop: string) =>
-          element instanceof HTMLElement ? element.style.getPropertyValue(prop) : '',
-      }) as CSSStyleDeclaration,
-  );
+  stubComputedStyle();
   container = document.createElement('div');
   document.body.append(container);
   root = createRoot(container);

@@ -4,6 +4,7 @@ import { Layout } from 'antd';
 import { Resizable, type ResizeCallbackData } from 'react-resizable';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import SchemaFieldTable from './SchemaFieldTable';
+import { stubComputedStyle } from '../../test/reactTestRoot';
 import i18n from '../../i18n';
 
 let container: HTMLDivElement;
@@ -27,9 +28,7 @@ beforeEach(async () => {
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
-  // jsdom has no pseudo-element layout; keep ordinary computed styles real.
-  const computedStyle = window.getComputedStyle.bind(window);
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => computedStyle(element));
+  stubComputedStyle();
   await i18n.changeLanguage('zh-CN');
   container = document.createElement('div');
   document.body.append(container);
