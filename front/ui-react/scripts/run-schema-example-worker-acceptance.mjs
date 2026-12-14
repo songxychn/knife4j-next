@@ -11,7 +11,11 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { waitForChromeDevTools } from './chrome-startup.mjs';
+import {
+  buildChromeLaunchOptions,
+  launchChromeWithRetry,
+  resolveChromeStartupTimeoutMs,
+} from './chrome-startup.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const args = process.argv.slice(2);
@@ -168,37 +172,54 @@ function startServer(workerAsset) {
 }
 async function withChrome(run) {
   assert(chromePath, 'Chrome/Chromium not found; set CHROME_PATH (acceptance is required, never skipped)');
-  const child = spawn(
-    chromePath,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-first-run',
-      '--disable-extensions',
-      '--disable-background-networking',
-      '--remote-debugging-port=0',
-      `--user-data-dir=${path.join(temporary, 'profile')}`,
-      'about:blank',
-    ],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
-  );
-  const stopped = new Promise((resolve) => child.once('close', resolve));
+  const launched = await launchChromeWithRetry({
+    executable: chromePath,
+    timeoutMs: resolveChromeStartupTimeoutMs(process.env),
+    launchAttempt(attempt) {
+      const { args: chromeArgs, spawnOptions } = buildChromeLaunchOptions({
+        userDataDir: path.join(temporary, `profile-${attempt}`),
+      });
+      const child = spawn(chromePath, chromeArgs, spawnOptions);
+      const stopped = new Promise((resolve) => {
+        child.once('close', resolve);
+        child.once('error', () => {
+          if (child.pid === undefined) resolve();
+        });
+      });
+      let stopping = false;
+      const stop = async () => {
+        if (stopping) {
+          await stopped;
+          return;
+        }
+        stopping = true;
+        if (child.exitCode === null && child.signalCode === null) {
+          try {
+            child.kill('SIGKILL');
+          } catch {
+            // Process may already have exited between check and kill.
+          }
+        }
+        await stopped;
+      };
+      return { child, stop };
+    },
+  });
   try {
-    const browserUrl = await waitForChromeDevTools(child, { executable: chromePath });
-    const ws = new WebSocket(browserUrl);
+    const ws = new WebSocket(launched.browserUrl);
     await new Promise((resolve, reject) => {
       ws.addEventListener('open', resolve, { once: true });
       ws.addEventListener('error', reject, { once: true });
     });
     const cdp = new Cdp(ws);
     try {
-      return await run(cdp);
+      const result = await run(cdp);
+      return { ...result, chromeStartup: launched.startup };
     } finally {
       cdp.close();
     }
   } finally {
-    child.kill('SIGKILL');
-    await stopped;
+    await launched.stop();
   }
 }
 async function openPage(cdp, url) {

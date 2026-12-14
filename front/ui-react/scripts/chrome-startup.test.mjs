@@ -2,7 +2,13 @@ import { expect, test } from 'bun:test';
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { spawn } from 'node:child_process';
-import { waitForChromeDevTools } from './chrome-startup.mjs';
+import {
+  buildChromeLaunchOptions,
+  DEFAULT_CHROME_STARTUP_TIMEOUT_MS,
+  launchChromeWithRetry,
+  resolveChromeStartupTimeoutMs,
+  waitForChromeDevTools,
+} from './chrome-startup.mjs';
 
 function fakeChild() {
   return Object.assign(new EventEmitter(), {
@@ -121,4 +127,160 @@ test('actual subprocess preserves final stderr on nonzero exit', async () => {
   const error = await waitForChromeDevTools(child, { executable: process.execPath }).catch((e) => e);
   expect(error.chromeStartup).toMatchObject({ reason: 'closed', exitCode: 17, stderrTail: 'real startup failure' });
   expectClean(child);
+});
+
+test('buildChromeLaunchOptions applies lean CI headless flags, ignores stdout, and strips malformed Linux D-Bus address', () => {
+  const linux = buildChromeLaunchOptions({
+    userDataDir: '/tmp/profile-1',
+    platform: 'linux',
+    env: { PATH: '/usr/bin', DBUS_SESSION_BUS_ADDRESS: 'disabled:' },
+  });
+  expect(linux.args).toContain('--headless=new');
+  expect(linux.args).toContain('--password-store=basic');
+  expect(linux.args).toContain('--use-mock-keychain');
+  expect(linux.args).toContain('--disable-dev-shm-usage');
+  expect(linux.args).toContain('--disable-sync');
+  expect(linux.args).toContain('--user-data-dir=/tmp/profile-1');
+  expect(linux.spawnOptions.stdio).toEqual(['ignore', 'ignore', 'pipe']);
+  expect(linux.spawnOptions.env.DBUS_SESSION_BUS_ADDRESS).toBeUndefined();
+
+  const linuxValidDbus = buildChromeLaunchOptions({
+    userDataDir: '/tmp/profile-2',
+    platform: 'linux',
+    env: { DBUS_SESSION_BUS_ADDRESS: 'unix:path=/run/user/1000/bus' },
+  });
+  expect(linuxValidDbus.spawnOptions.env.DBUS_SESSION_BUS_ADDRESS).toBe('unix:path=/run/user/1000/bus');
+
+  const mac = buildChromeLaunchOptions({
+    userDataDir: '/tmp/profile-mac',
+    platform: 'darwin',
+    env: { DBUS_SESSION_BUS_ADDRESS: 'disabled:' },
+  });
+  expect(mac.args).not.toContain('--disable-dev-shm-usage');
+  expect(mac.spawnOptions.env.DBUS_SESSION_BUS_ADDRESS).toBe('disabled:');
+});
+
+test('resolveChromeStartupTimeoutMs defaults to 30s and validates env overrides', () => {
+  expect(DEFAULT_CHROME_STARTUP_TIMEOUT_MS).toBe(30000);
+  expect(resolveChromeStartupTimeoutMs({})).toBe(30000);
+  expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '45000' })).toBe(45000);
+  expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '0' })).toBe(30000);
+  expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: '-100' })).toBe(30000);
+  expect(resolveChromeStartupTimeoutMs({ CHROME_STARTUP_TIMEOUT_MS: 'invalid' })).toBe(30000);
+});
+
+test('launchChromeWithRetry retries once on startup timeout, stops timed-out process, and preserves prior diagnostics', async () => {
+  const attempts = [];
+  const stoppedAttempts = [];
+  const launched = await launchChromeWithRetry({
+    executable: '/fake/chrome',
+    timeoutMs: 25,
+    maxAttempts: 2,
+    launchAttempt(attempt) {
+      attempts.push(attempt);
+      const child = fakeChild();
+      child.pid = 2000 + attempt;
+      if (attempt === 1) {
+        child.stderr.write('[dbus] cold start stalled');
+      } else {
+        setTimeout(() => {
+          child.stderr.write('DevTools listening on ws://127.0.0.1:9222/devtools/browser/retry-ok\n');
+        }, 5);
+      }
+      return {
+        child,
+        stop: async () => {
+          stoppedAttempts.push(attempt);
+        },
+      };
+    },
+  });
+
+  expect(attempts).toEqual([1, 2]);
+  expect(stoppedAttempts).toEqual([1]);
+  expect(launched.browserUrl).toBe('ws://127.0.0.1:9222/devtools/browser/retry-ok');
+  expect(launched.startup.attempts).toBe(2);
+  expect(launched.startup.previousAttempts).toHaveLength(1);
+  expect(launched.startup.previousAttempts[0]).toMatchObject({
+    attempt: 1,
+    reason: 'timeout',
+    pid: 2001,
+    stderrTail: '[dbus] cold start stalled',
+  });
+});
+
+test('launchChromeWithRetry does not retry non-timeout startup failures such as early crash', async () => {
+  const attempts = [];
+  const stoppedAttempts = [];
+  const error = await launchChromeWithRetry({
+    executable: '/fake/chrome',
+    timeoutMs: 100,
+    maxAttempts: 2,
+    launchAttempt(attempt) {
+      attempts.push(attempt);
+      const child = fakeChild();
+      setTimeout(() => {
+        child.exitCode = 1;
+        child.stderr.write('fatal crash');
+        child.emit('close', 1, null);
+      }, 5);
+      return {
+        child,
+        stop: async () => {
+          stoppedAttempts.push(attempt);
+        },
+      };
+    },
+  }).catch((e) => e);
+
+  expect(attempts).toEqual([1]);
+  expect(stoppedAttempts).toEqual([1]);
+  expect(error.chromeStartup).toMatchObject({
+    attempt: 1,
+    maxAttempts: 2,
+    reason: 'closed',
+    exitCode: 1,
+    stderrTail: 'fatal crash',
+  });
+  expect(error.chromeStartup.previousAttempts).toBeUndefined();
+});
+
+test('launchChromeWithRetry reports every attempt when all retries time out', async () => {
+  const attempts = [];
+  const stoppedAttempts = [];
+  const error = await launchChromeWithRetry({
+    executable: '/fake/chrome',
+    timeoutMs: 15,
+    maxAttempts: 2,
+    launchAttempt(attempt) {
+      attempts.push(attempt);
+      const child = fakeChild();
+      child.pid = 3000 + attempt;
+      child.stderr.write(`stalled-${attempt}`);
+      return {
+        child,
+        stop: async () => {
+          stoppedAttempts.push(attempt);
+        },
+      };
+    },
+  }).catch((e) => e);
+
+  expect(attempts).toEqual([1, 2]);
+  expect(stoppedAttempts).toEqual([1, 2]);
+  expect(error.message).toBe('Chrome did not expose DevTools');
+  expect(error.chromeStartup).toMatchObject({
+    attempt: 2,
+    maxAttempts: 2,
+    reason: 'timeout',
+    pid: 3002,
+    stderrTail: 'stalled-2',
+  });
+  expect(error.chromeStartup.previousAttempts).toHaveLength(1);
+  expect(error.chromeStartup.previousAttempts[0]).toMatchObject({
+    attempt: 1,
+    reason: 'timeout',
+    pid: 3001,
+    stderrTail: 'stalled-1',
+  });
 });
