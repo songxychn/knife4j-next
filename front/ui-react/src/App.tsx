@@ -30,6 +30,7 @@ import {
   findOperationRouteKey,
   hasClosableTabsOnSide,
   isOperationRouteKey,
+  normalizeOperationRouteKey,
   routeKeyToMenuKey,
   type TabCloseSide,
   upsertOperationRoutePane,
@@ -96,9 +97,18 @@ function loadPersistedTabs(): { items: PersistedTab[]; activeKey: string } | nul
     if (!rawItems) return null;
     const parsed = JSON.parse(rawItems);
     if (!Array.isArray(parsed)) return null;
-    const items: PersistedTab[] = parsed.filter((x) => x && typeof x.key === 'string' && typeof x.label === 'string');
+    const seenKeys = new Set<string>();
+    const items: PersistedTab[] = [];
+    for (const x of parsed) {
+      if (!x || typeof x.key !== 'string' || typeof x.label !== 'string') continue;
+      const key = normalizeOperationRouteKey(x.key);
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      items.push({ key, label: x.label });
+    }
     if (items.length === 0) return null;
-    const activeKey = sessionStorage.getItem(KNIFE4J_STORAGE_KEYS.tabActive) ?? items[0].key;
+    const rawActiveKey = sessionStorage.getItem(KNIFE4J_STORAGE_KEYS.tabActive);
+    const activeKey = rawActiveKey ? normalizeOperationRouteKey(rawActiveKey) : items[0].key;
     return { items, activeKey };
   } catch {
     return null;
@@ -227,14 +237,15 @@ const AppInner: React.FC = () => {
   useEffect(() => {
     const rawPathname = location.pathname;
     if (activeGroup.apis.length > 0 && isOperationRouteKey(rawPathname)) {
-      const menuKey = routeKeyToMenuKey(rawPathname);
+      const canonicalPathname = normalizeOperationRouteKey(rawPathname);
+      const menuKey = routeKeyToMenuKey(canonicalPathname);
       const api = activeGroup.apis.find((a) => a.key === menuKey);
       if (api) {
         const title = `${api.method} ${api.summary}`;
         setItems((prev) =>
-          upsertOperationRoutePane(prev, rawPathname, title, (key, label) => ({ label, children: '', key })),
+          upsertOperationRoutePane(prev, canonicalPathname, title, (key, label) => ({ label, children: '', key })),
         );
-        setActiveKey(rawPathname);
+        setActiveKey(canonicalPathname);
         setSelectedKey(menuKey);
       }
       return;
@@ -491,7 +502,7 @@ const AppInner: React.FC = () => {
 
     setSelectedKey(HOME_KEY);
     setActiveKey(HOME_KEY);
-    navigate(`/${value}/home`);
+    navigate(`/${encodeURIComponent(value)}/home`);
   };
   const tabItems = items.map((item) => ({
     ...item,
@@ -568,8 +579,8 @@ const AppInner: React.FC = () => {
             itemColor: '#334155',
             itemHoverBg: '#f1f5f9',
             itemHoverColor: '#0f172a',
-            itemSelectedBg: '#eff6ff',
-            itemSelectedColor: '#1d4ed8',
+            itemSelectedBg: '#bfdbfe',
+            itemSelectedColor: '#1e3a8a',
             itemHeight: 36,
             itemMarginBlock: 2,
             itemMarginInline: 0,

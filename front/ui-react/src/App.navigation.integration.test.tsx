@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import i18n from './i18n';
 import { stubComputedStyle } from './test/reactTestRoot';
@@ -8,7 +8,11 @@ import { stubComputedStyle } from './test/reactTestRoot';
 const state = vi.hoisted(() => ({
   group: {
     groups: [{ value: 'audit', label: 'Audit' }],
-    activeGroup: { value: 'audit', label: 'Audit', apis: [] },
+    activeGroup: {
+      value: 'audit',
+      label: 'Audit',
+      apis: [] as Array<{ key: string; method: string; path: string; summary: string; tag: string }>,
+    },
     markdownDocs: [],
     documentDiagnostics: [],
     setActiveGroupValue: () => {},
@@ -22,6 +26,7 @@ const state = vi.hoisted(() => ({
     enableOpenApi: true,
     enableFooter: false,
   },
+  lastSelectedKey: '',
 }));
 vi.mock('./context/GroupContext', () => ({
   GroupProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -47,9 +52,19 @@ vi.mock('./context/SchemaEngineContext', () => ({
 vi.mock('./components/schema/ExternalResourcePanel', () => ({ default: () => null }));
 vi.mock('./components/SettingsDrawer', () => ({ default: () => null }));
 vi.mock('./components/SidebarSearchMenu', () => ({
-  default: ({ onMenuClick }: { onMenuClick: (info: { key: string }) => void }) => (
-    <button onClick={() => onMenuClick({ key: '/audit/schema' })}>Open models</button>
-  ),
+  default: ({ selectedKey, onMenuClick }: { selectedKey: string; onMenuClick: (info: { key: string }) => void }) => {
+    state.lastSelectedKey = selectedKey;
+    return (
+      <div>
+        <button onClick={() => onMenuClick({ key: '/audit/schema' })}>Open models</button>
+        {state.group.activeGroup.apis.map((api) => (
+          <button key={api.key} data-sidebar-api={api.key} onClick={() => onMenuClick({ key: api.key })}>
+            {api.summary}
+          </button>
+        ))}
+      </div>
+    );
+  },
 }));
 import App from './App';
 
@@ -108,6 +123,9 @@ beforeEach(async () => {
   }));
   sessionStorage.clear();
   localStorage.clear();
+  state.lastSelectedKey = '';
+  state.group.groups = [{ value: 'audit', label: 'Audit' }];
+  state.group.activeGroup = { value: 'audit', label: 'Audit', apis: [] };
   await i18n.changeLanguage('zh-CN');
   container = document.createElement('div');
   document.body.append(container);
@@ -156,4 +174,69 @@ it('switches responsive mode without leaving a modal or duplicate navigation beh
   expect(container.querySelector('aside')).not.toBeNull();
   expect(document.querySelector('.ant-drawer-open')).toBeNull();
   expect(document.querySelectorAll('#knife4j-navigation')).toHaveLength(1);
+});
+it('preserves each operation sub-tab and sidebar selection when switching tabs in a non-ASCII spaced group', async () => {
+  width = 1280;
+  const groupName = '1. 核心业务示例';
+  const encodedGroup = encodeURIComponent(groupName);
+  const userTag = encodeURIComponent('用户管理');
+  const systemTag = encodeURIComponent('系统监控');
+  const api1Key = `/${encodedGroup}/${userTag}/pageUsers`;
+  const api2Key = `/${encodedGroup}/${systemTag}/listAuditLogs`;
+
+  state.group.groups = [{ value: groupName, label: groupName }];
+  state.group.activeGroup = {
+    value: groupName,
+    label: groupName,
+    apis: [
+      { key: api1Key, method: 'GET', path: '/api/users', summary: '分页查询用户列表', tag: '用户管理' },
+      { key: api2Key, method: 'GET', path: '/api/system/audit-logs', summary: '分页查询审计日志', tag: '系统监控' },
+    ],
+  };
+
+  function OperationProbe() {
+    const loc = useLocation();
+    const nav = useNavigate();
+    return (
+      <div>
+        <output data-route-path="">{loc.pathname}</output>
+        <button data-switch-debug="" onClick={() => nav(`${api1Key}/debug`)}>
+          Switch to Debug
+        </button>
+      </div>
+    );
+  }
+
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={[`/${encodedGroup}/home`]}>
+        <Routes>
+          <Route path="/" element={<App />}>
+            <Route path="*" element={<OperationProbe />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    ),
+  );
+
+  // Open Tab 1 from sidebar -> defaults to /doc, then switch Tab 1 to /debug.
+  await act(async () => container.querySelector<HTMLButtonElement>(`[data-sidebar-api="${api1Key}"]`)!.click());
+  expect(container.querySelector('[data-route-path]')?.textContent).toBe(`${api1Key}/doc`);
+  await act(async () => container.querySelector<HTMLButtonElement>('[data-switch-debug]')!.click());
+  expect(container.querySelector('[data-route-path]')?.textContent).toBe(`${api1Key}/debug`);
+  expect(state.lastSelectedKey).toBe(api1Key);
+
+  // Open Tab 2 -> defaults to /doc and updates sidebar selectedKey.
+  await act(async () => container.querySelector<HTMLButtonElement>(`[data-sidebar-api="${api2Key}"]`)!.click());
+  expect(container.querySelector('[data-route-path]')?.textContent).toBe(`${api2Key}/doc`);
+  expect(state.lastSelectedKey).toBe(api2Key);
+
+  // Switch back to Tab 1 via workspace tab bar -> must stay on /debug (not reset to /doc) and restore sidebar selectedKey.
+  const tab1 = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((el) =>
+    el.textContent?.includes('分页查询用户列表'),
+  )!;
+  expect(tab1).toBeDefined();
+  await act(async () => tab1.click());
+  expect(container.querySelector('[data-route-path]')?.textContent).toBe(`${api1Key}/debug`);
+  expect(state.lastSelectedKey).toBe(api1Key);
 });

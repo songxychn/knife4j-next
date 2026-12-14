@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { act, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectOas32DocumentDiagnostics, operationHttpMethod } from 'knife4j-core';
 import { parseMenuTags } from '../api/knife4jClient';
@@ -29,6 +29,14 @@ interface MenuItem {
   children?: MenuItem[];
 }
 
+const menuCalls = vi.hoisted(() => ({
+  lastProps: null as null | {
+    openKeys?: string[];
+    onOpenChange?: (keys: string[]) => void;
+    selectedKeys?: string[];
+  },
+}));
+
 // Expose the menu labels and hints supplied by Sidebar without involving Antd's
 // submenu motion or tooltip delays. Every label still renders through React.
 function MenuList({ items = [] }: { items?: MenuItem[] }) {
@@ -47,7 +55,19 @@ function MenuList({ items = [] }: { items?: MenuItem[] }) {
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('antd', async (importOriginal) => ({
   ...(await importOriginal<typeof import('antd')>()),
-  Menu: (props: { items?: MenuItem[] }) => <MenuList items={props.items} />,
+  Menu: (props: {
+    items?: MenuItem[];
+    openKeys?: string[];
+    onOpenChange?: (keys: string[]) => void;
+    selectedKeys?: string[];
+  }) => {
+    menuCalls.lastProps = {
+      openKeys: props.openKeys,
+      onOpenChange: props.onOpenChange,
+      selectedKeys: props.selectedKeys,
+    };
+    return <MenuList items={props.items} />;
+  },
   Tooltip: ({ title, children }: { title: ReactNode; children: ReactNode }) => (
     <span>
       {children}
@@ -286,5 +306,43 @@ describe('SidebarSearchMenu tag presentation', () => {
     expect(visibleText(item)).toBe('Existing tag');
     expect(hintOf(item)?.querySelector('[data-markdown]')?.textContent).toBe('Existing description');
     expect(hintOf(item)?.textContent).toBe('Existing description');
+  });
+
+  it('auto-expands the selected tag on initial load, follows tab switches, and respects manual collapse', async () => {
+    loadTags([{ name: '用户管理' }, { name: '系统监控' }], '3.0.3');
+    const apis = (state.group.activeGroup as { apis: Array<{ key: string; tag: string }> }).apis;
+    const firstKey = apis.find((api) => api.tag === '用户管理')!.key;
+    const secondKey = apis.find((api) => api.tag === '系统监控')!.key;
+
+    // Simulates F5 reload with an operation route already active.
+    await view.render(<SidebarSearchMenu selectedKey={firstKey} onMenuClick={() => undefined} />);
+    expect(menuCalls.lastProps?.openKeys).toEqual(['tag-用户管理']);
+
+    // Manual user collapse stays collapsed without fighting the user.
+    await act(async () => {
+      menuCalls.lastProps?.onOpenChange?.([]);
+    });
+    expect(menuCalls.lastProps?.openKeys).toEqual([]);
+
+    // Switching to another tab auto-expands the target tag.
+    await view.render(<SidebarSearchMenu selectedKey={secondKey} onMenuClick={() => undefined} />);
+    expect(menuCalls.lastProps?.openKeys).toEqual(['tag-系统监控']);
+
+    // Switching back to the first tab re-expands its previously collapsed tag.
+    await view.render(<SidebarSearchMenu selectedKey={firstKey} onMenuClick={() => undefined} />);
+    expect(menuCalls.lastProps?.openKeys).toEqual(['tag-系统监控', 'tag-用户管理']);
+
+    // Collapsed sidebar omits controlled openKeys to avoid stuck AntD hover popups.
+    await view.render(<SidebarSearchMenu selectedKey={firstKey} onMenuClick={() => undefined} collapsed />);
+    expect(menuCalls.lastProps?.openKeys).toBeUndefined();
+  });
+
+  it('auto-expands the full ancestor chain for nested OAS 3.2 tags', async () => {
+    loadTags([{ name: 'parent' }, { name: 'child', parent: 'parent' }], '3.2.0');
+    const apis = (state.group.activeGroup as { apis: Array<{ key: string; tag: string }> }).apis;
+    const childApiKey = apis.find((api) => api.tag === 'child')!.key;
+
+    await view.render(<SidebarSearchMenu selectedKey={childApiKey} onMenuClick={() => undefined} />);
+    expect(menuCalls.lastProps?.openKeys).toEqual(['tag-parent', 'tag-child']);
   });
 });
