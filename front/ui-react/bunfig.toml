@@ -1,0 +1,72 @@
+[lint]
+ignorePatterns = ["**/.*", "**/*.js", "**/*.cjs", "**/*.mjs", "dist/**"]
+reportUnusedDisableDirectives = "error"
+plugins = ["eslint-plugin-react-refresh"]
+
+[lint.rules]
+# 保留迁移前的规则策略，不隐式启用额外默认检查。
+"no-constant-binary-expression" = "off"
+"no-constant-condition" = ["error", { checkLoops = "all" }]
+"no-empty-static-block" = "off"
+"no-unused-private-class-members" = "off"
+"no-shadow-restricted-names" = ["error", { reportGlobalThis = false }]
+"no-unassigned-vars" = "off"
+"no-useless-assignment" = "off"
+"preserve-caught-error" = "off"
+"no-class-assign" = "error"
+"no-with" = "error"
+"no-inner-declarations" = ["error", "functions", { blockScopedFunctions = "disallow" }]
+"no-var" = "error"
+"prefer-const" = "error"
+"prefer-rest-params" = "error"
+"prefer-spread" = "error"
+
+"@typescript-eslint/ban-ts-comment" = "error"
+"@typescript-eslint/no-array-constructor" = "error"
+"@typescript-eslint/no-duplicate-enum-values" = "error"
+"@typescript-eslint/no-empty-object-type" = "off"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-extra-non-null-assertion" = "error"
+"@typescript-eslint/no-namespace" = "error"
+"@typescript-eslint/no-non-null-asserted-optional-chain" = "error"
+"@typescript-eslint/no-require-imports" = "off"
+"@typescript-eslint/no-this-alias" = "error"
+"@typescript-eslint/no-unnecessary-type-constraint" = "error"
+"@typescript-eslint/no-unsafe-declaration-merging" = "error"
+"@typescript-eslint/no-unsafe-function-type" = "off"
+"@typescript-eslint/no-unused-expressions" = "off"
+"@typescript-eslint/no-unused-vars" = ["error", { caughtErrors = "none" }]
+"@typescript-eslint/no-var-requires" = "error"
+"@typescript-eslint/no-wrapper-object-types" = "off"
+"@typescript-eslint/prefer-as-const" = "error"
+"@typescript-eslint/prefer-namespace-keyword" = "off"
+"@typescript-eslint/triple-slash-reference" = "error"
+"@typescript-eslint/no-restricted-types" = [
+  "error",
+  {
+    types = {
+      String = { message = "Use string instead", fixWith = "string" },
+      Boolean = { message = "Use boolean instead", fixWith = "boolean" },
+      Number = { message = "Use number instead", fixWith = "number" },
+      Symbol = { message = "Use symbol instead", fixWith = "symbol" },
+      BigInt = { message = "Use bigint instead", fixWith = "bigint" },
+      Function = "Use an explicit function signature instead.",
+      Object = {
+        message = "Use object, unknown or NonNullable<unknown> instead.",
+        suggest = ["object", "unknown", "NonNullable<unknown>"],
+      },
+    },
+  },
+]
+"no-restricted-syntax" = [
+  "error",
+  {
+    selector = "TSTypeLiteral[members.length=0]",
+    message = "Do not use {} as a type. Use object, unknown, Record<string, never> or NonNullable<unknown> instead.",
+  },
+]
+
+# 仅沿用原有 Hooks 两条规则及 Fast Refresh 检查。
+"react-hooks/rules-of-hooks" = "error"
+"react-hooks/exhaustive-deps" = "warn"
+"react-refresh/only-export-components" = ["warn", { allowConstantExport = true }]

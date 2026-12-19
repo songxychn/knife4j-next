@@ -5,7 +5,7 @@
 ## 环境
 
 - Java：JDK 17（`.java-version`）
-- JS 工具链：Bun `1.4.x`（最低 `1.4.4`，见 `.bun-version`），安装用 `bun install --frozen-lockfile`，无需独立 Node.js。
+- JS 工具链：Bun `1.5.x`（最低 `1.5.0`，见 `.bun-version`），安装用 `bun install --frozen-lockfile`，无需独立 Node.js。
 - CI：`.github/workflows/build.yml`（PR / master）、`release.yml`（Java 发布）、`deploy-demo.yml`（由 Release 调用）。
 - 浏览器下限：OAS3 React UI 为 Chrome/Edge 112、Firefox 116、Safari 17；OAS2 Vue3 为 Chrome/Edge 117、Firefox 119、Safari 17.4。
 

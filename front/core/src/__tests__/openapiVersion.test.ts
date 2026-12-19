@@ -36,22 +36,22 @@ describe('OpenAPI specification features', () => {
   );
 
   test.each([
-    undefined,
-    null,
-    false,
-    3.2,
-    {},
-    ['3.2.0'],
-    '',
-    '3.2',
-    '3.2.',
-    '3.2.0.1',
-    '03.2.0',
-    '3.02.0',
-    ' 3.2.0 ',
-    'v3.2.0',
-    '3.2.0+build',
-    '3.2.0-',
+    [undefined],
+    [null],
+    [false],
+    [3.2],
+    [{}],
+    [['3.2.0']],
+    [''],
+    ['3.2'],
+    ['3.2.'],
+    ['3.2.0.1'],
+    ['03.2.0'],
+    ['3.02.0'],
+    [' 3.2.0 '],
+    ['v3.2.0'],
+    ['3.2.0+build'],
+    ['3.2.0-'],
   ])('returns no features or methods for invalid version %p', (version) => {
     expect(parseOpenApiVersion(version)).toBeNull();
     expect(getOpenApiSpecificationFeatures(version)).toBeNull();

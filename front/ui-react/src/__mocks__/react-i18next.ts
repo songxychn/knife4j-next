@@ -1,3 +1,1 @@
-module.exports = {
-  useTranslation: () => ({ t: (k: string) => k }),
-};
+export const useTranslation = () => ({ t: (k: string) => k });

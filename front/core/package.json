@@ -9,11 +9,11 @@
     "url": "https://github.com/xiaoymin/knife4j"
   },
   "scripts": {
-    "test": "bun --bun jest --config jestconfig.json",
+    "test": "bun test",
     "build": "bun ../scripts/tsc.cjs",
-    "format": "bun --bun prettier --write \"src/**/*.ts\"",
-    "format:check": "bun --bun prettier --check \"src/**/*.ts\"",
-    "lint": "bun --bun eslint src",
+    "format": "bun fmt \"src/**/*.ts\"",
+    "format:check": "bun fmt --check \"src/**/*.ts\"",
+    "lint": "bun lint --no-script src",
     "prepare": "bun run build",
     "prepublishOnly": "bun run test && bun run lint",
     "preversion": "bun run lint",
@@ -30,15 +30,6 @@
   "author": "xiaoymin@foxmail.com",
   "license": "Apache-2.0",
   "devDependencies": {
-    "@types/jest": "^30.0.0",
-    "@typescript-eslint/eslint-plugin": "8.71.2",
-    "@typescript-eslint/parser": "8.71.2",
-    "eslint": "10.13.0",
-    "jest": "^30.5.2",
-    "prettier": "^3.9.9",
-    "ts-jest": "^29.4.15",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
-    "@eslint/js": "10.0.1"
+    "@typescript/native": "npm:typescript@7.0.2"
   }
 }

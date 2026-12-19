@@ -1,4 +1,4 @@
-// Production compilation uses TS7; ESLint and ts-jest keep the TS6 API alias.
+// Library emission (core, schema-engine) uses TS7 via @typescript/native.
 if (!require('./check-bun.cjs').checkBun()) process.exit(1);
 const { readFileSync } = require('node:fs');
 const { dirname, resolve } = require('node:path');

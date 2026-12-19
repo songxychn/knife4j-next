@@ -12,10 +12,10 @@
     "check:store": "bun scripts/check-store.mjs",
     "check:vue2-alignment": "bun scripts/check-vue2-alignment.mjs",
     "build": "bun ../scripts/check-bun.cjs && bun --bun vite build",
-    "build:SpringDocOpenApi": "bun ../scripts/check-bun.cjs && bun --bun cross-env VITE_RELEASE_APP_TYPE=SpringDocOpenApi vite build",
-    "build:Knife4jSpringUi": "bun ../scripts/check-bun.cjs && bun --bun cross-env VITE_RELEASE_APP_TYPE=Knife4jSpringUi vite build",
-    "build:Knife4jJFinal": "bun ../scripts/check-bun.cjs && bun --bun cross-env VITE_RELEASE_APP_TYPE=Knife4jJFinal vite build",
-    "build:Knife4jFront": "bun ../scripts/check-bun.cjs && bun --bun cross-env VITE_RELEASE_APP_TYPE=Knife4jFront vite build",
+    "build:SpringDocOpenApi": "bun ../scripts/check-bun.cjs && VITE_RELEASE_APP_TYPE=SpringDocOpenApi bun --bun vite build",
+    "build:Knife4jSpringUi": "bun ../scripts/check-bun.cjs && VITE_RELEASE_APP_TYPE=Knife4jSpringUi bun --bun vite build",
+    "build:Knife4jJFinal": "bun ../scripts/check-bun.cjs && VITE_RELEASE_APP_TYPE=Knife4jJFinal bun --bun vite build",
+    "build:Knife4jFront": "bun ../scripts/check-bun.cjs && VITE_RELEASE_APP_TYPE=Knife4jFront bun --bun vite build",
     "preview": "bun ../scripts/check-bun.cjs && bun --bun vite preview",
     "check:node": "bun ../scripts/check-bun.cjs",
     "check:webjar-resources": "bun test --preload ./scripts/use-npm-undici.cjs --preload ./scripts/fixtures/preload-jsdom.cjs ./scripts/check-webjar-resources.test.mjs",
@@ -45,7 +45,6 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.10",
     "@vitejs/plugin-vue-jsx": "5.1.6",
-    "cross-env": "^7.0.3",
     "less": "^4.9.1",
     "unplugin-vue-components": "32.1.0",
     "vite": "8.3.4",
@@ -53,7 +52,7 @@
     "jsdom": "30.1.3"
   },
   "engines": {
-    "bun": ">=1.4.4 <1.5.0"
+    "bun": ">=1.5.0 <1.6.0"
   },
   "overrides": {
     "@babel/core": "7.29.6",
