@@ -1,11 +1,10 @@
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
-const required = '>=1.4.4 <1.5.0';
+const required = '>=1.5.0 <1.6.0';
 
 function isSupportedBun(version) {
-  const match = typeof version === 'string' && /^1\.4\.(\d+)$/.exec(version);
-  return Boolean(match && Number(match[1]) >= 4);
+  return typeof version === 'string' && /^1\.5\.(\d+)$/.test(version);
 }
 
 function checkBun() {

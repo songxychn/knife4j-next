@@ -9,7 +9,7 @@
 git clone https://github.com/<your-username>/knife4j-next.git
 cd knife4j-next
 
-# 2. 安装前端依赖（前端工具链统一使用稳定版 Bun 1.4.x，最低 1.4.4；见 .bun-version）
+# 2. 安装前端依赖（前端工具链统一使用稳定版 Bun 1.5.x，最低 1.5.0；见 .bun-version）
 bun front/scripts/check-bun.cjs
 cd front && bun install --frozen-lockfile && cd ..
 
@@ -24,7 +24,7 @@ git config core.hooksPath .githooks
 
 可选的 `.githooks/pre-commit` 钩子会在暂存区包含 `front/core/` 或 `front/ui-react/` 下的文件时，对整个 `knife4j-core` / `knife4j-ui-react` 包执行 `format:check` 与 `lint`。该钩子检查的是当前工作区而非仅暂存内容，且不覆盖 `front/schema-engine/`；CI 仍是最终合入门禁。
 
-OAS3 前端、Vue3 前端、文档站以及 Knife4x UI 资源同步统一使用稳定版 Bun `1.4.x`（最低 `1.4.4`），无需安装 Node.js。直接消费已发布的 Maven 构件、Go module 或 Rust crate 时，不需要任何 JavaScript 运行时。
+OAS3 前端、Vue3 前端、文档站以及 Knife4x UI 资源同步统一使用稳定版 Bun `1.5.x`（最低 `1.5.0`），无需安装 Node.js。直接消费已发布的 Maven 构件、Go module 或 Rust crate 时，不需要任何 JavaScript 运行时。
 
 ## 前端目录与产品线
 
@@ -68,8 +68,8 @@ Maven 构建链路：`knife4j/knife4j-openapi2-ui/pom.xml` 在 `generate-resourc
 
 | 工具 | 配置文件 | 作用范围 |
 |---|---|---|
-| Prettier | `front/core/`、`front/schema-engine/`、`front/ui-react/` 各自的 `.prettierrc` | 由各包的 `format` / `format:check` 脚本定义 |
-| ESLint | 各包下的扁平配置 `eslint.config.cjs` | 由各包的 `lint` 脚本定义 |
+| 格式化（`bun fmt`） | `front/core/`、`front/schema-engine/`、`front/ui-react/` 各自的 `.prettierrc` | 由各包的 `format` / `format:check` 脚本定义 |
+| 代码检查（`bun lint`） | 各包下的 `bunfig.toml`（`[lint]`） | 由各包的 `lint` 脚本定义 |
 
 ```bash
 # 检查代码格式（CI 执行此命令）

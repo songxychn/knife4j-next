@@ -10,9 +10,9 @@ React UI 最低要求 Chrome / Edge 112、Firefox 116、Safari / iOS Safari 17�
 适用于 OAS3 WebJar 和复用同一 UI 的 Knife4x。JSONPath 11 使用原生 `RegExp` 的 `v` 标志，
 构建不会为旧浏览器补齐该能力。升级前请确认浏览器版本；已发布版本的历史要求不变。
 
-源码开发、构建和测试与 Vue3、文档站及 Knife4x UI 同步统一使用稳定 Bun `1.4.x`（最低 `1.4.4`），
-无需安装 Node.js；CI 验证最低版本 `1.4.4` 与根目录 `.bun-version` 选择的当前补丁。
-生产编译继续使用 TS7，ESLint / ts-jest 继续使用 TS6 API 别名。
+源码开发、构建和测试与 Vue3、文档站及 Knife4x UI 同步统一使用稳定 Bun `1.5.x`（最低 `1.5.0`），
+无需安装 Node.js；CI 使用根目录 `.bun-version` 选择的当前稳定补丁。
+类型检查使用原生 `bun check`，格式化、代码检查与测试分别使用 `bun fmt`、`bun lint` 和 `bun test`。
 
 ## 本地开发
 
@@ -40,6 +40,4 @@ bun run --filter knife4j-ui-react lint
 
 ## 测试注意事项
 
-React 的两个 Vitest project 保留原有发现规则与隔离，共享最多两个 worker，限制 Bun 下多个 jsdom/React 文件的并行负载。`Accessibility.integration.test.tsx` 与 `ApiDebug.i18n.integration.test.tsx` 在 Linux 上执行真实元规范校验和页面渲染，文件级 runner watchdog 使用 60 秒；其他文件沿用 Vitest 默认值。全部断言、Schema 产品任务预算与取消边界保持，不以此声明性能提升。unit project 的 `src/test/webPlatformSetup.ts` 使用 npm Undici，并修正 Bun 1.4 的 Blob/File MIME getter 差异，保留原生对象 URL；现有 MIME、multipart 与流进度断言不变。integration project 继续使用 jsdom。上述适配只进入测试进程，不进入页面或生产构建。
-
-Vitest 5 升级显式保留 `clearMocks:false`，React 的两个 inline project 还保留 `extends:false`，以维持原来的 mock 历史及配置隔离。参数化用例中的字符串标签不再自动带单引号；`-t` 跨 suite 的完整名称使用 ` > ` 分隔，手工筛选时可匹配单段名称或用通配正则连接各段。`vitest list` 默认静态解析，不能用它的条目数核对运行时参数化用例；需要完整集合时使用 `vitest list --no-staticParse --json`。标准测试命令、测试源码、断言和发现规则不随框架升级修改。
+React 测试拆分 `test:unit`（120 个纯逻辑单测文件）和 `test:integration`（40 个 `jsdom` React 集成测试文件），均通过原生 `bun test` 并行执行（`--parallel=2` 限制多个 jsdom/React 文件的并行负载；集成测试使用 `--timeout=60000` 覆盖 Linux 上完整元规范校验和页面渲染）。`src/test/webPlatformSetup.ts` 仅注入单元测试轻量 UI mock 与 npm Undici 的 `Response`/`Request`/`Headers`/`FormData`（Bun 1.5 已原生修复 `Blob`/`File` MIME 类型，但 `Response.blob()` 对 `text/plain`、`application/json` 仍会附加 `charset=utf-8`）。全部适配仅进入测试进程，不进入页面或生产构建。

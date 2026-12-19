@@ -2,7 +2,7 @@
 
 活跃前端源码根目录。
 
-Bun 的开发、CI / 发布版本范围统一为仓库根目录 `.bun-version` 声明的 `1.4.x`，实际运行最低要求为 `1.4.4`。当前源码不需要 Node.js；本地可先使用满足范围的现有补丁运行对应标准验证，无需仅因版本字符串不同而自动下载安装其他版本。
+Bun 的开发、CI / 发布版本范围统一为仓库根目录 `.bun-version` 声明的 `1.5.x`，实际运行最低要求为 `1.5.0`。当前源码不需要 Node.js；本地可先使用满足范围的现有补丁运行对应标准验证，无需仅因版本字符串不同而自动下载安装其他版本。
 
 | 子目录 | 说明 | 产物 |
 |---|---|---|
@@ -27,18 +27,14 @@ bun run --filter knife4j-ui-react dev
 ./tools/test-front-core.sh
 ```
 
-OAS3 的 core、schema-engine 和 ui-react 使用官方双别名：`@typescript/native`
-固定为 TypeScript 7.0.2，`typescript` 指向 `@typescript/typescript6` 6.0.2
-兼容包（锁文件固定其实际 TypeScript API 为 6.0.3）。生产编译与 Go 资源同步
-统一调用 `scripts/tsc.cjs`，通过原生包的导出 manifest 定位 TS7 CLI。
-ESLint 和 ts-jest 继续加载 `typescript` 的 TS6 API，保留现有规则、转换和诊断；
-这部分不获得原生编译器的提速。不要把 ts-jest 的 compiler 改为原生包。
-方案见 [TypeScript 7 官方公告](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)。
+OAS3 的 `core`、`schema-engine` 和 `ui-react` 使用 Bun 原生工具链执行测试（`bun test`）、
+格式化（`bun fmt`）和代码检查（`bun lint --no-script`，配置位于各包 `bunfig.toml` 的 `[lint]`）。
+`ui-react` 的类型检查使用原生 `bun check`；`core` 和 `schema-engine` 的库产物编译继续调用
+`scripts/tsc.cjs`（`@typescript/native` TS7.0.2）生成 `lib/*.js` 与 `.d.ts`。
 
 ```bash
 cd front
-bun scripts/tsc.cjs --version # TS7 生产编译器
-bun -p "require('typescript').version" # lint/Jest 使用的 TS6 API
+bun scripts/tsc.cjs --version # TS7 库产物编译器
 ```
 
 ## OAS2（vue3）

@@ -34,11 +34,11 @@
   "scripts": {
     "build": "bun ../scripts/tsc.cjs -p tsconfig.json",
     "prepare": "bun run build",
-    "test": "bun --bun vitest run",
+    "test": "bun test --isolate",
     "check:browser": "bun run scripts/check-browser.ts",
-    "format": "bun --bun prettier --write \"src/**/*.ts\" \"tests/**/*.{ts,json}\" \"scripts/**/*.ts\"",
-    "format:check": "bun --bun prettier --check \"src/**/*.ts\" \"tests/**/*.{ts,json}\" \"scripts/**/*.ts\"",
-    "lint": "bun --bun eslint . --max-warnings 0"
+    "format": "bun fmt \"src/**/*.ts\" \"tests/**/*.{ts,json}\" \"scripts/**/*.ts\"",
+    "format:check": "bun fmt --check \"src/**/*.ts\" \"tests/**/*.{ts,json}\" \"scripts/**/*.ts\"",
+    "lint": "bun lint --no-script --max-warnings 0 ."
   },
   "license": "Apache-2.0",
   "dependencies": {
@@ -47,14 +47,6 @@
     "@hyperjump/uri": "1.4.0"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "8.71.2",
-    "@typescript-eslint/parser": "8.71.2",
-    "eslint": "10.13.0",
-    "prettier": "^3.9.9",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vitest": "^5.0.5",
-    "@eslint/js": "10.0.1",
-    "globals": "13.24.0"
+    "@typescript/native": "npm:typescript@7.0.2"
   }
 }
