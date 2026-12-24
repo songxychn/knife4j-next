@@ -133,6 +133,15 @@ const theme = EditorView.theme({
     fontFamily: "Menlo, Monaco, Consolas, 'Courier New', monospace",
   },
   '.cm-content': { padding: '12px 0' },
+  '.cm-selectionBackground': {
+    backgroundColor: 'var(--k4j-code-selection-unfocused-bg)',
+  },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+    backgroundColor: 'var(--k4j-code-selection-bg)',
+  },
+  '.cm-content ::selection': {
+    backgroundColor: 'var(--k4j-code-selection-bg)',
+  },
   '.cm-line': { paddingRight: '16px' },
   '@media (hover: hover)': {
     '.cm-line:hover': { backgroundColor: 'var(--k4j-code-hover-bg)' },

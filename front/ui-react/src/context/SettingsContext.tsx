@@ -14,36 +14,48 @@ interface StoredSettings {
   overrides: SettingsOverrides;
 }
 
+function getBrowserLocalStorage(): Storage | null {
+  try {
+    return typeof globalThis.localStorage !== 'undefined' ? globalThis.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 function loadOverrides(): SettingsOverrides {
+  const storage = getBrowserLocalStorage();
+  if (!storage) return {};
+
   let overrides: SettingsOverrides = {};
   try {
-    const raw = getKnife4jStorageItem(localStorage, KNIFE4J_STORAGE_KEYS.settings);
+    const raw = getKnife4jStorageItem(storage, KNIFE4J_STORAGE_KEYS.settings);
     if (raw) {
       overrides = readSettingsOverrides(JSON.parse(raw) as unknown);
     }
+    if (overrides.themeMode === undefined) {
+      const storedScheme = readStoredColorScheme(storage);
+      if (storedScheme !== DEFAULT_SETTINGS.themeMode) {
+        overrides = { ...overrides, themeMode: storedScheme };
+      }
+    }
+    if (overrides.themeColor === undefined) {
+      const storedColor = readStoredThemeColor(storage);
+      if (storedColor !== DEFAULT_SETTINGS.themeColor) {
+        overrides = { ...overrides, themeColor: storedColor };
+      }
+    }
   } catch {
-    overrides = {};
-  }
-
-  if (overrides.themeMode === undefined) {
-    const storedScheme = readStoredColorScheme(localStorage);
-    if (storedScheme !== DEFAULT_SETTINGS.themeMode) {
-      overrides = { ...overrides, themeMode: storedScheme };
-    }
-  }
-  if (overrides.themeColor === undefined) {
-    const storedColor = readStoredThemeColor(localStorage);
-    if (storedColor !== DEFAULT_SETTINGS.themeColor) {
-      overrides = { ...overrides, themeColor: storedColor };
-    }
+    return {};
   }
   return overrides;
 }
 
 function saveOverrides(overrides: SettingsOverrides): boolean {
+  const storage = getBrowserLocalStorage();
+  if (!storage) return false;
   try {
     const payload: StoredSettings = { version: SETTINGS_STORAGE_VERSION, overrides };
-    return setKnife4jStorageItem(localStorage, KNIFE4J_STORAGE_KEYS.settings, JSON.stringify(payload));
+    return setKnife4jStorageItem(storage, KNIFE4J_STORAGE_KEYS.settings, JSON.stringify(payload));
   } catch {
     return false;
   }
@@ -90,11 +102,14 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     overridesRef.current = next;
     setOverridesState(next);
     if (key === 'themeMode' || key === 'themeColor') {
-      syncThemeStorage(
-        localStorage,
-        next.themeMode ?? DEFAULT_SETTINGS.themeMode,
-        next.themeColor ?? DEFAULT_SETTINGS.themeColor,
-      );
+      const storage = getBrowserLocalStorage();
+      if (storage) {
+        syncThemeStorage(
+          storage,
+          next.themeMode ?? DEFAULT_SETTINGS.themeMode,
+          next.themeColor ?? DEFAULT_SETTINGS.themeColor,
+        );
+      }
     }
     setPersistenceFailed(!saveOverrides(next));
   }, []);
@@ -103,7 +118,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const next: SettingsOverrides = {};
     overridesRef.current = next;
     setOverridesState(next);
-    syncThemeStorage(localStorage, DEFAULT_SETTINGS.themeMode, DEFAULT_SETTINGS.themeColor);
+    const storage = getBrowserLocalStorage();
+    if (storage) {
+      syncThemeStorage(storage, DEFAULT_SETTINGS.themeMode, DEFAULT_SETTINGS.themeColor);
+    }
     setPersistenceFailed(!saveOverrides(next));
   }, []);
 

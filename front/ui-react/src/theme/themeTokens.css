@@ -69,9 +69,9 @@
   --k4j-sidebar-selected-pill-bg-light: #93c5fd;
   --k4j-sidebar-selected-pill-bg-dark: rgba(96, 165, 250, 0.28);
   --k4j-sidebar-submenu-selected-bg-light: #dbeafe;
-  --k4j-sidebar-submenu-selected-bg-dark: rgba(59, 130, 246, 0.16);
+  --k4j-sidebar-submenu-selected-bg-dark: #172a4f;
   --k4j-sidebar-submenu-selected-hover-bg-light: #cde2fe;
-  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(59, 130, 246, 0.24);
+  --k4j-sidebar-submenu-selected-hover-bg-dark: #1b3461;
   --k4j-sidebar-submenu-selected-border-light: #93c5fd;
   --k4j-sidebar-submenu-selected-border-dark: rgba(96, 165, 250, 0.38);
 
@@ -144,6 +144,10 @@
   --k4j-code-hover-border-dark: #60a5fa;
   --k4j-code-focus-ring-light: rgba(37, 99, 235, 0.14);
   --k4j-code-focus-ring-dark: rgba(96, 165, 250, 0.25);
+  --k4j-code-selection-bg-light: #cfe2ff;
+  --k4j-code-selection-bg-dark: #1e3a5f;
+  --k4j-code-selection-unfocused-bg-light: #e2e8f0;
+  --k4j-code-selection-unfocused-bg-dark: #24344d;
 
   /* Syntax highlighting (CodeMirror + Highlight.js) */
   --k4j-syn-meta-light: #404740;
@@ -324,6 +328,8 @@
   --k4j-code-hover-accent: var(--k4j-code-hover-accent-light);
   --k4j-code-hover-border: var(--k4j-code-hover-border-light);
   --k4j-code-focus-ring: var(--k4j-code-focus-ring-light);
+  --k4j-code-selection-bg: var(--k4j-code-selection-bg-light);
+  --k4j-code-selection-unfocused-bg: var(--k4j-code-selection-unfocused-bg-light);
   --k4j-syn-meta: var(--k4j-syn-meta-light);
   --k4j-syn-keyword: var(--k4j-syn-keyword-light);
   --k4j-syn-atom: var(--k4j-syn-atom-light);
@@ -414,9 +420,9 @@
   --k4j-sidebar-selected-pill-bg-light: #5eead4;
   --k4j-sidebar-selected-pill-bg-dark: rgba(45, 212, 191, 0.28);
   --k4j-sidebar-submenu-selected-bg-light: #e6fffa;
-  --k4j-sidebar-submenu-selected-bg-dark: rgba(20, 184, 166, 0.16);
+  --k4j-sidebar-submenu-selected-bg-dark: #103440;
   --k4j-sidebar-submenu-selected-hover-bg-light: #ccfbf1;
-  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(20, 184, 166, 0.24);
+  --k4j-sidebar-submenu-selected-hover-bg-dark: #11414c;
   --k4j-sidebar-submenu-selected-border-light: #5eead4;
   --k4j-sidebar-submenu-selected-border-dark: rgba(45, 212, 191, 0.38);
   --k4j-hero-radial-light: rgba(15, 118, 110, 0.1);
@@ -453,9 +459,9 @@
   --k4j-sidebar-selected-pill-bg-light: #6ee7b7;
   --k4j-sidebar-selected-pill-bg-dark: rgba(52, 211, 153, 0.28);
   --k4j-sidebar-submenu-selected-bg-light: #ecfdf5;
-  --k4j-sidebar-submenu-selected-bg-dark: rgba(16, 185, 129, 0.16);
+  --k4j-sidebar-submenu-selected-bg-dark: #0f343a;
   --k4j-sidebar-submenu-selected-hover-bg-light: #d1fae5;
-  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(16, 185, 129, 0.24);
+  --k4j-sidebar-submenu-selected-hover-bg-dark: #0f4241;
   --k4j-sidebar-submenu-selected-border-light: #6ee7b7;
   --k4j-sidebar-submenu-selected-border-dark: rgba(52, 211, 153, 0.38);
   --k4j-hero-radial-light: rgba(4, 120, 87, 0.1);
@@ -492,9 +498,9 @@
   --k4j-sidebar-selected-pill-bg-light: #c4b5fd;
   --k4j-sidebar-selected-pill-bg-dark: rgba(167, 139, 250, 0.3);
   --k4j-sidebar-submenu-selected-bg-light: #f5f3ff;
-  --k4j-sidebar-submenu-selected-bg-dark: rgba(139, 92, 246, 0.16);
+  --k4j-sidebar-submenu-selected-bg-dark: #25234f;
   --k4j-sidebar-submenu-selected-hover-bg-light: #ede9fe;
-  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(139, 92, 246, 0.24);
+  --k4j-sidebar-submenu-selected-hover-bg-dark: #2f2961;
   --k4j-sidebar-submenu-selected-border-light: #c4b5fd;
   --k4j-sidebar-submenu-selected-border-dark: rgba(167, 139, 250, 0.38);
   --k4j-hero-radial-light: rgba(109, 40, 217, 0.1);
@@ -531,9 +537,9 @@
   --k4j-sidebar-selected-pill-bg-light: #fcd34d;
   --k4j-sidebar-selected-pill-bg-dark: rgba(251, 191, 36, 0.28);
   --k4j-sidebar-submenu-selected-bg-light: #fffbeb;
-  --k4j-sidebar-submenu-selected-bg-dark: rgba(245, 158, 11, 0.16);
+  --k4j-sidebar-submenu-selected-bg-dark: #383024;
   --k4j-sidebar-submenu-selected-hover-bg-light: #fef3c7;
-  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(245, 158, 11, 0.24);
+  --k4j-sidebar-submenu-selected-hover-bg-dark: #4b3d22;
   --k4j-sidebar-submenu-selected-border-light: #fcd34d;
   --k4j-sidebar-submenu-selected-border-dark: rgba(251, 191, 36, 0.38);
   --k4j-hero-radial-light: rgba(180, 83, 9, 0.1);
@@ -627,6 +633,8 @@
     --k4j-code-hover-accent: var(--k4j-code-hover-accent-dark);
     --k4j-code-hover-border: var(--k4j-code-hover-border-dark);
     --k4j-code-focus-ring: var(--k4j-code-focus-ring-dark);
+    --k4j-code-selection-bg: var(--k4j-code-selection-bg-dark);
+    --k4j-code-selection-unfocused-bg: var(--k4j-code-selection-unfocused-bg-dark);
     --k4j-syn-meta: var(--k4j-syn-meta-dark);
     --k4j-syn-keyword: var(--k4j-syn-keyword-dark);
     --k4j-syn-atom: var(--k4j-syn-atom-dark);
@@ -742,6 +750,8 @@
   --k4j-code-hover-accent: var(--k4j-code-hover-accent-dark);
   --k4j-code-hover-border: var(--k4j-code-hover-border-dark);
   --k4j-code-focus-ring: var(--k4j-code-focus-ring-dark);
+  --k4j-code-selection-bg: var(--k4j-code-selection-bg-dark);
+  --k4j-code-selection-unfocused-bg: var(--k4j-code-selection-unfocused-bg-dark);
   --k4j-syn-meta: var(--k4j-syn-meta-dark);
   --k4j-syn-keyword: var(--k4j-syn-keyword-dark);
   --k4j-syn-atom: var(--k4j-syn-atom-dark);
@@ -890,6 +900,11 @@
     --k4j-code-hover-accent: light-dark(var(--k4j-code-hover-accent-light), var(--k4j-code-hover-accent-dark));
     --k4j-code-hover-border: light-dark(var(--k4j-code-hover-border-light), var(--k4j-code-hover-border-dark));
     --k4j-code-focus-ring: light-dark(var(--k4j-code-focus-ring-light), var(--k4j-code-focus-ring-dark));
+    --k4j-code-selection-bg: light-dark(var(--k4j-code-selection-bg-light), var(--k4j-code-selection-bg-dark));
+    --k4j-code-selection-unfocused-bg: light-dark(
+      var(--k4j-code-selection-unfocused-bg-light),
+      var(--k4j-code-selection-unfocused-bg-dark)
+    );
     --k4j-syn-meta: light-dark(var(--k4j-syn-meta-light), var(--k4j-syn-meta-dark));
     --k4j-syn-keyword: light-dark(var(--k4j-syn-keyword-light), var(--k4j-syn-keyword-dark));
     --k4j-syn-atom: light-dark(var(--k4j-syn-atom-light), var(--k4j-syn-atom-dark));
@@ -1105,7 +1120,7 @@
   color: var(--k4j-method-query-text);
 }
 
-/* Settings accent color swatch picker */
+/* Settings accent color swatch picker (native radio inputs inside labels for roving tabindex + arrow keys) */
 .knife4j-theme-color-grid {
   display: flex;
   flex-wrap: wrap;
@@ -1113,6 +1128,7 @@
 }
 
 .knife4j-theme-color-option {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1131,19 +1147,35 @@
     background-color 0.15s ease;
 }
 
+.knife4j-theme-color-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .knife4j-theme-color-option:hover {
   border-color: var(--k4j-primary);
   background: var(--k4j-bg-subtle);
 }
 
-.knife4j-theme-color-option[aria-checked='true'] {
+.knife4j-theme-color-option[data-checked='true'] {
   border-color: var(--k4j-primary);
   background: var(--k4j-primary-soft);
   color: var(--k4j-primary-text);
   font-weight: 600;
 }
 
-.knife4j-theme-color-option:focus-visible {
+.knife4j-theme-color-option:has(> .knife4j-theme-color-input:checked) {
+  border-color: var(--k4j-primary);
+  background: var(--k4j-primary-soft);
+  color: var(--k4j-primary-text);
+  font-weight: 600;
+}
+
+.knife4j-theme-color-option:focus-within {
   outline: 2px solid var(--k4j-primary);
   outline-offset: 2px;
 }
@@ -1175,12 +1207,12 @@
 }
 
 @media (forced-colors: active) {
-  .knife4j-theme-color-option[aria-checked='true'] {
+  .knife4j-theme-color-option[data-checked='true'] {
     border-color: Highlight;
     outline: 1px solid Highlight;
   }
 
-  .knife4j-theme-color-option:focus-visible {
+  .knife4j-theme-color-option:focus-within {
     outline-color: Highlight;
   }
 }

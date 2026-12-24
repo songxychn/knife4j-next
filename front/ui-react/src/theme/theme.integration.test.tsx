@@ -179,13 +179,12 @@ describe('theme mode and accent color integration', () => {
     await act(async () => darkRadio.click());
     expect(localStorage.getItem(KNIFE4J_STORAGE_KEYS.colorScheme)).toBe('dark');
 
-    // Switch accent color to teal via swatch radio button.
-    const tealOption = [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((button) =>
-      button.textContent?.includes('青碧'),
-    )!;
-    expect(tealOption).toBeDefined();
-    await act(async () => tealOption.click());
-    expect(tealOption.getAttribute('aria-checked')).toBe('true');
+    // Switch accent color to teal via native radio input inside radiogroup.
+    const tealRadio = container.querySelector<HTMLInputElement>('input[name="knife4j-theme-color"][value="teal"]')!;
+    expect(tealRadio).not.toBeNull();
+    await act(async () => tealRadio.click());
+    expect(tealRadio.checked).toBe(true);
+    expect(tealRadio.closest('label')?.dataset.checked).toBe('true');
     expect(localStorage.getItem(KNIFE4J_STORAGE_KEYS.themeColor)).toBe('teal');
   });
 });

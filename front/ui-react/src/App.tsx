@@ -173,7 +173,10 @@ const AppInner: React.FC = () => {
 
   useLayoutEffect(() => {
     syncDocumentTheme(themeMode, themeColor);
-  }, [themeMode, themeColor]);
+    if (typeof ConfigProvider.config === 'function') {
+      ConfigProvider.config({ theme: antdThemeConfig });
+    }
+  }, [themeMode, themeColor, antdThemeConfig]);
 
   const handleToggleColorScheme = () => {
     const nextMode = computeTwoStateToggleNextMode(themeMode, systemPrefersDark);

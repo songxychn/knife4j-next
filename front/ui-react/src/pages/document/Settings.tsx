@@ -170,14 +170,15 @@ export default function Settings() {
               const preset = THEME_COLOR_PRESETS[colorKey];
               const selected = themeColor === colorKey;
               return (
-                <button
-                  key={colorKey}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  className="knife4j-theme-color-option"
-                  onClick={() => setSetting('themeColor', colorKey)}
-                >
+                <label key={colorKey} data-checked={selected ? 'true' : 'false'} className="knife4j-theme-color-option">
+                  <input
+                    type="radio"
+                    name="knife4j-theme-color"
+                    value={colorKey}
+                    checked={selected}
+                    className="knife4j-theme-color-input"
+                    onChange={() => setSetting('themeColor', colorKey)}
+                  />
                   <span
                     className="knife4j-theme-color-dot"
                     style={{ backgroundColor: preset.swatch }}
@@ -186,7 +187,7 @@ export default function Settings() {
                     {selected && <CheckOutlined />}
                   </span>
                   <span>{t(`settings.themeColor.${colorKey}`)}</span>
-                </button>
+                </label>
               );
             })}
           </div>

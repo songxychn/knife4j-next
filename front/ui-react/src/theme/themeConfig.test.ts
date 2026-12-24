@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { theme as antdTheme } from 'antd';
 import { KNIFE4J_STORAGE_KEYS } from '../storage/knife4jStorage';
+import { THEME_COLORS } from '../types/settings';
 import {
   buildAntdThemeConfig,
   computeTwoStateToggleNextMode,
@@ -15,6 +16,21 @@ import {
   syncThemeStorage,
   THEME_COLOR_PRESETS,
 } from './themeConfig';
+
+function relativeLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(clean.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(foregroundHex: string, backgroundHex: string): number {
+  const l1 = relativeLuminance(foregroundHex);
+  const l2 = relativeLuminance(backgroundHex);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
 
 function createMemoryStorage(initial: Record<string, string> = {}) {
   const map = new Map<string, string>(Object.entries(initial));
@@ -92,6 +108,28 @@ describe('themeConfig normalization and resolution', () => {
     expect(darkOrange.algorithm).toBe(antdTheme.darkAlgorithm);
     expect(darkOrange.token?.colorPrimary).toBe(THEME_COLOR_PRESETS.orange.dark.primary);
     expect(darkOrange.token?.colorBgBase).toBe('#111827');
+  });
+
+  it('meets WCAG AA 4.5:1 contrast across all 5 accent presets in both light and dark modes', () => {
+    for (const color of THEME_COLORS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        const config = buildAntdThemeConfig(scheme, color);
+        const surface = scheme === 'dark' ? '#111827' : '#ffffff';
+        const buttonPrimary = config.components?.Button?.colorPrimary as string;
+        const buttonHover = config.components?.Button?.colorPrimaryHover as string;
+        const radioSolid = config.components?.Radio?.buttonSolidCheckedBg as string;
+        const radioSolidHover = config.components?.Radio?.buttonSolidCheckedHoverBg as string;
+        const linkColor = (scheme === 'dark' ? config.token?.colorLink : config.token?.colorPrimary) as string;
+        const tabSelected = config.components?.Tabs?.itemSelectedColor as string;
+
+        expect(contrastRatio('#ffffff', buttonPrimary)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio('#ffffff', buttonHover)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio('#ffffff', radioSolid)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio('#ffffff', radioSolidHover)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(linkColor, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tabSelected, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
 

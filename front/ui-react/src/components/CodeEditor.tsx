@@ -64,6 +64,15 @@ const baseTheme = EditorView.theme({
   '.cm-cursor, .cm-dropCursor': {
     borderLeftColor: 'var(--k4j-code-text)',
   },
+  '.cm-selectionBackground': {
+    backgroundColor: 'var(--k4j-code-selection-unfocused-bg)',
+  },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+    backgroundColor: 'var(--k4j-code-selection-bg)',
+  },
+  '.cm-content ::selection': {
+    backgroundColor: 'var(--k4j-code-selection-bg)',
+  },
   '.cm-activeLine': {
     backgroundColor: 'var(--k4j-code-active-line)',
   },
