@@ -6,6 +6,12 @@ title: Knife4x 版本记录
 
 从 `0.12.0` 起，Go module 与 Rust crate 同版发布。接入方式见 [Go 快速开始](./index.md) 和 [Rust 快速开始](./rust.md)。
 
+## v0.13.0
+
+- 同步共享 React UI：新增深浅外观模式切换（跟随系统 / 浅色 / 深色）与 5 套满足 WCAG AA 对比度的主题色预设（默认蓝 / 青碧 / 翡翠绿 / 极客紫 / 琥珀橙），通过同源外部 `theme-init.js` 实现严格 CSP 下的无闪烁启动，全工作区与代码视图同步适配深色主题；离线 Markdown 文档导出新增两级标题序号（对齐 Word 导出结构）。（[#1137](https://github.com/songxychn/knife4j-next/issues/1137)、[#1138](https://github.com/songxychn/knife4j-next/issues/1138)、[#1139](https://github.com/songxychn/knife4j-next/pull/1139)、[#1140](https://github.com/songxychn/knife4j-next/pull/1140)）
+- 源码构建与 UI 同步改用 Bun `1.5.x`（最低 `1.5.0`），直接消费 Go module 或 Rust crate 无需 JavaScript 运行时。（[#1134](https://github.com/songxychn/knife4j-next/pull/1134)）
+- Go module 与 Rust crate 公共 API、配置与路由语义不变，Go 公共库继续支持 Go 1.22+，独立 Gin 示例使用 Go 1.26+。
+
 ## v0.12.5
 
 - 同步共享 React UI：在刷新、切换顶部多页签或切组时自动展开目标接口所属祖先分组（含 OAS 3.2 多级嵌套与 Markdown 分组）并避让吸顶标题滚动定位，不抢占手动折叠状态；加深侧边栏选中接口与所属分组标题的三级对比度高亮；统一分组路径段编码以保留多页签的 `doc / debug / openapi / script` 子页签及接口调试页请求区、响应区子页签与折叠态。（[#1129](https://github.com/songxychn/knife4j-next/issues/1129)、[#1130](https://github.com/songxychn/knife4j-next/pull/1130)）

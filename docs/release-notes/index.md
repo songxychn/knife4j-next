@@ -12,9 +12,24 @@ title: 发布说明
 
 ## knife4j-next 版本
 
-Java 当前版本为 `5.9.5`，Knife4x Go / Rust 当前版本为 `0.12.5`（见 [Knife4x 0.12.5](../knife4x/releases.md#v0-12-5)）。
+Java 当前版本为 `5.10.0`，Knife4x Go / Rust 当前版本为 `0.13.0`（见 [Knife4x 0.13.0](../knife4x/releases.md#v0-13-0)）。
 
-### 5.9.5 <Badge type="tip" text="最新版本" />
+### 5.10.0 <Badge type="tip" text="最新版本" />
+
+Java `5.10.0` 与 Knife4x Go / Rust `0.13.0` 为共享 OpenAPI 3 React UI 新增深浅外观模式切换与多套主题色配置、离线 Markdown 导出两级标题序号，并将前端源码构建工具链升级至 Bun `1.5.x`。
+
+**共享 React UI（OAS3 WebJar 与 Knife4x Go / Rust）**
+
+- 深浅外观模式切换与 5 套主题色预设：支持「跟随系统 / 浅色 / 深色」外观模式，顶栏提供两态快捷切换按钮，设置抽屉提供三态模式选择与 5 套满足 WCAG AA ≥ 4.5:1 对比度的主题色预设（默认蓝 / 青碧 / 翡翠绿 / 极客紫 / 琥珀橙）；通过同源外部脚本 `theme-init.js` 实现严格 CSP（`script-src 'self'`）下的无闪烁首帧主题恢复，全工作区组件、吸顶分组标题、Ant Design 弹窗及 CodeMirror / Highlight.js 代码视图全面适配深色模式，偏好纳入本地存储治理并支持三语国际化与跨标签页同步。（[#1138](https://github.com/songxychn/knife4j-next/issues/1138)、[#1140](https://github.com/songxychn/knife4j-next/pull/1140)）
+- 离线 Markdown 文档导出两级标题序号：基于共享导出模型 `ExportDocument` 的 `numberPath` 为分组标题（`## 1 分组名`）与接口标题（`### 1.1 接口名`）输出两级序号，与离线 Word 导出结构保持一致，同步更新目录锚点生成且保持原有 Markdown 转义与不完整诊断行为。（[#1137](https://github.com/songxychn/knife4j-next/issues/1137)、[#1139](https://github.com/songxychn/knife4j-next/pull/1139)）
+
+**工程与文档维护**
+
+- 前端源码构建工具链升级至 Bun `1.5.x`（最低 `1.5.0`），测试、格式化、Lint 与类型检查迁移至 Bun 原生工具链；直接消费 Maven 构件、Go module 或 Rust crate 无需安装 JavaScript 运行时。（[#1134](https://github.com/songxychn/knife4j-next/pull/1134)）
+
+Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 的支持范围沿用上一版。（[兼容矩阵](https://knife4jnext.com/reference/compatibility)）
+
+### 5.9.5
 
 Java `5.9.5` 与 Knife4x Go / Rust `0.12.5` 同步优化共享 OpenAPI 3 React UI 的侧边栏导航定位、选中高亮层级与多页签调试状态保留。
 
@@ -977,7 +992,7 @@ Maven 坐标：
 <dependency>
     <groupId>com.baizhukui</groupId>
     <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-    <version>5.9.5</version>
+    <version>5.10.0</version>
 </dependency>
 ```
 
