@@ -8,6 +8,7 @@ title: 版本对照
 
 | knife4j-next 版本 | Spring Boot 2.x | Spring Boot 3.x | Spring Boot 4.x | 说明 |
 | --- | --- | --- | --- | --- |
+| `5.10.0` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | OAS3 UI 深浅外观模式与 5 套主题色预设、离线 Markdown 两级标题序号及 Bun 1.5.x 构建链 |
 | `5.9.5` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | OAS3 侧边栏分组自动展开与滚动定位、三级选中高亮对比度及多页签子页签/调试态保留 |
 | `5.9.4` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | `@ApiSupport` 默认排序哨兵过滤、`x-order` 平局回退与设置覆盖、OAS 3.2 资源图键序保留 |
 | `5.9.3` | ✅ 2.7.18 | ✅ 3.4.7+ / 3.5.1+ | ✅ 4.1.3 | OAS3 React 与 OAS2 Vue3 现代浅色视觉统一、解析提示降噪与三分组示例升级 |
@@ -66,7 +67,7 @@ title: 版本对照
 | `5.0.0` | ✅ 2.7.18 | ✅ 3.4.0 ~ 3.5.0 | ❌ | 首个正式稳定版本 |
 
 > knife4j-next 从 `5.0.0` 起采用独立 [SemVer](https://semver.org/lang/zh-CN/) 版本号，与上游 knife4j 版本号无关。
-> `5.9.5` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.9.5`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.9.5`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.9.5` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.9.5`。
+> `5.10.0` 包含 Boot4 WebMVC starter、Boot4 Gateway starter、Boot4 独立聚合 starter，以及 Boot 3.5 Gateway Server Web MVC 聚合 starter；可直接使用 `com.baizhukui:knife4j-openapi3-boot4-spring-boot-starter:5.10.0`、`com.baizhukui:knife4j-gateway-boot4-spring-boot-starter:5.10.0`、`com.baizhukui:knife4j-aggregation-boot4-spring-boot-starter:5.10.0` 和 `com.baizhukui:knife4j-gateway-webmvc-spring-boot-starter:5.10.0`。
 
 ## 5.7.7 依赖更新
 
@@ -171,9 +172,13 @@ Java `5.9.4` 修复 `@ApiSupport` 未显式指定 `order` 时向 Tag 与 Operati
 
 共享 React UI（Java `5.9.5` 与 Knife4x Go / Rust `0.12.5`）在刷新、切换顶部多页签或切组时自动展开左侧祖先分组并滚动定位（支持 OAS 3.2 多级嵌套分组与 Markdown 分组），加深选中接口与所属分组标题的三级高亮对比度，并统一分组路径编码以保留多页签子页签及调试区请求/响应折叠与子页签状态。Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 支持边界保持不变。详见[发布说明](../release-notes/)。
 
+## 5.10.0 深浅外观模式、主题色与 Markdown 导出序号
+
+共享 React UI（Java `5.10.0` 与 Knife4x Go / Rust `0.13.0`）新增深浅外观模式切换（跟随系统 / 浅色 / 深色）与 5 套满足 WCAG AA 对比度的主题色预设，采用同源外部初始化脚本兼容严格 CSP 并避免首帧闪烁，全组件与 CodeMirror / Highlight.js 代码视图同步适配深色主题；离线 Markdown 文档导出新增两级标题序号（对齐 Word 导出）。前端源码构建工具链升级至 Bun `1.5.x`（最低 `1.5.0`），Java、Spring Boot、Go、Rust、浏览器及 OpenAPI 支持边界保持不变。详见[发布说明](../release-notes/)。
+
 ## 核心依赖版本
 
-以下为 `knife4j-next 5.9.5` 内部管理的依赖版本，用户一般不需要手动指定。
+以下为 `knife4j-next 5.10.0` 内部管理的依赖版本，用户一般不需要手动指定。
 
 ### Boot 2.x（非 Jakarta）线
 
@@ -226,7 +231,8 @@ Java `5.9.4` 修复 `@ApiSupport` 未显式指定 `order` 时向 Tag 与 Operati
 
 | upstream 版本 | knife4j-next 版本 | 说明 |
 | --- | --- | --- |
-| `4.5.0`（上游 Maven Central 最后发布版本） | `5.9.5` | OAS3 侧边栏分组自动展开与滚动定位、三级选中高亮对比度及多页签子页签/调试态保留 |
+| `4.5.0`（上游 Maven Central 最后发布版本） | `5.10.0` | OAS3 UI 深浅外观模式与 5 套主题色预设、离线 Markdown 两级标题序号及 Bun 1.5.x 构建链 |
+| `4.5.0` | `5.9.5` | OAS3 侧边栏分组自动展开与滚动定位、三级选中高亮对比度及多页签子页签/调试态保留 |
 | `4.5.0` | `5.9.4` | `@ApiSupport` 默认排序哨兵过滤、`x-order` 平局回退与设置覆盖、OAS 3.2 资源图键序保留 |
 | `4.5.0` | `5.9.3` | OAS3 React 与 OAS2 Vue3 现代浅色视觉统一、解析提示降噪与三分组示例升级 |
 | `4.5.0` | `5.9.2` | Boot4 依赖基线升级与传递依赖收敛；OAS 3.0 查询对象参数展开与非请求体 binary 类型展示对齐 |
