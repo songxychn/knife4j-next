@@ -4,7 +4,8 @@ import { buildExportDocument } from 'knife4j-core';
 import type { MenuOperation, MenuTag, SwaggerDoc } from '../../types/swagger';
 import { buildWordDoc } from './renderDocumentHtml';
 import { buildDocx } from './renderDocumentDocx';
-import { type OfficeDocLabels } from './offlineDocumentPresentation';
+import { buildMarkdownDoc, renderSnapshotMarkdown } from './renderDocumentMarkdown';
+import { buildDocumentSnapshot, type OfficeDocLabels } from './offlineDocumentPresentation';
 
 const labels: OfficeDocLabels = {
   language: 'en-US',
@@ -177,5 +178,33 @@ describe('office document outline', () => {
     });
 
     expect(new Set(numberIds)).toEqual(new Set([outlineNumberId]));
+  });
+
+  test('Markdown export uses the same two-level heading numbering as Word export while keeping single-operation copy unnumbered', () => {
+    const markdown = buildMarkdownDoc(doc, tags, labels);
+    const lines = markdown.split('\n');
+
+    expect(lines).toContain('# Demo API');
+    expect(lines).toContain('# 1 Users');
+    expect(lines).toContain('## 1.1 List users');
+    expect(lines).toContain('## 1.2 POST /users');
+    expect(lines).toContain('# 2 Orders');
+    expect(lines).toContain('## 2.1 List orders');
+
+    const withEmptyTag = buildMarkdownDoc(
+      doc,
+      [
+        { tag: 'Empty', operations: [] },
+        { tag: 'Users', operations: [operation('/users', 'get', 'List users')] },
+      ],
+      labels,
+    );
+    const emptyTagLines = withEmptyTag.split('\n');
+    expect(emptyTagLines).toContain('# 1 Empty');
+    expect(emptyTagLines).toContain('# 2 Users');
+    expect(emptyTagLines).toContain('## 2.1 List users');
+
+    const singleOperation = renderSnapshotMarkdown(buildDocumentSnapshot(doc, tags, labels), labels, true);
+    expect(singleOperation.split('\n')[0]).toBe('# List users');
   });
 });

@@ -2,6 +2,7 @@ import { buildExportDocument, type ExportDocumentSource, type ExportTagSource } 
 import {
   generateApiMarkdown,
   renderExportDocumentMarkdown,
+  renderExportOperationMarkdown,
   type ApiMarkdownLabels,
   type GenerateApiMarkdownOptions,
 } from '../markdownExport';
@@ -218,8 +219,8 @@ describe('shared export model Markdown rendering', () => {
 
     expect(lines).toContain('# Unified API');
     expect(lines).toContain('**Version:** 1.2.3');
-    expect(lines).toContain('# Users');
-    expect(lines).toContain('## Create user');
+    expect(lines).toContain('# 1 Users');
+    expect(lines).toContain('## 1.1 Create user');
     expect(lines).toContain('### Request Parameters');
     expect(lines).toContain('### Request Body');
     expect(lines).toContain('### Response Structure');
@@ -230,6 +231,76 @@ describe('shared export model Markdown rendering', () => {
     expect(markdown).toContain('| `data.profile.email` | string | Yes | Contact email |');
     expect(markdown).toContain('MARKDOWN_REQUEST_EXAMPLE_643');
     expect(markdown).toContain('MARKDOWN_RESPONSE_EXAMPLE_643');
+  });
+
+  test('generates multi-level heading numbers across tags, operations and empty tags while keeping single-operation output unnumbered', () => {
+    const model = buildExportDocument({ info: { title: 'Demo API', version: '1.0.0' } }, [
+      {
+        tag: 'Users',
+        operations: [
+          { method: 'get', path: '/users', operation: { summary: 'List users', responses: {} } },
+          { method: 'post', path: '/users', operation: { summary: '   ', responses: {} } },
+        ],
+      },
+      {
+        tag: 'Empty',
+        operations: [],
+      },
+      {
+        tag: 'Orders',
+        operations: [{ method: 'get', path: '/orders', operation: { summary: 'List orders', responses: {} } }],
+      },
+    ]);
+
+    const markdown = renderExportDocumentMarkdown(model);
+    const headings = markdown.split('\n').filter((line) => line.startsWith('#'));
+
+    expect(headings).toEqual([
+      '# Demo API',
+      '# 1 Users',
+      '## 1.1 List users',
+      '### Request Parameters',
+      '### Request Body',
+      '### Response Structure',
+      '## 1.2 POST /users',
+      '### Request Parameters',
+      '### Request Body',
+      '### Response Structure',
+      '# 2 Empty',
+      '# 3 Orders',
+      '## 3.1 List orders',
+      '### Request Parameters',
+      '### Request Body',
+      '### Response Structure',
+    ]);
+
+    const singleOperation = renderExportOperationMarkdown(model.tags[2].operations[0]);
+    expect(singleOperation.split('\n')[0]).toBe('# List orders');
+  });
+
+  test('omits heading number prefixes cleanly when numberPath is empty', () => {
+    const model = buildExportDocument({ info: { title: 'Unnumbered API', version: '1.0.0' } }, [
+      {
+        tag: 'Users',
+        operations: [{ method: 'get', path: '/users', operation: { summary: 'List users', responses: {} } }],
+      },
+    ]);
+    const unnumbered = {
+      ...model,
+      tags: model.tags.map((tag) => ({
+        ...tag,
+        numberPath: [],
+        operations: tag.operations.map((operation) => ({
+          ...operation,
+          numberPath: [],
+        })),
+      })),
+    };
+
+    const lines = renderExportDocumentMarkdown(unnumbered).split('\n');
+    expect(lines).toContain('# Unnumbered API');
+    expect(lines).toContain('# Users');
+    expect(lines).toContain('## List users');
   });
 
   test('renders additive OAS 3.2 notes without changing 3.0/3.1 operations that omit them', () => {

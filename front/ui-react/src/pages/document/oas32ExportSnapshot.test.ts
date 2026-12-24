@@ -321,6 +321,8 @@ describe('OAS 3.2 offline export snapshot', () => {
       expectRenderedSemantics(output);
     }
     expect(html).not.toMatch(/<(script|link|img|iframe)[^>]+\s(src|href)=["']https?:/i);
+    expect(markdown).toContain('# 1 Events');
+    expect(markdown).toContain('## 1.1 Query events');
     expect(markdown).toContain('**QUERY** `/events`');
     expect(markdown).toContain('**Copy** `/events`');
     expect(globalFetch).not.toHaveBeenCalled();
