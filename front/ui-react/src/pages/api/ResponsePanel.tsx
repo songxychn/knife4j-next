@@ -178,8 +178,9 @@ function diagnosticStatusAttr(
 }
 
 const preStyle: React.CSSProperties = {
-  background: '#f8fafc',
-  border: '1px solid #e2e8f0',
+  background: 'var(--k4j-bg-subtle)',
+  border: '1px solid var(--k4j-border)',
+  color: 'var(--k4j-text-primary)',
   padding: 12,
   borderRadius: 8,
   fontSize: 12.5,
@@ -192,8 +193,8 @@ const preStyle: React.CSSProperties = {
 };
 
 const streamLogBaseStyle: React.CSSProperties = {
-  background: '#f8fafc',
-  border: '1px solid #e2e8f0',
+  background: 'var(--k4j-bg-subtle)',
+  border: '1px solid var(--k4j-border)',
   borderRadius: 8,
   padding: '6px 12px',
   maxHeight: DEBUG_PANEL_DEFAULT_MAX_HEIGHT,
@@ -201,7 +202,7 @@ const streamLogBaseStyle: React.CSSProperties = {
   fontFamily: 'var(--k4j-font-mono)',
   fontSize: 12.5,
   lineHeight: 1.65,
-  color: '#0f172a',
+  color: 'var(--k4j-text-primary)',
   boxSizing: 'border-box',
 };
 
@@ -418,7 +419,7 @@ export default function ResponsePanel({
               }
             >
               {sequentialStream.items.length === 0 ? (
-                <span style={{ color: '#64748b' }}>{t('apiDebug.sequential.waiting')}</span>
+                <span style={{ color: 'var(--k4j-text-tertiary)' }}>{t('apiDebug.sequential.waiting')}</span>
               ) : (
                 sequentialStream.items.map((item, idx) => (
                   <div
@@ -430,13 +431,14 @@ export default function ResponsePanel({
                       gridTemplateColumns: '44px 96px 140px minmax(0, 1fr) 28px',
                       columnGap: 12,
                       alignItems: 'center',
-                      borderBottom: idx < sequentialStream.items.length - 1 ? '1px solid #eef2f6' : 'none',
+                      borderBottom:
+                        idx < sequentialStream.items.length - 1 ? '1px solid var(--k4j-border-subtle)' : 'none',
                       padding: '5px 2px',
                     }}
                   >
                     <span
                       style={{
-                        color: '#64748b',
+                        color: 'var(--k4j-text-tertiary)',
                         fontWeight: 600,
                         fontVariantNumeric: 'tabular-nums',
                         textAlign: 'right',
@@ -445,13 +447,19 @@ export default function ResponsePanel({
                     >
                       #{item.index + 1}
                     </span>
-                    <span style={{ color: '#64748b', fontVariantNumeric: 'tabular-nums', userSelect: 'none' }}>
+                    <span
+                      style={{
+                        color: 'var(--k4j-text-tertiary)',
+                        fontVariantNumeric: 'tabular-nums',
+                        userSelect: 'none',
+                      }}
+                    >
                       {formatSseEventTime(item.timestamp)}
                     </span>
                     <Tag color={sequentialSchemaColor(item.itemSchema)} style={{ marginInlineEnd: 0 }}>
                       {t(sequentialItemSchemaLabel(item.itemSchema))}
                     </Tag>
-                    <span style={{ color: '#0f172a', wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
+                    <span style={{ color: 'var(--k4j-text-primary)', wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}>
                       {item.preview}
                     </span>
                     <Tooltip title={t('apiDebug.sequential.copyItem', { index: item.index + 1 })}>
@@ -460,7 +468,7 @@ export default function ResponsePanel({
                         icon={<CopyOutlined />}
                         onClick={() => handleCopySequentialItem(item.preview)}
                         size="small"
-                        style={{ color: '#64748b', height: 24, padding: 0, width: 24 }}
+                        style={{ color: 'var(--k4j-text-tertiary)', height: 24, padding: 0, width: 24 }}
                         type="text"
                       />
                     </Tooltip>
@@ -504,7 +512,7 @@ export default function ResponsePanel({
               }
             >
               {sseEvents.length === 0 ? (
-                <span style={{ color: '#64748b' }}>{t('apiDebug.sse.waiting')}</span>
+                <span style={{ color: 'var(--k4j-text-tertiary)' }}>{t('apiDebug.sse.waiting')}</span>
               ) : (
                 sseEvents.map((ev, i) => (
                   <div
@@ -514,13 +522,13 @@ export default function ResponsePanel({
                       gridTemplateColumns: '44px 96px minmax(0, 1fr) 28px',
                       columnGap: 12,
                       alignItems: 'center',
-                      borderBottom: i < sseEvents.length - 1 ? '1px solid #eef2f6' : 'none',
+                      borderBottom: i < sseEvents.length - 1 ? '1px solid var(--k4j-border-subtle)' : 'none',
                       padding: '5px 2px',
                     }}
                   >
                     <span
                       style={{
-                        color: '#64748b',
+                        color: 'var(--k4j-text-tertiary)',
                         fontWeight: 600,
                         fontVariantNumeric: 'tabular-nums',
                         textAlign: 'right',
@@ -529,17 +537,23 @@ export default function ResponsePanel({
                     >
                       #{i + 1}
                     </span>
-                    <span style={{ color: '#64748b', fontVariantNumeric: 'tabular-nums', userSelect: 'none' }}>
+                    <span
+                      style={{
+                        color: 'var(--k4j-text-tertiary)',
+                        fontVariantNumeric: 'tabular-nums',
+                        userSelect: 'none',
+                      }}
+                    >
                       {formatSseEventTime(ev.timestamp)}
                     </span>
-                    <span style={{ color: '#0f172a', wordBreak: 'break-all' }}>{ev.data}</span>
+                    <span style={{ color: 'var(--k4j-text-primary)', wordBreak: 'break-all' }}>{ev.data}</span>
                     <Tooltip title={t('apiDebug.sse.copyEvent', { index: i + 1 })}>
                       <Button
                         aria-label={t('apiDebug.sse.copyEvent', { index: i + 1 })}
                         icon={<CopyOutlined />}
                         onClick={() => handleCopySseEvent(ev)}
                         size="small"
-                        style={{ color: '#64748b', height: 24, padding: 0, width: 24 }}
+                        style={{ color: 'var(--k4j-text-tertiary)', height: 24, padding: 0, width: 24 }}
                         type="text"
                       />
                     </Tooltip>
@@ -564,7 +578,7 @@ export default function ResponsePanel({
           >
             <Space wrap style={{ flex: '1 1 auto', minWidth: 0 }}>
               <Text strong>{t('apiDebug.response.status')}</Text>
-              <Tag color={statusColor(response.status)} style={{ color: '#434343' }}>
+              <Tag color={statusColor(response.status)}>
                 {response.status} {response.statusText}
               </Tag>
               <Tag color={METHOD_COLORS[response.method] ?? 'default'}>{response.method}</Tag>
@@ -726,14 +740,14 @@ function DiagnosticStatusToggle({
       style={
         isWarning
           ? {
-              color: '#ad6800',
-              borderColor: '#ffe58f',
-              background: '#fffbe6',
+              color: 'var(--k4j-badge-warning-text)',
+              borderColor: 'var(--k4j-badge-warning-border)',
+              background: 'var(--k4j-badge-warning-bg)',
             }
           : {
-              color: '#0958d9',
-              borderColor: '#91caff',
-              background: '#e6f4ff',
+              color: 'var(--k4j-badge-info-text)',
+              borderColor: 'var(--k4j-badge-info-border)',
+              background: 'var(--k4j-badge-info-bg)',
             }
       }
     >
@@ -890,7 +904,7 @@ function ContentTab({
         <img
           src={response.objectUrl}
           alt="response"
-          style={{ maxWidth: '100%', borderRadius: 4, border: '1px solid #e8e8e8' }}
+          style={{ maxWidth: '100%', borderRadius: 4, border: '1px solid var(--k4j-border)' }}
         />
       </div>
     );

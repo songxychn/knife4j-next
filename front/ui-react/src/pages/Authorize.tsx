@@ -713,7 +713,12 @@ function OAuth2FlowForm({
         )}
         {/* Authorization URL info for popup flows */}
         {isPopupFlow && flow.authorizationUrl && (
-          <Input value={flow.authorizationUrl} readOnly addonBefore="Authorization URL" style={{ color: '#888' }} />
+          <Input
+            value={flow.authorizationUrl}
+            readOnly
+            addonBefore="Authorization URL"
+            style={{ color: 'var(--k4j-text-tertiary)' }}
+          />
         )}
         {isPassword && (
           <>

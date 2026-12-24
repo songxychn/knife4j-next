@@ -152,6 +152,8 @@ const jaJP = {
   'header.lang.zh': '中',
   'header.lang.en': 'EN',
   'header.lang.ja': '日',
+  'header.theme.switchToDark': 'ダークテーマに切り替え',
+  'header.theme.switchToLight': 'ライトテーマに切り替え',
   'common.value.show': '値を表示',
   'common.value.hide': '値を隠す',
 
@@ -1118,6 +1120,18 @@ const jaJP = {
 
   // Settings page
   'settings.tip': '個人設定を有効にした後、API タブは一度閉じてから開き直すか、ページを更新してください',
+  'settings.themeMode': '外観モード',
+  'settings.themeMode.desc': '既定では OS の配色設定に従います。ライトまたはダークに手動で固定でき、即時に反映されます',
+  'settings.themeMode.system': 'システム（現在：{{current}}）',
+  'settings.themeMode.light': 'ライト',
+  'settings.themeMode.dark': 'ダーク',
+  'settings.themeColor': 'テーマカラー',
+  'settings.themeColor.desc': 'ライト・ダークモード双方に合わせてアクセント色とサイドバー選択色を調整します',
+  'settings.themeColor.blue': 'ブルー',
+  'settings.themeColor.teal': 'ティール',
+  'settings.themeColor.green': 'エメラルド',
+  'settings.themeColor.purple': 'バイオレット',
+  'settings.themeColor.orange': 'アンバー',
   'settings.enableRequestCache':
     'リクエストパラメータのキャッシュを有効化（デバッグ画面で前回入力したパラメータ値を自動保存）',
   'settings.enableRequestHistory':

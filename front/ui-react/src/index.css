@@ -1,27 +1,4 @@
-:root {
-  --k4j-font-sans:
-    -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI',
-    Roboto, sans-serif;
-  --k4j-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --k4j-bg-canvas: #f8fafc;
-  --k4j-bg-sider: #f8fafc;
-  --k4j-bg-surface: #ffffff;
-  --k4j-bg-subtle: #f8fafc;
-  --k4j-bg-muted: #f1f5f9;
-  --k4j-border: #e2e8f0;
-  --k4j-border-subtle: #eef2f6;
-  --k4j-text-primary: #0f172a;
-  --k4j-text-secondary: #475569;
-  --k4j-text-tertiary: #64748b;
-  --k4j-primary: #2563eb;
-  --k4j-primary-hover: #1d4ed8;
-  --k4j-primary-soft: #eff6ff;
-  --k4j-radius-sm: 6px;
-  --k4j-radius-md: 8px;
-  --k4j-radius-lg: 12px;
-  --k4j-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --k4j-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-}
+@import './theme/themeTokens.css';
 
 body {
   margin: 0;
@@ -51,10 +28,10 @@ pre,
 .knife4j-home-hero code,
 .knife4j-home-hero .ant-typography code {
   padding: 2px 7px;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
+  background: var(--k4j-hero-code-bg);
+  border: 1px solid var(--k4j-hero-code-border);
   border-radius: 5px;
-  color: #0f172a;
+  color: var(--k4j-text-primary);
 }
 
 /* Unified HTTP Method Badge */
@@ -200,9 +177,9 @@ pre,
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
-  color: var(--k4j-primary);
+  color: var(--k4j-primary-text);
   background: var(--k4j-primary-soft);
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--k4j-primary-soft-border);
   border-radius: 999px;
 }
 
@@ -236,28 +213,28 @@ pre,
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
-  color: #1e3a8a;
+  color: var(--k4j-sidebar-selected-text);
   font-weight: 700;
-  background-color: #dbeafe;
-  box-shadow: inset 0 0 0 1px #93c5fd;
+  background-color: var(--k4j-sidebar-submenu-selected-bg);
+  box-shadow: inset 0 0 0 1px var(--k4j-sidebar-submenu-selected-border);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
-  color: #172554;
-  background-color: #cde2fe;
+  color: var(--k4j-sidebar-selected-hover-text);
+  background-color: var(--k4j-sidebar-submenu-selected-hover-bg);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected {
   position: relative;
   font-weight: 600;
-  background-color: #bfdbfe;
-  color: #1e3a8a;
-  box-shadow: inset 0 0 0 1px #60a5fa;
+  background-color: var(--k4j-sidebar-selected-bg);
+  color: var(--k4j-sidebar-selected-text);
+  box-shadow: inset 0 0 0 1px var(--k4j-sidebar-selected-border);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected:hover {
-  background-color: #b1d4fd;
-  color: #172554;
+  background-color: var(--k4j-sidebar-selected-hover-bg);
+  color: var(--k4j-sidebar-selected-hover-text);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected::before {
@@ -267,12 +244,12 @@ pre,
   inset-inline-start: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background-color: #1d4ed8;
+  background-color: var(--k4j-sidebar-selected-indicator);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-item-selected .knife4j-sidebar-count-pill {
-  color: #1e3a8a;
-  background: #93c5fd;
+  color: var(--k4j-sidebar-selected-text);
+  background: var(--k4j-sidebar-selected-pill-bg);
 }
 
 .knife4j-sidebar-menu.ant-menu-light .ant-menu-sub.ant-menu-inline {
@@ -296,7 +273,7 @@ pre,
   font-size: 11px;
   font-weight: 600;
   color: var(--k4j-text-secondary);
-  background: #e2e8f0;
+  background: var(--k4j-sidebar-count-bg);
   border-radius: 999px;
 }
 
@@ -336,7 +313,7 @@ pre,
 
 .knife4j-workspace-tabs.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab:hover {
   color: var(--k4j-text-primary);
-  background: rgba(226, 232, 240, 0.45);
+  background: var(--k4j-tab-hover-bg);
 }
 
 .knife4j-workspace-tabs.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
@@ -510,7 +487,7 @@ pre,
 }
 
 .knife4j-operation-tabs.ant-tabs-top > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: var(--k4j-primary);
+  color: var(--k4j-primary-text);
   font-weight: 600;
 }
 
@@ -798,13 +775,13 @@ pre,
   .knife4j-sidebar-menu.ant-menu-inline
     > .knife4j-sidebar-api-tag.ant-menu-submenu-open.ant-menu-submenu-selected
     > .ant-menu-submenu-title {
-    background: #dbeafe;
+    background: var(--k4j-sidebar-submenu-selected-bg);
   }
 
   .knife4j-sidebar-menu.ant-menu-inline
     > .knife4j-sidebar-api-tag.ant-menu-submenu-open.ant-menu-submenu-selected
     > .ant-menu-submenu-title:hover {
-    background: #cde2fe;
+    background: var(--k4j-sidebar-submenu-selected-hover-bg);
   }
 
   .knife4j-main-layout.ant-layout {

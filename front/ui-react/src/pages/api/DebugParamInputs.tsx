@@ -377,7 +377,7 @@ export function ParamNameCell({ param }: { param: DebugParam }) {
         code
         style={{
           textDecoration: deprecated ? 'line-through' : undefined,
-          color: deprecated ? '#8c8c8c' : undefined,
+          color: deprecated ? 'var(--k4j-text-tertiary)' : undefined,
         }}
       >
         {param.name}

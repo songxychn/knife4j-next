@@ -1,4 +1,5 @@
-import { Alert, Button, Checkbox, Divider, Input, message, Modal, Select, Space, Typography } from 'antd';
+import { CheckOutlined } from '@ant-design/icons';
+import { Alert, Button, Checkbox, Divider, Input, message, Modal, Radio, Select, Space, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useSettings } from '../../context/SettingsContext';
 import {
@@ -7,6 +8,9 @@ import {
   type Knife4jStorageArea,
   type Knife4jStorageCleanupScope,
 } from '../../storage/knife4jStorage';
+import { THEME_COLOR_PRESETS } from '../../theme/themeConfig';
+import { useSystemDarkScheme } from '../../theme/useSystemDarkScheme';
+import { DEFAULT_SETTINGS, THEME_COLORS, type ThemeColor, type ThemeMode } from '../../types/settings';
 
 const { Text } = Typography;
 
@@ -41,6 +45,11 @@ const STORAGE_AREA_LABEL_KEYS: Record<Knife4jStorageArea, string> = {
 export default function Settings() {
   const { t } = useTranslation();
   const { settings, setSetting, persistenceFailed } = useSettings();
+  const systemPrefersDark = useSystemDarkScheme();
+  const [modal, modalContextHolder] = Modal.useModal();
+  const themeMode = settings.themeMode ?? DEFAULT_SETTINGS.themeMode;
+  const themeColor = settings.themeColor ?? DEFAULT_SETTINGS.themeColor;
+  const currentSystemLabel = t(systemPrefersDark ? 'settings.themeMode.dark' : 'settings.themeMode.light');
 
   const handleEnableHost = (checked: boolean) => {
     if (checked && !settings.enableHostText.trim()) {
@@ -55,7 +64,7 @@ export default function Settings() {
     result: Awaited<ReturnType<typeof clearKnife4jStorage>>,
   ) => {
     const failedAreas = Array.from(new Set(result.failures.map((failure) => failure.area)));
-    Modal.error({
+    modal.error({
       title: t('settings.localData.result.incompleteTitle'),
       content: (
         <Space orientation="vertical" size={8}>
@@ -88,7 +97,7 @@ export default function Settings() {
 
   const confirmLocalDataCleanup = (scope: Knife4jStorageCleanupScope) => {
     const categoryKeys = scope === 'request-cache' ? REQUEST_CACHE_CATEGORY_KEYS : ALL_LOCAL_DATA_CATEGORY_KEYS;
-    Modal.confirm({
+    modal.confirm({
       title: t(
         scope === 'request-cache' ? 'settings.localData.confirm.requestTitle' : 'settings.localData.confirm.allTitle',
       ),
@@ -120,10 +129,74 @@ export default function Settings() {
 
   return (
     <div id="knife4j-settings-page" style={{ maxWidth: 720, margin: '16px auto', padding: '0 16px' }}>
+      {modalContextHolder}
       {persistenceFailed && (
         <Alert type="warning" showIcon title={t('storage.persistenceFailed')} style={{ marginBottom: 16 }} />
       )}
       <Alert title={t('settings.tip')} type="info" showIcon style={{ marginBottom: 16 }} />
+
+      {/* 外观模式 */}
+      <div style={{ padding: '10px 0' }}>
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Text strong>{t('settings.themeMode')}</Text>
+          <Radio.Group
+            aria-label={t('settings.themeMode')}
+            optionType="button"
+            buttonStyle="solid"
+            value={themeMode}
+            onChange={(e) => setSetting('themeMode', e.target.value as ThemeMode)}
+            options={[
+              {
+                value: 'system',
+                label: t('settings.themeMode.system', { current: currentSystemLabel }),
+              },
+              { value: 'light', label: t('settings.themeMode.light') },
+              { value: 'dark', label: t('settings.themeMode.dark') },
+            ]}
+          />
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t('settings.themeMode.desc')}
+          </Text>
+        </Space>
+      </div>
+      <Divider style={{ margin: '4px 0' }} />
+
+      {/* 主题色 */}
+      <div style={{ padding: '10px 0' }}>
+        <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+          <Text strong>{t('settings.themeColor')}</Text>
+          <div className="knife4j-theme-color-grid" role="radiogroup" aria-label={t('settings.themeColor')}>
+            {THEME_COLORS.map((colorKey: ThemeColor) => {
+              const preset = THEME_COLOR_PRESETS[colorKey];
+              const selected = themeColor === colorKey;
+              return (
+                <label key={colorKey} data-checked={selected ? 'true' : 'false'} className="knife4j-theme-color-option">
+                  <input
+                    type="radio"
+                    name="knife4j-theme-color"
+                    value={colorKey}
+                    checked={selected}
+                    className="knife4j-theme-color-input"
+                    onChange={() => setSetting('themeColor', colorKey)}
+                  />
+                  <span
+                    className="knife4j-theme-color-dot"
+                    style={{ backgroundColor: preset.swatch }}
+                    aria-hidden="true"
+                  >
+                    {selected && <CheckOutlined />}
+                  </span>
+                  <span>{t(`settings.themeColor.${colorKey}`)}</span>
+                </label>
+              );
+            })}
+          </div>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {t('settings.themeColor.desc')}
+          </Text>
+        </Space>
+      </div>
+      <Divider style={{ margin: '4px 0' }} />
 
       {/* 请求参数缓存 */}
       <div style={{ height: 50, lineHeight: '50px' }}>

@@ -281,7 +281,7 @@ export function DebugResponseExtractionPanel({
           </Tag>
           {rule.masked && (
             <Tooltip title={t('apiDebug.extract.masked')}>
-              <LockOutlined style={{ color: '#8c8c8c', fontSize: 12 }} />
+              <LockOutlined style={{ color: 'var(--k4j-text-tertiary)', fontSize: 12 }} />
             </Tooltip>
           )}
         </Space>

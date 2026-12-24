@@ -131,6 +131,8 @@ const zhCN = {
   'header.lang.zh': '中',
   'header.lang.en': 'EN',
   'header.lang.ja': '日',
+  'header.theme.switchToDark': '切换为深色主题',
+  'header.theme.switchToLight': '切换为浅色主题',
   'common.value.show': '显示真实值',
   'common.value.hide': '隐藏真实值',
 
@@ -1023,6 +1025,18 @@ const zhCN = {
 
   // Settings page
   'settings.tip': '启用个性化配置后，接口 Tab 标签需关闭后重新打开或者刷新当前页面',
+  'settings.themeMode': '外观模式',
+  'settings.themeMode.desc': '默认跟随系统深浅色设置；也可手动固定为浅色或深色模式，立即生效',
+  'settings.themeMode.system': '跟随系统（当前{{current}}）',
+  'settings.themeMode.light': '浅色',
+  'settings.themeMode.dark': '深色',
+  'settings.themeColor': '主题色',
+  'settings.themeColor.desc': '切换主强调色与侧栏选中高亮，适配浅色与深色模式',
+  'settings.themeColor.blue': '默认蓝',
+  'settings.themeColor.teal': '青碧',
+  'settings.themeColor.green': '翡翠绿',
+  'settings.themeColor.purple': '极客紫',
+  'settings.themeColor.orange': '琥珀橙',
   'settings.enableRequestCache': '开启请求参数缓存（Debug 调试栏自动缓存上次填写的参数值）',
   'settings.enableRequestHistory': '开启请求历史（Debug 调试栏按接口记录最近请求，可应用到表单）',
   'settings.enableAfterScript': '开启响应后变量提取（Debug 调试栏按规则从 2xx 响应提取全局参数，不执行任意 JS）',

@@ -2854,8 +2854,8 @@ export default function ApiDebug() {
                 justifyContent: 'space-between',
                 gap: 8,
                 padding: '6px 12px',
-                background: '#fafafa',
-                border: '1px solid #f0f0f0',
+                background: 'var(--k4j-bg-subtle)',
+                border: '1px solid var(--k4j-border)',
                 borderRadius: 6,
               }}
             >

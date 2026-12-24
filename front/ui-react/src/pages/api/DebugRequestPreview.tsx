@@ -338,7 +338,9 @@ export function PreviewTabPanel({ result, onCopyText, onDownloadMultipartBody }:
 }
 
 const previewBoxStyle: React.CSSProperties = {
-  background: '#f6f8fa',
+  background: 'var(--k4j-code-bg)',
+  color: 'var(--k4j-code-text)',
+  border: '1px solid var(--k4j-border)',
   padding: 12,
   borderRadius: 4,
   fontSize: 13,

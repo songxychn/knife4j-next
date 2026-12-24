@@ -12,7 +12,6 @@ hljs.registerLanguage('json', json);
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('typescript', typescript);
 hljs.registerLanguage('xml', xml);
-import 'highlight.js/styles/github.css';
 import JsonViewer from '../../components/JsonViewer';
 import { prepareJsonDocument } from '../../utils/jsonFolding';
 
@@ -82,8 +81,8 @@ export default function CodeBlock({
             overflowY: 'auto',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-all',
-            background: '#f6f8fa',
-            color: '#24292e',
+            background: 'var(--k4j-code-bg)',
+            color: 'var(--k4j-code-text)',
             boxSizing: 'border-box',
           }}
         >

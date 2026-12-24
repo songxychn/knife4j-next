@@ -2,6 +2,14 @@ export const SUPPORTED_LANGS = ['zh-CN', 'en-US', 'ja-JP'] as const;
 
 export type SupportedLang = (typeof SUPPORTED_LANGS)[number];
 
+export const THEME_MODES = ['system', 'light', 'dark'] as const;
+
+export type ThemeMode = (typeof THEME_MODES)[number];
+
+export const THEME_COLORS = ['blue', 'teal', 'green', 'purple', 'orange'] as const;
+
+export type ThemeColor = (typeof THEME_COLORS)[number];
+
 export type TagsSorterOverride = 'auto' | 'alpha' | 'preserve';
 
 export type OperationsSorterOverride = 'auto' | 'alpha' | 'method' | 'preserve';
@@ -9,6 +17,10 @@ export type OperationsSorterOverride = 'auto' | 'alpha' | 'method' | 'preserve';
 export interface AppSettings {
   /** Backend-provided or user-selected UI language. Undefined keeps i18next detection. */
   language?: SupportedLang;
+  /** Color scheme preference: follow system, light, or dark. */
+  themeMode: ThemeMode;
+  /** Curated accent color preset for light and dark themes. */
+  themeColor: ThemeColor;
   /** Whether the sidebar search box is shown. */
   enableSearch: boolean;
   /** Whether the debug tab is shown. This is a UI toggle, not a security boundary. */
@@ -68,6 +80,8 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  themeMode: 'system',
+  themeColor: 'blue',
   enableSearch: true,
   enableDebug: true,
   enableOpenApi: true,

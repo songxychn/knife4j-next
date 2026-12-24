@@ -2,7 +2,6 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { ApiOutlined, BugOutlined, CodeOutlined, FileTextOutlined } from '@ant-design/icons';
 import Tabs from '../../components/AccessibleTabs';
-import { ConfigProvider } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useGroup } from '../../context/GroupContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -54,11 +53,6 @@ interface OperationModeLayoutProps {
   activeKey: OperationModeKey;
   children: ReactNode;
 }
-
-const DEBUG_CONTENT_THEME = {
-  token: { colorTextDescription: '#475569' },
-  components: { Button: { colorPrimary: '#2563eb', colorPrimaryHover: '#1d4ed8', colorPrimaryActive: '#1e40af' } },
-};
 
 const OPERATION_MODES: Array<{ key: OperationModeKey; labelKey: string; icon: ReactNode }> = [
   { key: 'doc', labelKey: 'operation.tab.doc', icon: <FileTextOutlined /> },
@@ -117,11 +111,7 @@ export function OperationModeLayout({ activeKey, children }: OperationModeLayout
             <div
               className={`knife4j-operation-content${activeKey === 'openapi' || activeKey === 'script' ? ' knife4j-operation-content-code' : ''}`}
             >
-              {activeKey === 'debug' ? (
-                <ConfigProvider theme={DEBUG_CONTENT_THEME}>{children}</ConfigProvider>
-              ) : (
-                children
-              )}
+              {children}
             </div>
           ) : null,
       }))}

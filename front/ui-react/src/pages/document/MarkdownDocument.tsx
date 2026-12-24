@@ -23,7 +23,7 @@ const MarkdownDocument: React.FC = () => {
     // page load/refresh. Surface a neutral loading state instead; switch to
     // the "not found" copy only once loading has completed.
     const emptyCopy = loading ? t('markdownDocLoading') : t('markdownDocNotFound');
-    return <div style={{ padding: 24, color: '#999', textAlign: 'center' }}>{emptyCopy}</div>;
+    return <div style={{ padding: 24, color: 'var(--k4j-text-tertiary)', textAlign: 'center' }}>{emptyCopy}</div>;
   }
 
   return (

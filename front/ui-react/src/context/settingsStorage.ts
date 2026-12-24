@@ -1,5 +1,6 @@
 import { isRecord } from 'knife4j-core';
 import { DEFAULT_LANGUAGE, normalizeSupportedLanguage } from '../locales/language';
+import { normalizeThemeColor, normalizeThemeMode } from '../theme/themeConfig';
 import { DEFAULT_SETTINGS, type AppSettings } from '../types/settings';
 
 export const SETTINGS_STORAGE_VERSION = 2;
@@ -20,6 +21,21 @@ function sanitizeOverrides(value: unknown): SettingsOverrides {
   } else {
     delete overrides.language;
   }
+
+  const themeMode = normalizeThemeMode(value.themeMode);
+  if (themeMode && themeMode !== DEFAULT_SETTINGS.themeMode) {
+    overrides.themeMode = themeMode;
+  } else {
+    delete overrides.themeMode;
+  }
+
+  const themeColor = normalizeThemeColor(value.themeColor);
+  if (themeColor && themeColor !== DEFAULT_SETTINGS.themeColor) {
+    overrides.themeColor = themeColor;
+  } else {
+    delete overrides.themeColor;
+  }
+
   return overrides;
 }
 

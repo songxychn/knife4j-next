@@ -93,8 +93,7 @@ export default function Home() {
   const tagTotalOps = stats.topTags.reduce((sum, it) => sum + it.count, 0);
   const maxTagCount = stats.topTags[0]?.count ?? 0;
 
-  const heroBg =
-    'radial-gradient(circle at 96% 12%, rgba(37, 99, 235, 0.10), transparent 42%), linear-gradient(135deg, #ffffff 0%, #f8fafc 52%, #eff6ff 100%)';
+  const heroBg = 'var(--k4j-hero-bg)';
   const heroSummary = typeof info.summary === 'string' && info.summary.trim().length > 0 ? info.summary : undefined;
   const heroDescription =
     typeof info.description === 'string' && info.description.trim().length > 0 && info.description !== heroSummary
@@ -172,7 +171,7 @@ export default function Home() {
     <Card
       hoverable
       size="small"
-      style={{ boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)' }}
+      style={{ boxShadow: 'var(--k4j-shadow-xs)' }}
       styles={{ body: { padding: '16px 18px', minHeight: 86 } }}
     >
       <div className="knife4j-home-stat-content">
@@ -285,10 +284,10 @@ export default function Home() {
           borderRadius: 12,
           color: token.colorText,
           background: heroBg,
-          border: '1px solid #dbeafe',
+          border: '1px solid var(--k4j-hero-border)',
           overflow: 'hidden',
           marginBottom: 16,
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+          boxShadow: 'var(--k4j-shadow-sm)',
         }}
       >
         <img
@@ -308,9 +307,9 @@ export default function Home() {
         <Space size={8} wrap style={{ marginBottom: 10 }}>
           <Tag
             style={{
-              color: '#1d4ed8',
-              background: '#eff6ff',
-              border: '1px solid #bfdbfe',
+              color: 'var(--k4j-primary-text)',
+              background: 'var(--k4j-primary-soft)',
+              border: '1px solid var(--k4j-primary-soft-border)',
               borderRadius: 999,
               padding: '1px 10px',
               fontWeight: 600,
@@ -321,9 +320,9 @@ export default function Home() {
           </Tag>
           <Tag
             style={{
-              color: '#334155',
-              background: '#ffffff',
-              border: '1px solid #cbd5e1',
+              color: 'var(--k4j-hero-version-text)',
+              background: 'var(--k4j-hero-code-bg)',
+              border: '1px solid var(--k4j-hero-code-border)',
               borderRadius: 999,
               padding: '1px 10px',
               fontFamily: 'var(--k4j-font-mono)',
@@ -336,9 +335,9 @@ export default function Home() {
           {stats.deprecatedCount > 0 && (
             <Tag
               style={{
-                color: '#b45309',
-                background: '#fffbeb',
-                border: '1px solid #fde68a',
+                color: 'var(--k4j-badge-warning-text)',
+                background: 'var(--k4j-badge-warning-bg)',
+                border: '1px solid var(--k4j-badge-warning-border)',
                 borderRadius: 999,
                 padding: '1px 10px',
                 fontWeight: 600,
@@ -352,7 +351,7 @@ export default function Home() {
         <Title
           level={1}
           style={{
-            color: '#0f172a',
+            color: 'var(--k4j-text-primary)',
             margin: 0,
             fontSize: 24,
             fontWeight: 700,
@@ -365,7 +364,7 @@ export default function Home() {
         {heroSummary && (
           <Paragraph
             style={{
-              color: '#334155',
+              color: 'var(--k4j-text-secondary)',
               marginTop: 8,
               marginBottom: 0,
               maxWidth: 900,
@@ -378,7 +377,7 @@ export default function Home() {
         {heroDescription && (
           <Paragraph
             style={{
-              color: '#475569',
+              color: 'var(--k4j-text-secondary)',
               marginTop: heroSummary ? 6 : 8,
               marginBottom: 0,
               maxWidth: 900,
@@ -427,7 +426,7 @@ export default function Home() {
                           padding: '10px 12px',
                           border: `1px solid ${token.colorBorderSecondary}`,
                           borderRadius: 8,
-                          background: '#f8fafc',
+                          background: 'var(--k4j-bg-subtle)',
                         }}
                       >
                         <div

@@ -7,6 +7,8 @@ import { del as deleteIndexedDbKey, keys as listIndexedDbKeys } from 'idb-keyval
 export const KNIFE4J_STORAGE_KEYS = {
   settings: 'Knife4jGlobalSettings',
   language: 'knife4j-lang',
+  colorScheme: 'knife4j-next:color-scheme',
+  themeColor: 'knife4j-next:theme-color',
   legacyGlobalParams: 'knife4j_global_params',
   legacyAuth: 'knife4j_auth',
   legacyAuthMigrated: 'knife4j_auth_migrated',
@@ -47,6 +49,8 @@ export const KNIFE4J_STORAGE_REGISTRY = {
     { match: 'prefix', value: KNIFE4J_STORAGE_PREFIXES.resourceGrants, scope: 'all-local-data' },
     { match: 'exact', value: KNIFE4J_STORAGE_KEYS.settings, scope: 'all-local-data' },
     { match: 'exact', value: KNIFE4J_STORAGE_KEYS.language, scope: 'all-local-data' },
+    { match: 'exact', value: KNIFE4J_STORAGE_KEYS.colorScheme, scope: 'all-local-data' },
+    { match: 'exact', value: KNIFE4J_STORAGE_KEYS.themeColor, scope: 'all-local-data' },
     { match: 'exact', value: KNIFE4J_STORAGE_KEYS.debugPanelLayout, scope: 'all-local-data' },
     { match: 'exact', value: KNIFE4J_STORAGE_KEYS.legacyGlobalParams, scope: 'all-local-data' },
     { match: 'exact', value: KNIFE4J_STORAGE_KEYS.legacyAuth, scope: 'all-local-data' },
