@@ -472,6 +472,12 @@ describe('offline document cross-format contract', () => {
       '<w:rFonts w:ascii="Courier New" w:cs="Courier New" w:eastAsia="Courier New" w:hAnsi="Courier New"/>',
     );
     expect(outputs.DOCX).toContain('<w:br/>');
+    expect(outputs.Markdown).toContain('# 1 People');
+    expect(outputs.Markdown).toContain('## 1.1 Find a person');
+    expect(outputs.Markdown).toContain('## 1.2 Create a person');
+    expect(outputs.Markdown).toContain('# 2 Audit');
+    expect(outputs.Markdown).toContain('## 2.1 Read an audit entry');
+    expect(outputs.Markdown).toContain('## 2.2 Delete an audit entry');
     expect(outputs.Markdown).toContain(
       '**Content-Type:** `application/json` · **Type:** `CreatePerson` · **Required:** Yes',
     );

@@ -185,6 +185,7 @@ export interface RenderExportDocumentMarkdownOptions {
 
 interface InternalRenderExportOperationMarkdownOptions extends RenderExportOperationMarkdownOptions {
   legacySingleOperation?: boolean;
+  includeNumbering?: boolean;
 }
 
 function resolveLabels(labels: Partial<ApiMarkdownLabels> | undefined): ResolvedApiMarkdownLabels {
@@ -197,6 +198,15 @@ function resolveLabels(labels: Partial<ApiMarkdownLabels> | undefined): Resolved
 
 function heading(level: number, title: string): string {
   return `${'#'.repeat(Math.max(1, Math.min(6, level)))} ${title}`;
+}
+
+function formatOutlineNumber(numberPath: readonly number[] | undefined): string {
+  return numberPath?.length ? numberPath.join('.') : '';
+}
+
+function formatNumberedHeadingTitle(title: string, numberPath: readonly number[] | undefined): string {
+  const prefix = formatOutlineNumber(numberPath);
+  return prefix ? `${prefix} ${title}` : title;
 }
 
 function markdownCodeFence(value: string): string {
@@ -433,7 +443,10 @@ function renderExportOperationMarkdownInternal(
   const lines: string[] = [];
 
   // Title
-  lines.push(heading(operationHeadingLevel, operation.title));
+  const operationTitle = options.includeNumbering
+    ? formatNumberedHeadingTitle(operation.title, operation.numberPath)
+    : operation.title;
+  lines.push(heading(operationHeadingLevel, operationTitle));
   lines.push('');
 
   // Method + path
@@ -662,7 +675,7 @@ export function renderExportDocumentMarkdown(
   }
 
   for (const tag of document.tags) {
-    sections.push(`# ${tag.name}`);
+    sections.push(heading(1, formatNumberedHeadingTitle(tag.name, tag.numberPath)));
     const tagMeta = [
       tag.summary,
       tag.parent ? `parent=${tag.parent}` : undefined,
@@ -676,9 +689,10 @@ export function renderExportDocumentMarkdown(
 
     for (const operation of tag.operations) {
       sections.push(
-        renderExportOperationMarkdown(operation, {
+        renderExportOperationMarkdownInternal(operation, {
           labels,
           headingLevel: 2,
+          includeNumbering: true,
         }),
       );
       sections.push('---');
