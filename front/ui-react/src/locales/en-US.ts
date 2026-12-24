@@ -150,6 +150,8 @@ const enUS = {
   'header.lang.zh': '中',
   'header.lang.en': 'EN',
   'header.lang.ja': '日',
+  'header.theme.switchToDark': 'Switch to dark theme',
+  'header.theme.switchToLight': 'Switch to light theme',
   'common.value.show': 'Show value',
   'common.value.hide': 'Hide value',
 
@@ -1114,6 +1116,18 @@ const enUS = {
 
   // Settings page
   'settings.tip': 'After enabling personalized settings, API tabs need to be closed and reopened or refresh the page',
+  'settings.themeMode': 'Appearance',
+  'settings.themeMode.desc': 'Follows your OS color scheme by default, or pins light/dark mode immediately',
+  'settings.themeMode.system': 'System ({{current}})',
+  'settings.themeMode.light': 'Light',
+  'settings.themeMode.dark': 'Dark',
+  'settings.themeColor': 'Accent Color',
+  'settings.themeColor.desc': 'Adjust primary accent and sidebar highlight across light and dark modes',
+  'settings.themeColor.blue': 'Blue',
+  'settings.themeColor.teal': 'Teal',
+  'settings.themeColor.green': 'Emerald',
+  'settings.themeColor.purple': 'Violet',
+  'settings.themeColor.orange': 'Amber',
   'settings.enableRequestCache': 'Enable request parameter cache (Debug panel auto-caches last filled values)',
   'settings.enableRequestHistory':
     'Enable request history (Debug panel keeps recent requests per operation; apply to form)',

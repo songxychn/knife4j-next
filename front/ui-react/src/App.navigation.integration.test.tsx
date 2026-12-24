@@ -73,6 +73,7 @@ let container: HTMLDivElement;
 let width = 390;
 const queries = new Set<{ query: string; listener: () => void }>();
 function matches(query: string) {
+  if (query.includes('prefers-color-scheme')) return false;
   const max = /max-width:\s*(\d+)px/.exec(query);
   const min = /min-width:\s*(\d+)px/.exec(query);
   return (!max || width <= Number(max[1])) && (!min || width >= Number(min[1]));

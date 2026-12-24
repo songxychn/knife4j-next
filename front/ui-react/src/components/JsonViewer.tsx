@@ -11,15 +11,8 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from '@codemirror/view';
-import {
-  defaultHighlightStyle,
-  foldGutter,
-  foldKeymap,
-  foldService,
-  foldedRanges,
-  syntaxHighlighting,
-  unfoldAll,
-} from '@codemirror/language';
+import { foldGutter, foldKeymap, foldService, foldedRanges, syntaxHighlighting, unfoldAll } from '@codemirror/language';
+import { knife4jHighlightStyle } from '../theme/codeMirrorTheme';
 import { annotateJsonWithDescriptions } from '../utils/schemaDescription';
 import { firstLevelFoldEffects, foldableJsonLanguage, type JsonDocument } from '../utils/jsonFolding';
 
@@ -124,8 +117,8 @@ function descriptionExtension(text: string, descMap: Map<string, string>) {
 const theme = EditorView.theme({
   '&': {
     fontSize: '13px',
-    background: '#f6f8fa',
-    color: '#24292e',
+    background: 'var(--k4j-code-bg)',
+    color: 'var(--k4j-code-text)',
     borderRadius: '4px',
     height: 'var(--knife4j-json-viewer-height, auto)',
     '--response-description-width': '200px',
@@ -142,15 +135,22 @@ const theme = EditorView.theme({
   '.cm-content': { padding: '12px 0' },
   '.cm-line': { paddingRight: '16px' },
   '@media (hover: hover)': {
-    '.cm-line:hover': { backgroundColor: '#e6f4ff' },
+    '.cm-line:hover': { backgroundColor: 'var(--k4j-code-hover-bg)' },
     '.cm-line:hover .response-json-description': {
-      color: '#0958d9',
-      borderLeftColor: '#69b1ff',
+      color: 'var(--k4j-code-hover-accent)',
+      borderLeftColor: 'var(--k4j-code-hover-border)',
       fontWeight: '600',
     },
   },
-  '.cm-gutters': { background: '#f6f8fa', border: 'none', color: '#667085' },
+  '.cm-gutters': { background: 'var(--k4j-code-bg)', border: 'none', color: 'var(--k4j-code-gutter-text)' },
   '.cm-foldGutter .cm-gutterElement': { padding: '0 6px', cursor: 'pointer' },
+  '.cm-foldPlaceholder': {
+    backgroundColor: 'var(--k4j-bg-muted)',
+    border: '1px solid var(--k4j-border)',
+    color: 'var(--k4j-text-secondary)',
+    borderRadius: '4px',
+    padding: '0 5px',
+  },
   '.response-json-description': {
     display: 'inline-block',
     verticalAlign: 'top',
@@ -158,13 +158,13 @@ const theme = EditorView.theme({
     width: 'var(--response-description-width)',
     boxSizing: 'border-box',
     paddingLeft: '12px',
-    borderLeft: '1px solid #d9d9d9',
+    borderLeft: '1px solid var(--k4j-border)',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     fontFamily: 'system-ui, sans-serif',
     fontSize: '12px',
-    color: '#8c8c8c',
+    color: 'var(--k4j-text-tertiary)',
     userSelect: 'none',
   },
 });
@@ -214,7 +214,7 @@ export default function JsonViewer({
         EditorView.editable.of(false),
         EditorView.contentAttributes.of({ tabindex: '0', 'aria-label': resolvedAriaLabel }),
         foldableJsonLanguage,
-        syntaxHighlighting(defaultHighlightStyle),
+        syntaxHighlighting(knife4jHighlightStyle),
         foldService.of((_state, from) => foldByLine.get(from) ?? null),
         foldGutter(),
         keymap.of(foldKeymap),

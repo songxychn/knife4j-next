@@ -1,0 +1,1186 @@
+/*
+ * Theme tokens for Knife4j Next OAS3 UI.
+ *
+ * Base color-scheme stays `light dark` so the page respects OS preferences
+ * even before JS runs. `<meta name="color-scheme">` is mapped back via `:has()`
+ * for modern browsers, with `[data-color-scheme]` and `@media (prefers-color-scheme)`
+ * fallbacks for Chrome 112-122, Firefox 116-120, and Safari 17.0-17.4.
+ */
+:root {
+  color-scheme: light dark;
+
+  --k4j-font-sans:
+    -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI',
+    Roboto, sans-serif;
+  --k4j-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --k4j-radius-sm: 6px;
+  --k4j-radius-md: 8px;
+  --k4j-radius-lg: 12px;
+
+  /* Raw neutral palette (light / dark) */
+  --k4j-bg-canvas-light: #f8fafc;
+  --k4j-bg-canvas-dark: #0b1120;
+  --k4j-bg-sider-light: #f8fafc;
+  --k4j-bg-sider-dark: #0f172a;
+  --k4j-bg-surface-light: #ffffff;
+  --k4j-bg-surface-dark: #111827;
+  --k4j-bg-subtle-light: #f8fafc;
+  --k4j-bg-subtle-dark: #162032;
+  --k4j-bg-muted-light: #f1f5f9;
+  --k4j-bg-muted-dark: #1e293b;
+  --k4j-border-light: #e2e8f0;
+  --k4j-border-dark: #334155;
+  --k4j-border-subtle-light: #eef2f6;
+  --k4j-border-subtle-dark: #243044;
+  --k4j-text-primary-light: #0f172a;
+  --k4j-text-primary-dark: #f1f5f9;
+  --k4j-text-secondary-light: #475569;
+  --k4j-text-secondary-dark: #cbd5e1;
+  --k4j-text-tertiary-light: #64748b;
+  --k4j-text-tertiary-dark: #94a3b8;
+  --k4j-sidebar-count-bg-light: #e2e8f0;
+  --k4j-sidebar-count-bg-dark: #243247;
+  --k4j-tab-hover-bg-light: rgba(226, 232, 240, 0.45);
+  --k4j-tab-hover-bg-dark: rgba(51, 65, 85, 0.45);
+
+  /* Raw accent palette: default blue (overridden by [data-theme-color]) */
+  --k4j-primary-light: #2563eb;
+  --k4j-primary-dark: #3b82f6;
+  --k4j-primary-hover-light: #1d4ed8;
+  --k4j-primary-hover-dark: #60a5fa;
+  --k4j-primary-text-light: #1d4ed8;
+  --k4j-primary-text-dark: #60a5fa;
+  --k4j-primary-soft-light: #eff6ff;
+  --k4j-primary-soft-dark: rgba(59, 130, 246, 0.16);
+  --k4j-primary-soft-border-light: #bfdbfe;
+  --k4j-primary-soft-border-dark: rgba(96, 165, 250, 0.36);
+  --k4j-sidebar-selected-bg-light: #bfdbfe;
+  --k4j-sidebar-selected-bg-dark: rgba(59, 130, 246, 0.24);
+  --k4j-sidebar-selected-hover-bg-light: #b1d4fd;
+  --k4j-sidebar-selected-hover-bg-dark: rgba(59, 130, 246, 0.32);
+  --k4j-sidebar-selected-text-light: #1e3a8a;
+  --k4j-sidebar-selected-text-dark: #bfdbfe;
+  --k4j-sidebar-selected-hover-text-light: #172554;
+  --k4j-sidebar-selected-hover-text-dark: #dbeafe;
+  --k4j-sidebar-selected-border-light: #60a5fa;
+  --k4j-sidebar-selected-border-dark: rgba(96, 165, 250, 0.52);
+  --k4j-sidebar-selected-indicator-light: #1d4ed8;
+  --k4j-sidebar-selected-indicator-dark: #60a5fa;
+  --k4j-sidebar-selected-pill-bg-light: #93c5fd;
+  --k4j-sidebar-selected-pill-bg-dark: rgba(96, 165, 250, 0.28);
+  --k4j-sidebar-submenu-selected-bg-light: #dbeafe;
+  --k4j-sidebar-submenu-selected-bg-dark: rgba(59, 130, 246, 0.16);
+  --k4j-sidebar-submenu-selected-hover-bg-light: #cde2fe;
+  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(59, 130, 246, 0.24);
+  --k4j-sidebar-submenu-selected-border-light: #93c5fd;
+  --k4j-sidebar-submenu-selected-border-dark: rgba(96, 165, 250, 0.38);
+
+  /* Hero */
+  --k4j-hero-radial-light: rgba(37, 99, 235, 0.1);
+  --k4j-hero-radial-dark: rgba(59, 130, 246, 0.18);
+  --k4j-hero-grad-start-light: #ffffff;
+  --k4j-hero-grad-start-dark: #162032;
+  --k4j-hero-grad-mid-light: #f8fafc;
+  --k4j-hero-grad-mid-dark: #131c2e;
+  --k4j-hero-grad-end-light: #eff6ff;
+  --k4j-hero-grad-end-dark: #172540;
+  --k4j-hero-border-light: #dbeafe;
+  --k4j-hero-border-dark: #2a3a54;
+  --k4j-hero-code-bg-light: #ffffff;
+  --k4j-hero-code-bg-dark: #1e293b;
+  --k4j-hero-code-border-light: #cbd5e1;
+  --k4j-hero-code-border-dark: #3b4d68;
+  --k4j-hero-version-text-light: #334155;
+  --k4j-hero-version-text-dark: #e2e8f0;
+
+  /* Semantic badges & status */
+  --k4j-success-light: #389e0d;
+  --k4j-success-dark: #4ade80;
+  --k4j-warning-text-light: #b45309;
+  --k4j-warning-text-dark: #fbbf24;
+  --k4j-danger-text-light: #cf1322;
+  --k4j-danger-text-dark: #f87171;
+  --k4j-badge-success-bg-light: #ecfdf5;
+  --k4j-badge-success-bg-dark: rgba(16, 185, 129, 0.16);
+  --k4j-badge-success-border-light: #a7f3d0;
+  --k4j-badge-success-border-dark: rgba(52, 211, 153, 0.36);
+  --k4j-badge-success-text-light: #047857;
+  --k4j-badge-success-text-dark: #6ee7b7;
+  --k4j-badge-warning-bg-light: #fffbeb;
+  --k4j-badge-warning-bg-dark: rgba(245, 158, 11, 0.16);
+  --k4j-badge-warning-border-light: #fde68a;
+  --k4j-badge-warning-border-dark: rgba(251, 191, 36, 0.36);
+  --k4j-badge-warning-text-light: #b45309;
+  --k4j-badge-warning-text-dark: #fcd34d;
+  --k4j-badge-info-bg-light: #e6f4ff;
+  --k4j-badge-info-bg-dark: rgba(59, 130, 246, 0.16);
+  --k4j-badge-info-border-light: #91caff;
+  --k4j-badge-info-border-dark: rgba(96, 165, 250, 0.36);
+  --k4j-badge-info-text-light: #0958d9;
+  --k4j-badge-info-text-dark: #93c5fd;
+  --k4j-search-highlight-bg-light: #ffc069;
+  --k4j-search-highlight-bg-dark: #b45309;
+  --k4j-search-highlight-text-light: #000000;
+  --k4j-search-highlight-text-dark: #fffbeb;
+
+  /* Code editors & viewers */
+  --k4j-code-bg-light: #f6f8fa;
+  --k4j-code-bg-dark: #0d1526;
+  --k4j-code-editor-bg-light: #ffffff;
+  --k4j-code-editor-bg-dark: #0d1526;
+  --k4j-code-text-light: #24292e;
+  --k4j-code-text-dark: #e2e8f0;
+  --k4j-code-gutter-bg-light: #fafafa;
+  --k4j-code-gutter-bg-dark: #111c30;
+  --k4j-code-gutter-text-light: #667085;
+  --k4j-code-gutter-text-dark: #7c8ea6;
+  --k4j-code-active-line-light: rgba(37, 99, 235, 0.06);
+  --k4j-code-active-line-dark: rgba(148, 163, 184, 0.1);
+  --k4j-code-hover-bg-light: #e6f4ff;
+  --k4j-code-hover-bg-dark: rgba(59, 130, 246, 0.16);
+  --k4j-code-hover-accent-light: #0958d9;
+  --k4j-code-hover-accent-dark: #93c5fd;
+  --k4j-code-hover-border-light: #69b1ff;
+  --k4j-code-hover-border-dark: #60a5fa;
+  --k4j-code-focus-ring-light: rgba(37, 99, 235, 0.14);
+  --k4j-code-focus-ring-dark: rgba(96, 165, 250, 0.25);
+
+  /* Syntax highlighting (CodeMirror + Highlight.js) */
+  --k4j-syn-meta-light: #404740;
+  --k4j-syn-meta-dark: #94a3b8;
+  --k4j-syn-keyword-light: #708;
+  --k4j-syn-keyword-dark: #ff7b72;
+  --k4j-syn-atom-light: #219;
+  --k4j-syn-atom-dark: #79c0ff;
+  --k4j-syn-number-light: #164;
+  --k4j-syn-number-dark: #79c0ff;
+  --k4j-syn-string-light: #a11;
+  --k4j-syn-string-dark: #a5d6ff;
+  --k4j-syn-special-light: #e40;
+  --k4j-syn-special-dark: #ffa657;
+  --k4j-syn-def-light: #00f;
+  --k4j-syn-def-dark: #d2a8ff;
+  --k4j-syn-local-light: #30a;
+  --k4j-syn-local-dark: #d2a8ff;
+  --k4j-syn-type-light: #085;
+  --k4j-syn-type-dark: #7ee787;
+  --k4j-syn-class-light: #167;
+  --k4j-syn-class-dark: #d2a8ff;
+  --k4j-syn-property-light: #256;
+  --k4j-syn-property-dark: #79c0ff;
+  --k4j-syn-key-light: #00c;
+  --k4j-syn-key-dark: #7ee787;
+  --k4j-syn-comment-light: #940;
+  --k4j-syn-comment-dark: #8b949e;
+  --k4j-syn-invalid-light: #f00;
+  --k4j-syn-invalid-dark: #f87171;
+  --k4j-hljs-addition-bg-light: #dafbe1;
+  --k4j-hljs-addition-bg-dark: #033a16;
+  --k4j-hljs-addition-text-light: #116329;
+  --k4j-hljs-addition-text-dark: #aff5b4;
+  --k4j-hljs-deletion-bg-light: #ffebe9;
+  --k4j-hljs-deletion-bg-dark: #67060c;
+  --k4j-hljs-deletion-text-light: #82071e;
+  --k4j-hljs-deletion-text-dark: #ffdcd7;
+
+  /* HTTP Method Badges */
+  --k4j-method-default-bg-light: #f1f5f9;
+  --k4j-method-default-bg-dark: rgba(148, 163, 184, 0.16);
+  --k4j-method-default-border-light: #cbd5e1;
+  --k4j-method-default-border-dark: rgba(148, 163, 184, 0.34);
+  --k4j-method-default-text-light: #334155;
+  --k4j-method-default-text-dark: #cbd5e1;
+
+  --k4j-method-get-bg-light: #eff6ff;
+  --k4j-method-get-bg-dark: rgba(59, 130, 246, 0.18);
+  --k4j-method-get-border-light: #bfdbfe;
+  --k4j-method-get-border-dark: rgba(96, 165, 250, 0.38);
+  --k4j-method-get-text-light: #1d4ed8;
+  --k4j-method-get-text-dark: #93c5fd;
+
+  --k4j-method-post-bg-light: #ecfdf5;
+  --k4j-method-post-bg-dark: rgba(16, 185, 129, 0.18);
+  --k4j-method-post-border-light: #a7f3d0;
+  --k4j-method-post-border-dark: rgba(52, 211, 153, 0.38);
+  --k4j-method-post-text-light: #047857;
+  --k4j-method-post-text-dark: #6ee7b7;
+
+  --k4j-method-put-bg-light: #fffbeb;
+  --k4j-method-put-bg-dark: rgba(245, 158, 11, 0.18);
+  --k4j-method-put-border-light: #fde68a;
+  --k4j-method-put-border-dark: rgba(251, 191, 36, 0.38);
+  --k4j-method-put-text-light: #b45309;
+  --k4j-method-put-text-dark: #fcd34d;
+
+  --k4j-method-delete-bg-light: #fef2f2;
+  --k4j-method-delete-bg-dark: rgba(239, 68, 68, 0.18);
+  --k4j-method-delete-border-light: #fecaca;
+  --k4j-method-delete-border-dark: rgba(248, 113, 113, 0.38);
+  --k4j-method-delete-text-light: #b91c1c;
+  --k4j-method-delete-text-dark: #fca5a5;
+
+  --k4j-method-patch-bg-light: #f0fdfa;
+  --k4j-method-patch-bg-dark: rgba(20, 184, 166, 0.18);
+  --k4j-method-patch-border-light: #99f6e4;
+  --k4j-method-patch-border-dark: rgba(45, 212, 191, 0.38);
+  --k4j-method-patch-text-light: #0f766e;
+  --k4j-method-patch-text-dark: #5eead4;
+
+  --k4j-method-head-bg-light: #f5f3ff;
+  --k4j-method-head-bg-dark: rgba(139, 92, 246, 0.2);
+  --k4j-method-head-border-light: #ddd6fe;
+  --k4j-method-head-border-dark: rgba(167, 139, 250, 0.4);
+  --k4j-method-head-text-light: #6d28d9;
+  --k4j-method-head-text-dark: #c4b5fd;
+
+  --k4j-method-options-bg-light: #eef2ff;
+  --k4j-method-options-bg-dark: rgba(99, 102, 241, 0.2);
+  --k4j-method-options-border-light: #c7d2fe;
+  --k4j-method-options-border-dark: rgba(129, 140, 248, 0.4);
+  --k4j-method-options-text-light: #4338ca;
+  --k4j-method-options-text-dark: #a5b4fc;
+
+  --k4j-method-trace-bg-light: #fdf2f8;
+  --k4j-method-trace-bg-dark: rgba(236, 72, 153, 0.18);
+  --k4j-method-trace-border-light: #fbcfe8;
+  --k4j-method-trace-border-dark: rgba(244, 114, 182, 0.38);
+  --k4j-method-trace-text-light: #be185d;
+  --k4j-method-trace-text-dark: #f9a8d4;
+
+  --k4j-method-query-bg-light: #f0f9ff;
+  --k4j-method-query-bg-dark: rgba(14, 165, 233, 0.18);
+  --k4j-method-query-border-light: #bae6fd;
+  --k4j-method-query-border-dark: rgba(56, 189, 248, 0.38);
+  --k4j-method-query-text-light: #0369a1;
+  --k4j-method-query-text-dark: #7dd3fc;
+
+  /* Shadows & scrollbars */
+  --k4j-shadow-color-light: rgba(15, 23, 42, 0.04);
+  --k4j-shadow-color-dark: rgba(2, 6, 23, 0.35);
+  --k4j-shadow-color-strong-light: rgba(15, 23, 42, 0.06);
+  --k4j-shadow-color-strong-dark: rgba(2, 6, 23, 0.45);
+  --k4j-scrollbar-track-light: #f1f5f9;
+  --k4j-scrollbar-track-dark: #162032;
+  --k4j-scrollbar-thumb-light: #64748b;
+  --k4j-scrollbar-thumb-dark: #7c8ea6;
+
+  /* Default semantic assignments (light fallback for browsers without light-dark()) */
+  --k4j-bg-canvas: var(--k4j-bg-canvas-light);
+  --k4j-bg-sider: var(--k4j-bg-sider-light);
+  --k4j-bg-surface: var(--k4j-bg-surface-light);
+  --k4j-bg-subtle: var(--k4j-bg-subtle-light);
+  --k4j-bg-muted: var(--k4j-bg-muted-light);
+  --k4j-border: var(--k4j-border-light);
+  --k4j-border-subtle: var(--k4j-border-subtle-light);
+  --k4j-text-primary: var(--k4j-text-primary-light);
+  --k4j-text-secondary: var(--k4j-text-secondary-light);
+  --k4j-text-tertiary: var(--k4j-text-tertiary-light);
+  --k4j-sidebar-count-bg: var(--k4j-sidebar-count-bg-light);
+  --k4j-tab-hover-bg: var(--k4j-tab-hover-bg-light);
+  --k4j-primary: var(--k4j-primary-light);
+  --k4j-primary-hover: var(--k4j-primary-hover-light);
+  --k4j-primary-text: var(--k4j-primary-text-light);
+  --k4j-primary-soft: var(--k4j-primary-soft-light);
+  --k4j-primary-soft-border: var(--k4j-primary-soft-border-light);
+  --k4j-sidebar-selected-bg: var(--k4j-sidebar-selected-bg-light);
+  --k4j-sidebar-selected-hover-bg: var(--k4j-sidebar-selected-hover-bg-light);
+  --k4j-sidebar-selected-text: var(--k4j-sidebar-selected-text-light);
+  --k4j-sidebar-selected-hover-text: var(--k4j-sidebar-selected-hover-text-light);
+  --k4j-sidebar-selected-border: var(--k4j-sidebar-selected-border-light);
+  --k4j-sidebar-selected-indicator: var(--k4j-sidebar-selected-indicator-light);
+  --k4j-sidebar-selected-pill-bg: var(--k4j-sidebar-selected-pill-bg-light);
+  --k4j-sidebar-submenu-selected-bg: var(--k4j-sidebar-submenu-selected-bg-light);
+  --k4j-sidebar-submenu-selected-hover-bg: var(--k4j-sidebar-submenu-selected-hover-bg-light);
+  --k4j-sidebar-submenu-selected-border: var(--k4j-sidebar-submenu-selected-border-light);
+  --k4j-hero-radial: var(--k4j-hero-radial-light);
+  --k4j-hero-grad-start: var(--k4j-hero-grad-start-light);
+  --k4j-hero-grad-mid: var(--k4j-hero-grad-mid-light);
+  --k4j-hero-grad-end: var(--k4j-hero-grad-end-light);
+  --k4j-hero-border: var(--k4j-hero-border-light);
+  --k4j-hero-code-bg: var(--k4j-hero-code-bg-light);
+  --k4j-hero-code-border: var(--k4j-hero-code-border-light);
+  --k4j-hero-version-text: var(--k4j-hero-version-text-light);
+  --k4j-success: var(--k4j-success-light);
+  --k4j-warning-text: var(--k4j-warning-text-light);
+  --k4j-danger-text: var(--k4j-danger-text-light);
+  --k4j-badge-success-bg: var(--k4j-badge-success-bg-light);
+  --k4j-badge-success-border: var(--k4j-badge-success-border-light);
+  --k4j-badge-success-text: var(--k4j-badge-success-text-light);
+  --k4j-badge-warning-bg: var(--k4j-badge-warning-bg-light);
+  --k4j-badge-warning-border: var(--k4j-badge-warning-border-light);
+  --k4j-badge-warning-text: var(--k4j-badge-warning-text-light);
+  --k4j-badge-info-bg: var(--k4j-badge-info-bg-light);
+  --k4j-badge-info-border: var(--k4j-badge-info-border-light);
+  --k4j-badge-info-text: var(--k4j-badge-info-text-light);
+  --k4j-search-highlight-bg: var(--k4j-search-highlight-bg-light);
+  --k4j-search-highlight-text: var(--k4j-search-highlight-text-light);
+  --k4j-code-bg: var(--k4j-code-bg-light);
+  --k4j-code-editor-bg: var(--k4j-code-editor-bg-light);
+  --k4j-code-text: var(--k4j-code-text-light);
+  --k4j-code-gutter-bg: var(--k4j-code-gutter-bg-light);
+  --k4j-code-gutter-text: var(--k4j-code-gutter-text-light);
+  --k4j-code-active-line: var(--k4j-code-active-line-light);
+  --k4j-code-hover-bg: var(--k4j-code-hover-bg-light);
+  --k4j-code-hover-accent: var(--k4j-code-hover-accent-light);
+  --k4j-code-hover-border: var(--k4j-code-hover-border-light);
+  --k4j-code-focus-ring: var(--k4j-code-focus-ring-light);
+  --k4j-syn-meta: var(--k4j-syn-meta-light);
+  --k4j-syn-keyword: var(--k4j-syn-keyword-light);
+  --k4j-syn-atom: var(--k4j-syn-atom-light);
+  --k4j-syn-number: var(--k4j-syn-number-light);
+  --k4j-syn-string: var(--k4j-syn-string-light);
+  --k4j-syn-special: var(--k4j-syn-special-light);
+  --k4j-syn-def: var(--k4j-syn-def-light);
+  --k4j-syn-local: var(--k4j-syn-local-light);
+  --k4j-syn-type: var(--k4j-syn-type-light);
+  --k4j-syn-class: var(--k4j-syn-class-light);
+  --k4j-syn-property: var(--k4j-syn-property-light);
+  --k4j-syn-key: var(--k4j-syn-key-light);
+  --k4j-syn-comment: var(--k4j-syn-comment-light);
+  --k4j-syn-invalid: var(--k4j-syn-invalid-light);
+  --k4j-hljs-addition-bg: var(--k4j-hljs-addition-bg-light);
+  --k4j-hljs-addition-text: var(--k4j-hljs-addition-text-light);
+  --k4j-hljs-deletion-bg: var(--k4j-hljs-deletion-bg-light);
+  --k4j-hljs-deletion-text: var(--k4j-hljs-deletion-text-light);
+  --k4j-method-default-bg: var(--k4j-method-default-bg-light);
+  --k4j-method-default-border: var(--k4j-method-default-border-light);
+  --k4j-method-default-text: var(--k4j-method-default-text-light);
+  --k4j-method-get-bg: var(--k4j-method-get-bg-light);
+  --k4j-method-get-border: var(--k4j-method-get-border-light);
+  --k4j-method-get-text: var(--k4j-method-get-text-light);
+  --k4j-method-post-bg: var(--k4j-method-post-bg-light);
+  --k4j-method-post-border: var(--k4j-method-post-border-light);
+  --k4j-method-post-text: var(--k4j-method-post-text-light);
+  --k4j-method-put-bg: var(--k4j-method-put-bg-light);
+  --k4j-method-put-border: var(--k4j-method-put-border-light);
+  --k4j-method-put-text: var(--k4j-method-put-text-light);
+  --k4j-method-delete-bg: var(--k4j-method-delete-bg-light);
+  --k4j-method-delete-border: var(--k4j-method-delete-border-light);
+  --k4j-method-delete-text: var(--k4j-method-delete-text-light);
+  --k4j-method-patch-bg: var(--k4j-method-patch-bg-light);
+  --k4j-method-patch-border: var(--k4j-method-patch-border-light);
+  --k4j-method-patch-text: var(--k4j-method-patch-text-light);
+  --k4j-method-head-bg: var(--k4j-method-head-bg-light);
+  --k4j-method-head-border: var(--k4j-method-head-border-light);
+  --k4j-method-head-text: var(--k4j-method-head-text-light);
+  --k4j-method-options-bg: var(--k4j-method-options-bg-light);
+  --k4j-method-options-border: var(--k4j-method-options-border-light);
+  --k4j-method-options-text: var(--k4j-method-options-text-light);
+  --k4j-method-trace-bg: var(--k4j-method-trace-bg-light);
+  --k4j-method-trace-border: var(--k4j-method-trace-border-light);
+  --k4j-method-trace-text: var(--k4j-method-trace-text-light);
+  --k4j-method-query-bg: var(--k4j-method-query-bg-light);
+  --k4j-method-query-border: var(--k4j-method-query-border-light);
+  --k4j-method-query-text: var(--k4j-method-query-text-light);
+  --k4j-shadow-color: var(--k4j-shadow-color-light);
+  --k4j-shadow-color-strong: var(--k4j-shadow-color-strong-light);
+  --k4j-scrollbar-track: var(--k4j-scrollbar-track-light);
+  --k4j-scrollbar-thumb: var(--k4j-scrollbar-thumb-light);
+
+  --k4j-shadow-xs: 0 1px 2px var(--k4j-shadow-color);
+  --k4j-shadow-sm: 0 1px 3px var(--k4j-shadow-color-strong), 0 1px 2px var(--k4j-shadow-color);
+  --k4j-hero-bg:
+    radial-gradient(circle at 96% 12%, var(--k4j-hero-radial), transparent 42%),
+    linear-gradient(135deg, var(--k4j-hero-grad-start) 0%, var(--k4j-hero-grad-mid) 52%, var(--k4j-hero-grad-end) 100%);
+
+  accent-color: var(--k4j-primary);
+  scrollbar-color: var(--k4j-scrollbar-thumb) var(--k4j-scrollbar-track);
+}
+
+/* Accent color presets */
+:root[data-theme-color='teal'] {
+  --k4j-primary-light: #0f766e;
+  --k4j-primary-dark: #14b8a6;
+  --k4j-primary-hover-light: #115e59;
+  --k4j-primary-hover-dark: #2dd4bf;
+  --k4j-primary-text-light: #0f766e;
+  --k4j-primary-text-dark: #2dd4bf;
+  --k4j-primary-soft-light: #f0fdfa;
+  --k4j-primary-soft-dark: rgba(20, 184, 166, 0.16);
+  --k4j-primary-soft-border-light: #99f6e4;
+  --k4j-primary-soft-border-dark: rgba(45, 212, 191, 0.36);
+  --k4j-sidebar-selected-bg-light: #ccfbf1;
+  --k4j-sidebar-selected-bg-dark: rgba(20, 184, 166, 0.24);
+  --k4j-sidebar-selected-hover-bg-light: #99f6e4;
+  --k4j-sidebar-selected-hover-bg-dark: rgba(20, 184, 166, 0.32);
+  --k4j-sidebar-selected-text-light: #115e59;
+  --k4j-sidebar-selected-text-dark: #99f6e4;
+  --k4j-sidebar-selected-hover-text-light: #134e4a;
+  --k4j-sidebar-selected-hover-text-dark: #ccfbf1;
+  --k4j-sidebar-selected-border-light: #2dd4bf;
+  --k4j-sidebar-selected-border-dark: rgba(45, 212, 191, 0.52);
+  --k4j-sidebar-selected-indicator-light: #0f766e;
+  --k4j-sidebar-selected-indicator-dark: #2dd4bf;
+  --k4j-sidebar-selected-pill-bg-light: #5eead4;
+  --k4j-sidebar-selected-pill-bg-dark: rgba(45, 212, 191, 0.28);
+  --k4j-sidebar-submenu-selected-bg-light: #e6fffa;
+  --k4j-sidebar-submenu-selected-bg-dark: rgba(20, 184, 166, 0.16);
+  --k4j-sidebar-submenu-selected-hover-bg-light: #ccfbf1;
+  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(20, 184, 166, 0.24);
+  --k4j-sidebar-submenu-selected-border-light: #5eead4;
+  --k4j-sidebar-submenu-selected-border-dark: rgba(45, 212, 191, 0.38);
+  --k4j-hero-radial-light: rgba(15, 118, 110, 0.1);
+  --k4j-hero-radial-dark: rgba(20, 184, 166, 0.18);
+  --k4j-hero-grad-end-light: #f0fdfa;
+  --k4j-hero-grad-end-dark: #102a2e;
+  --k4j-hero-border-light: #99f6e4;
+  --k4j-hero-border-dark: #1f4b4a;
+}
+
+:root[data-theme-color='green'] {
+  --k4j-primary-light: #047857;
+  --k4j-primary-dark: #10b981;
+  --k4j-primary-hover-light: #065f46;
+  --k4j-primary-hover-dark: #34d399;
+  --k4j-primary-text-light: #047857;
+  --k4j-primary-text-dark: #34d399;
+  --k4j-primary-soft-light: #ecfdf5;
+  --k4j-primary-soft-dark: rgba(16, 185, 129, 0.16);
+  --k4j-primary-soft-border-light: #a7f3d0;
+  --k4j-primary-soft-border-dark: rgba(52, 211, 153, 0.36);
+  --k4j-sidebar-selected-bg-light: #d1fae5;
+  --k4j-sidebar-selected-bg-dark: rgba(16, 185, 129, 0.24);
+  --k4j-sidebar-selected-hover-bg-light: #a7f3d0;
+  --k4j-sidebar-selected-hover-bg-dark: rgba(16, 185, 129, 0.32);
+  --k4j-sidebar-selected-text-light: #065f46;
+  --k4j-sidebar-selected-text-dark: #a7f3d0;
+  --k4j-sidebar-selected-hover-text-light: #064e3b;
+  --k4j-sidebar-selected-hover-text-dark: #d1fae5;
+  --k4j-sidebar-selected-border-light: #34d399;
+  --k4j-sidebar-selected-border-dark: rgba(52, 211, 153, 0.52);
+  --k4j-sidebar-selected-indicator-light: #047857;
+  --k4j-sidebar-selected-indicator-dark: #34d399;
+  --k4j-sidebar-selected-pill-bg-light: #6ee7b7;
+  --k4j-sidebar-selected-pill-bg-dark: rgba(52, 211, 153, 0.28);
+  --k4j-sidebar-submenu-selected-bg-light: #ecfdf5;
+  --k4j-sidebar-submenu-selected-bg-dark: rgba(16, 185, 129, 0.16);
+  --k4j-sidebar-submenu-selected-hover-bg-light: #d1fae5;
+  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(16, 185, 129, 0.24);
+  --k4j-sidebar-submenu-selected-border-light: #6ee7b7;
+  --k4j-sidebar-submenu-selected-border-dark: rgba(52, 211, 153, 0.38);
+  --k4j-hero-radial-light: rgba(4, 120, 87, 0.1);
+  --k4j-hero-radial-dark: rgba(16, 185, 129, 0.18);
+  --k4j-hero-grad-end-light: #ecfdf5;
+  --k4j-hero-grad-end-dark: #102a22;
+  --k4j-hero-border-light: #a7f3d0;
+  --k4j-hero-border-dark: #1e4b3a;
+}
+
+:root[data-theme-color='purple'] {
+  --k4j-primary-light: #6d28d9;
+  --k4j-primary-dark: #8b5cf6;
+  --k4j-primary-hover-light: #5b21b6;
+  --k4j-primary-hover-dark: #a78bfa;
+  --k4j-primary-text-light: #6d28d9;
+  --k4j-primary-text-dark: #c4b5fd;
+  --k4j-primary-soft-light: #f5f3ff;
+  --k4j-primary-soft-dark: rgba(139, 92, 246, 0.18);
+  --k4j-primary-soft-border-light: #ddd6fe;
+  --k4j-primary-soft-border-dark: rgba(167, 139, 250, 0.38);
+  --k4j-sidebar-selected-bg-light: #ede9fe;
+  --k4j-sidebar-selected-bg-dark: rgba(139, 92, 246, 0.26);
+  --k4j-sidebar-selected-hover-bg-light: #ddd6fe;
+  --k4j-sidebar-selected-hover-bg-dark: rgba(139, 92, 246, 0.34);
+  --k4j-sidebar-selected-text-light: #4c1d95;
+  --k4j-sidebar-selected-text-dark: #ddd6fe;
+  --k4j-sidebar-selected-hover-text-light: #3b0764;
+  --k4j-sidebar-selected-hover-text-dark: #ede9fe;
+  --k4j-sidebar-selected-border-light: #a78bfa;
+  --k4j-sidebar-selected-border-dark: rgba(167, 139, 250, 0.55);
+  --k4j-sidebar-selected-indicator-light: #6d28d9;
+  --k4j-sidebar-selected-indicator-dark: #a78bfa;
+  --k4j-sidebar-selected-pill-bg-light: #c4b5fd;
+  --k4j-sidebar-selected-pill-bg-dark: rgba(167, 139, 250, 0.3);
+  --k4j-sidebar-submenu-selected-bg-light: #f5f3ff;
+  --k4j-sidebar-submenu-selected-bg-dark: rgba(139, 92, 246, 0.16);
+  --k4j-sidebar-submenu-selected-hover-bg-light: #ede9fe;
+  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(139, 92, 246, 0.24);
+  --k4j-sidebar-submenu-selected-border-light: #c4b5fd;
+  --k4j-sidebar-submenu-selected-border-dark: rgba(167, 139, 250, 0.38);
+  --k4j-hero-radial-light: rgba(109, 40, 217, 0.1);
+  --k4j-hero-radial-dark: rgba(139, 92, 246, 0.2);
+  --k4j-hero-grad-end-light: #f5f3ff;
+  --k4j-hero-grad-end-dark: #1f1938;
+  --k4j-hero-border-light: #ddd6fe;
+  --k4j-hero-border-dark: #3b2f66;
+}
+
+:root[data-theme-color='orange'] {
+  --k4j-primary-light: #b45309;
+  --k4j-primary-dark: #f59e0b;
+  --k4j-primary-hover-light: #92400e;
+  --k4j-primary-hover-dark: #fbbf24;
+  --k4j-primary-text-light: #b45309;
+  --k4j-primary-text-dark: #fbbf24;
+  --k4j-primary-soft-light: #fffbeb;
+  --k4j-primary-soft-dark: rgba(245, 158, 11, 0.16);
+  --k4j-primary-soft-border-light: #fde68a;
+  --k4j-primary-soft-border-dark: rgba(251, 191, 36, 0.36);
+  --k4j-sidebar-selected-bg-light: #fef3c7;
+  --k4j-sidebar-selected-bg-dark: rgba(245, 158, 11, 0.24);
+  --k4j-sidebar-selected-hover-bg-light: #fde68a;
+  --k4j-sidebar-selected-hover-bg-dark: rgba(245, 158, 11, 0.32);
+  --k4j-sidebar-selected-text-light: #78350f;
+  --k4j-sidebar-selected-text-dark: #fde68a;
+  --k4j-sidebar-selected-hover-text-light: #451a03;
+  --k4j-sidebar-selected-hover-text-dark: #fef3c7;
+  --k4j-sidebar-selected-border-light: #f59e0b;
+  --k4j-sidebar-selected-border-dark: rgba(251, 191, 36, 0.52);
+  --k4j-sidebar-selected-indicator-light: #b45309;
+  --k4j-sidebar-selected-indicator-dark: #fbbf24;
+  --k4j-sidebar-selected-pill-bg-light: #fcd34d;
+  --k4j-sidebar-selected-pill-bg-dark: rgba(251, 191, 36, 0.28);
+  --k4j-sidebar-submenu-selected-bg-light: #fffbeb;
+  --k4j-sidebar-submenu-selected-bg-dark: rgba(245, 158, 11, 0.16);
+  --k4j-sidebar-submenu-selected-hover-bg-light: #fef3c7;
+  --k4j-sidebar-submenu-selected-hover-bg-dark: rgba(245, 158, 11, 0.24);
+  --k4j-sidebar-submenu-selected-border-light: #fcd34d;
+  --k4j-sidebar-submenu-selected-border-dark: rgba(251, 191, 36, 0.38);
+  --k4j-hero-radial-light: rgba(180, 83, 9, 0.1);
+  --k4j-hero-radial-dark: rgba(245, 158, 11, 0.18);
+  --k4j-hero-grad-end-light: #fffbeb;
+  --k4j-hero-grad-end-dark: #2c2112;
+  --k4j-hero-border-light: #fde68a;
+  --k4j-hero-border-dark: #543d1a;
+}
+
+/*
+ * Explicit scheme overrides: separate rules so browsers without :has()
+ * (Firefox 116-120) still honor [data-color-scheme] while modern browsers
+ * honor <meta name="color-scheme"> directly.
+ */
+:root[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) {
+  color-scheme: light;
+}
+
+/* Fallback for browsers without light-dark() (Chrome 112-122, Firefox 116-119, Safari 17.0-17.4) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme='light']) {
+    --k4j-bg-canvas: var(--k4j-bg-canvas-dark);
+    --k4j-bg-sider: var(--k4j-bg-sider-dark);
+    --k4j-bg-surface: var(--k4j-bg-surface-dark);
+    --k4j-bg-subtle: var(--k4j-bg-subtle-dark);
+    --k4j-bg-muted: var(--k4j-bg-muted-dark);
+    --k4j-border: var(--k4j-border-dark);
+    --k4j-border-subtle: var(--k4j-border-subtle-dark);
+    --k4j-text-primary: var(--k4j-text-primary-dark);
+    --k4j-text-secondary: var(--k4j-text-secondary-dark);
+    --k4j-text-tertiary: var(--k4j-text-tertiary-dark);
+    --k4j-sidebar-count-bg: var(--k4j-sidebar-count-bg-dark);
+    --k4j-tab-hover-bg: var(--k4j-tab-hover-bg-dark);
+    --k4j-primary: var(--k4j-primary-dark);
+    --k4j-primary-hover: var(--k4j-primary-hover-dark);
+    --k4j-primary-text: var(--k4j-primary-text-dark);
+    --k4j-primary-soft: var(--k4j-primary-soft-dark);
+    --k4j-primary-soft-border: var(--k4j-primary-soft-border-dark);
+    --k4j-sidebar-selected-bg: var(--k4j-sidebar-selected-bg-dark);
+    --k4j-sidebar-selected-hover-bg: var(--k4j-sidebar-selected-hover-bg-dark);
+    --k4j-sidebar-selected-text: var(--k4j-sidebar-selected-text-dark);
+    --k4j-sidebar-selected-hover-text: var(--k4j-sidebar-selected-hover-text-dark);
+    --k4j-sidebar-selected-border: var(--k4j-sidebar-selected-border-dark);
+    --k4j-sidebar-selected-indicator: var(--k4j-sidebar-selected-indicator-dark);
+    --k4j-sidebar-selected-pill-bg: var(--k4j-sidebar-selected-pill-bg-dark);
+    --k4j-sidebar-submenu-selected-bg: var(--k4j-sidebar-submenu-selected-bg-dark);
+    --k4j-sidebar-submenu-selected-hover-bg: var(--k4j-sidebar-submenu-selected-hover-bg-dark);
+    --k4j-sidebar-submenu-selected-border: var(--k4j-sidebar-submenu-selected-border-dark);
+    --k4j-hero-radial: var(--k4j-hero-radial-dark);
+    --k4j-hero-grad-start: var(--k4j-hero-grad-start-dark);
+    --k4j-hero-grad-mid: var(--k4j-hero-grad-mid-dark);
+    --k4j-hero-grad-end: var(--k4j-hero-grad-end-dark);
+    --k4j-hero-border: var(--k4j-hero-border-dark);
+    --k4j-hero-code-bg: var(--k4j-hero-code-bg-dark);
+    --k4j-hero-code-border: var(--k4j-hero-code-border-dark);
+    --k4j-hero-version-text: var(--k4j-hero-version-text-dark);
+    --k4j-success: var(--k4j-success-dark);
+    --k4j-warning-text: var(--k4j-warning-text-dark);
+    --k4j-danger-text: var(--k4j-danger-text-dark);
+    --k4j-badge-success-bg: var(--k4j-badge-success-bg-dark);
+    --k4j-badge-success-border: var(--k4j-badge-success-border-dark);
+    --k4j-badge-success-text: var(--k4j-badge-success-text-dark);
+    --k4j-badge-warning-bg: var(--k4j-badge-warning-bg-dark);
+    --k4j-badge-warning-border: var(--k4j-badge-warning-border-dark);
+    --k4j-badge-warning-text: var(--k4j-badge-warning-text-dark);
+    --k4j-badge-info-bg: var(--k4j-badge-info-bg-dark);
+    --k4j-badge-info-border: var(--k4j-badge-info-border-dark);
+    --k4j-badge-info-text: var(--k4j-badge-info-text-dark);
+    --k4j-search-highlight-bg: var(--k4j-search-highlight-bg-dark);
+    --k4j-search-highlight-text: var(--k4j-search-highlight-text-dark);
+    --k4j-code-bg: var(--k4j-code-bg-dark);
+    --k4j-code-editor-bg: var(--k4j-code-editor-bg-dark);
+    --k4j-code-text: var(--k4j-code-text-dark);
+    --k4j-code-gutter-bg: var(--k4j-code-gutter-bg-dark);
+    --k4j-code-gutter-text: var(--k4j-code-gutter-text-dark);
+    --k4j-code-active-line: var(--k4j-code-active-line-dark);
+    --k4j-code-hover-bg: var(--k4j-code-hover-bg-dark);
+    --k4j-code-hover-accent: var(--k4j-code-hover-accent-dark);
+    --k4j-code-hover-border: var(--k4j-code-hover-border-dark);
+    --k4j-code-focus-ring: var(--k4j-code-focus-ring-dark);
+    --k4j-syn-meta: var(--k4j-syn-meta-dark);
+    --k4j-syn-keyword: var(--k4j-syn-keyword-dark);
+    --k4j-syn-atom: var(--k4j-syn-atom-dark);
+    --k4j-syn-number: var(--k4j-syn-number-dark);
+    --k4j-syn-string: var(--k4j-syn-string-dark);
+    --k4j-syn-special: var(--k4j-syn-special-dark);
+    --k4j-syn-def: var(--k4j-syn-def-dark);
+    --k4j-syn-local: var(--k4j-syn-local-dark);
+    --k4j-syn-type: var(--k4j-syn-type-dark);
+    --k4j-syn-class: var(--k4j-syn-class-dark);
+    --k4j-syn-property: var(--k4j-syn-property-dark);
+    --k4j-syn-key: var(--k4j-syn-key-dark);
+    --k4j-syn-comment: var(--k4j-syn-comment-dark);
+    --k4j-syn-invalid: var(--k4j-syn-invalid-dark);
+    --k4j-hljs-addition-bg: var(--k4j-hljs-addition-bg-dark);
+    --k4j-hljs-addition-text: var(--k4j-hljs-addition-text-dark);
+    --k4j-hljs-deletion-bg: var(--k4j-hljs-deletion-bg-dark);
+    --k4j-hljs-deletion-text: var(--k4j-hljs-deletion-text-dark);
+    --k4j-method-default-bg: var(--k4j-method-default-bg-dark);
+    --k4j-method-default-border: var(--k4j-method-default-border-dark);
+    --k4j-method-default-text: var(--k4j-method-default-text-dark);
+    --k4j-method-get-bg: var(--k4j-method-get-bg-dark);
+    --k4j-method-get-border: var(--k4j-method-get-border-dark);
+    --k4j-method-get-text: var(--k4j-method-get-text-dark);
+    --k4j-method-post-bg: var(--k4j-method-post-bg-dark);
+    --k4j-method-post-border: var(--k4j-method-post-border-dark);
+    --k4j-method-post-text: var(--k4j-method-post-text-dark);
+    --k4j-method-put-bg: var(--k4j-method-put-bg-dark);
+    --k4j-method-put-border: var(--k4j-method-put-border-dark);
+    --k4j-method-put-text: var(--k4j-method-put-text-dark);
+    --k4j-method-delete-bg: var(--k4j-method-delete-bg-dark);
+    --k4j-method-delete-border: var(--k4j-method-delete-border-dark);
+    --k4j-method-delete-text: var(--k4j-method-delete-text-dark);
+    --k4j-method-patch-bg: var(--k4j-method-patch-bg-dark);
+    --k4j-method-patch-border: var(--k4j-method-patch-border-dark);
+    --k4j-method-patch-text: var(--k4j-method-patch-text-dark);
+    --k4j-method-head-bg: var(--k4j-method-head-bg-dark);
+    --k4j-method-head-border: var(--k4j-method-head-border-dark);
+    --k4j-method-head-text: var(--k4j-method-head-text-dark);
+    --k4j-method-options-bg: var(--k4j-method-options-bg-dark);
+    --k4j-method-options-border: var(--k4j-method-options-border-dark);
+    --k4j-method-options-text: var(--k4j-method-options-text-dark);
+    --k4j-method-trace-bg: var(--k4j-method-trace-bg-dark);
+    --k4j-method-trace-border: var(--k4j-method-trace-border-dark);
+    --k4j-method-trace-text: var(--k4j-method-trace-text-dark);
+    --k4j-method-query-bg: var(--k4j-method-query-bg-dark);
+    --k4j-method-query-border: var(--k4j-method-query-border-dark);
+    --k4j-method-query-text: var(--k4j-method-query-text-dark);
+    --k4j-shadow-color: var(--k4j-shadow-color-dark);
+    --k4j-shadow-color-strong: var(--k4j-shadow-color-strong-dark);
+    --k4j-scrollbar-track: var(--k4j-scrollbar-track-dark);
+    --k4j-scrollbar-thumb: var(--k4j-scrollbar-thumb-dark);
+  }
+}
+
+:root[data-color-scheme='dark'] {
+  --k4j-bg-canvas: var(--k4j-bg-canvas-dark);
+  --k4j-bg-sider: var(--k4j-bg-sider-dark);
+  --k4j-bg-surface: var(--k4j-bg-surface-dark);
+  --k4j-bg-subtle: var(--k4j-bg-subtle-dark);
+  --k4j-bg-muted: var(--k4j-bg-muted-dark);
+  --k4j-border: var(--k4j-border-dark);
+  --k4j-border-subtle: var(--k4j-border-subtle-dark);
+  --k4j-text-primary: var(--k4j-text-primary-dark);
+  --k4j-text-secondary: var(--k4j-text-secondary-dark);
+  --k4j-text-tertiary: var(--k4j-text-tertiary-dark);
+  --k4j-sidebar-count-bg: var(--k4j-sidebar-count-bg-dark);
+  --k4j-tab-hover-bg: var(--k4j-tab-hover-bg-dark);
+  --k4j-primary: var(--k4j-primary-dark);
+  --k4j-primary-hover: var(--k4j-primary-hover-dark);
+  --k4j-primary-text: var(--k4j-primary-text-dark);
+  --k4j-primary-soft: var(--k4j-primary-soft-dark);
+  --k4j-primary-soft-border: var(--k4j-primary-soft-border-dark);
+  --k4j-sidebar-selected-bg: var(--k4j-sidebar-selected-bg-dark);
+  --k4j-sidebar-selected-hover-bg: var(--k4j-sidebar-selected-hover-bg-dark);
+  --k4j-sidebar-selected-text: var(--k4j-sidebar-selected-text-dark);
+  --k4j-sidebar-selected-hover-text: var(--k4j-sidebar-selected-hover-text-dark);
+  --k4j-sidebar-selected-border: var(--k4j-sidebar-selected-border-dark);
+  --k4j-sidebar-selected-indicator: var(--k4j-sidebar-selected-indicator-dark);
+  --k4j-sidebar-selected-pill-bg: var(--k4j-sidebar-selected-pill-bg-dark);
+  --k4j-sidebar-submenu-selected-bg: var(--k4j-sidebar-submenu-selected-bg-dark);
+  --k4j-sidebar-submenu-selected-hover-bg: var(--k4j-sidebar-submenu-selected-hover-bg-dark);
+  --k4j-sidebar-submenu-selected-border: var(--k4j-sidebar-submenu-selected-border-dark);
+  --k4j-hero-radial: var(--k4j-hero-radial-dark);
+  --k4j-hero-grad-start: var(--k4j-hero-grad-start-dark);
+  --k4j-hero-grad-mid: var(--k4j-hero-grad-mid-dark);
+  --k4j-hero-grad-end: var(--k4j-hero-grad-end-dark);
+  --k4j-hero-border: var(--k4j-hero-border-dark);
+  --k4j-hero-code-bg: var(--k4j-hero-code-bg-dark);
+  --k4j-hero-code-border: var(--k4j-hero-code-border-dark);
+  --k4j-hero-version-text: var(--k4j-hero-version-text-dark);
+  --k4j-success: var(--k4j-success-dark);
+  --k4j-warning-text: var(--k4j-warning-text-dark);
+  --k4j-danger-text: var(--k4j-danger-text-dark);
+  --k4j-badge-success-bg: var(--k4j-badge-success-bg-dark);
+  --k4j-badge-success-border: var(--k4j-badge-success-border-dark);
+  --k4j-badge-success-text: var(--k4j-badge-success-text-dark);
+  --k4j-badge-warning-bg: var(--k4j-badge-warning-bg-dark);
+  --k4j-badge-warning-border: var(--k4j-badge-warning-border-dark);
+  --k4j-badge-warning-text: var(--k4j-badge-warning-text-dark);
+  --k4j-badge-info-bg: var(--k4j-badge-info-bg-dark);
+  --k4j-badge-info-border: var(--k4j-badge-info-border-dark);
+  --k4j-badge-info-text: var(--k4j-badge-info-text-dark);
+  --k4j-search-highlight-bg: var(--k4j-search-highlight-bg-dark);
+  --k4j-search-highlight-text: var(--k4j-search-highlight-text-dark);
+  --k4j-code-bg: var(--k4j-code-bg-dark);
+  --k4j-code-editor-bg: var(--k4j-code-editor-bg-dark);
+  --k4j-code-text: var(--k4j-code-text-dark);
+  --k4j-code-gutter-bg: var(--k4j-code-gutter-bg-dark);
+  --k4j-code-gutter-text: var(--k4j-code-gutter-text-dark);
+  --k4j-code-active-line: var(--k4j-code-active-line-dark);
+  --k4j-code-hover-bg: var(--k4j-code-hover-bg-dark);
+  --k4j-code-hover-accent: var(--k4j-code-hover-accent-dark);
+  --k4j-code-hover-border: var(--k4j-code-hover-border-dark);
+  --k4j-code-focus-ring: var(--k4j-code-focus-ring-dark);
+  --k4j-syn-meta: var(--k4j-syn-meta-dark);
+  --k4j-syn-keyword: var(--k4j-syn-keyword-dark);
+  --k4j-syn-atom: var(--k4j-syn-atom-dark);
+  --k4j-syn-number: var(--k4j-syn-number-dark);
+  --k4j-syn-string: var(--k4j-syn-string-dark);
+  --k4j-syn-special: var(--k4j-syn-special-dark);
+  --k4j-syn-def: var(--k4j-syn-def-dark);
+  --k4j-syn-local: var(--k4j-syn-local-dark);
+  --k4j-syn-type: var(--k4j-syn-type-dark);
+  --k4j-syn-class: var(--k4j-syn-class-dark);
+  --k4j-syn-property: var(--k4j-syn-property-dark);
+  --k4j-syn-key: var(--k4j-syn-key-dark);
+  --k4j-syn-comment: var(--k4j-syn-comment-dark);
+  --k4j-syn-invalid: var(--k4j-syn-invalid-dark);
+  --k4j-hljs-addition-bg: var(--k4j-hljs-addition-bg-dark);
+  --k4j-hljs-addition-text: var(--k4j-hljs-addition-text-dark);
+  --k4j-hljs-deletion-bg: var(--k4j-hljs-deletion-bg-dark);
+  --k4j-hljs-deletion-text: var(--k4j-hljs-deletion-text-dark);
+  --k4j-method-default-bg: var(--k4j-method-default-bg-dark);
+  --k4j-method-default-border: var(--k4j-method-default-border-dark);
+  --k4j-method-default-text: var(--k4j-method-default-text-dark);
+  --k4j-method-get-bg: var(--k4j-method-get-bg-dark);
+  --k4j-method-get-border: var(--k4j-method-get-border-dark);
+  --k4j-method-get-text: var(--k4j-method-get-text-dark);
+  --k4j-method-post-bg: var(--k4j-method-post-bg-dark);
+  --k4j-method-post-border: var(--k4j-method-post-border-dark);
+  --k4j-method-post-text: var(--k4j-method-post-text-dark);
+  --k4j-method-put-bg: var(--k4j-method-put-bg-dark);
+  --k4j-method-put-border: var(--k4j-method-put-border-dark);
+  --k4j-method-put-text: var(--k4j-method-put-text-dark);
+  --k4j-method-delete-bg: var(--k4j-method-delete-bg-dark);
+  --k4j-method-delete-border: var(--k4j-method-delete-border-dark);
+  --k4j-method-delete-text: var(--k4j-method-delete-text-dark);
+  --k4j-method-patch-bg: var(--k4j-method-patch-bg-dark);
+  --k4j-method-patch-border: var(--k4j-method-patch-border-dark);
+  --k4j-method-patch-text: var(--k4j-method-patch-text-dark);
+  --k4j-method-head-bg: var(--k4j-method-head-bg-dark);
+  --k4j-method-head-border: var(--k4j-method-head-border-dark);
+  --k4j-method-head-text: var(--k4j-method-head-text-dark);
+  --k4j-method-options-bg: var(--k4j-method-options-bg-dark);
+  --k4j-method-options-border: var(--k4j-method-options-border-dark);
+  --k4j-method-options-text: var(--k4j-method-options-text-dark);
+  --k4j-method-trace-bg: var(--k4j-method-trace-bg-dark);
+  --k4j-method-trace-border: var(--k4j-method-trace-border-dark);
+  --k4j-method-trace-text: var(--k4j-method-trace-text-dark);
+  --k4j-method-query-bg: var(--k4j-method-query-bg-dark);
+  --k4j-method-query-border: var(--k4j-method-query-border-dark);
+  --k4j-method-query-text: var(--k4j-method-query-text-dark);
+  --k4j-shadow-color: var(--k4j-shadow-color-dark);
+  --k4j-shadow-color-strong: var(--k4j-shadow-color-strong-dark);
+  --k4j-scrollbar-track: var(--k4j-scrollbar-track-dark);
+  --k4j-scrollbar-thumb: var(--k4j-scrollbar-thumb-dark);
+}
+
+/* Modern light-dark() resolution (Chrome 123+, Firefox 120+, Safari 17.5+) */
+@supports (color: light-dark(white, black)) {
+  :root,
+  :root[data-color-scheme='dark'],
+  :root[data-color-scheme='light'] {
+    --k4j-bg-canvas: light-dark(var(--k4j-bg-canvas-light), var(--k4j-bg-canvas-dark));
+    --k4j-bg-sider: light-dark(var(--k4j-bg-sider-light), var(--k4j-bg-sider-dark));
+    --k4j-bg-surface: light-dark(var(--k4j-bg-surface-light), var(--k4j-bg-surface-dark));
+    --k4j-bg-subtle: light-dark(var(--k4j-bg-subtle-light), var(--k4j-bg-subtle-dark));
+    --k4j-bg-muted: light-dark(var(--k4j-bg-muted-light), var(--k4j-bg-muted-dark));
+    --k4j-border: light-dark(var(--k4j-border-light), var(--k4j-border-dark));
+    --k4j-border-subtle: light-dark(var(--k4j-border-subtle-light), var(--k4j-border-subtle-dark));
+    --k4j-text-primary: light-dark(var(--k4j-text-primary-light), var(--k4j-text-primary-dark));
+    --k4j-text-secondary: light-dark(var(--k4j-text-secondary-light), var(--k4j-text-secondary-dark));
+    --k4j-text-tertiary: light-dark(var(--k4j-text-tertiary-light), var(--k4j-text-tertiary-dark));
+    --k4j-sidebar-count-bg: light-dark(var(--k4j-sidebar-count-bg-light), var(--k4j-sidebar-count-bg-dark));
+    --k4j-tab-hover-bg: light-dark(var(--k4j-tab-hover-bg-light), var(--k4j-tab-hover-bg-dark));
+    --k4j-primary: light-dark(var(--k4j-primary-light), var(--k4j-primary-dark));
+    --k4j-primary-hover: light-dark(var(--k4j-primary-hover-light), var(--k4j-primary-hover-dark));
+    --k4j-primary-text: light-dark(var(--k4j-primary-text-light), var(--k4j-primary-text-dark));
+    --k4j-primary-soft: light-dark(var(--k4j-primary-soft-light), var(--k4j-primary-soft-dark));
+    --k4j-primary-soft-border: light-dark(var(--k4j-primary-soft-border-light), var(--k4j-primary-soft-border-dark));
+    --k4j-sidebar-selected-bg: light-dark(var(--k4j-sidebar-selected-bg-light), var(--k4j-sidebar-selected-bg-dark));
+    --k4j-sidebar-selected-hover-bg: light-dark(
+      var(--k4j-sidebar-selected-hover-bg-light),
+      var(--k4j-sidebar-selected-hover-bg-dark)
+    );
+    --k4j-sidebar-selected-text: light-dark(
+      var(--k4j-sidebar-selected-text-light),
+      var(--k4j-sidebar-selected-text-dark)
+    );
+    --k4j-sidebar-selected-hover-text: light-dark(
+      var(--k4j-sidebar-selected-hover-text-light),
+      var(--k4j-sidebar-selected-hover-text-dark)
+    );
+    --k4j-sidebar-selected-border: light-dark(
+      var(--k4j-sidebar-selected-border-light),
+      var(--k4j-sidebar-selected-border-dark)
+    );
+    --k4j-sidebar-selected-indicator: light-dark(
+      var(--k4j-sidebar-selected-indicator-light),
+      var(--k4j-sidebar-selected-indicator-dark)
+    );
+    --k4j-sidebar-selected-pill-bg: light-dark(
+      var(--k4j-sidebar-selected-pill-bg-light),
+      var(--k4j-sidebar-selected-pill-bg-dark)
+    );
+    --k4j-sidebar-submenu-selected-bg: light-dark(
+      var(--k4j-sidebar-submenu-selected-bg-light),
+      var(--k4j-sidebar-submenu-selected-bg-dark)
+    );
+    --k4j-sidebar-submenu-selected-hover-bg: light-dark(
+      var(--k4j-sidebar-submenu-selected-hover-bg-light),
+      var(--k4j-sidebar-submenu-selected-hover-bg-dark)
+    );
+    --k4j-sidebar-submenu-selected-border: light-dark(
+      var(--k4j-sidebar-submenu-selected-border-light),
+      var(--k4j-sidebar-submenu-selected-border-dark)
+    );
+    --k4j-hero-radial: light-dark(var(--k4j-hero-radial-light), var(--k4j-hero-radial-dark));
+    --k4j-hero-grad-start: light-dark(var(--k4j-hero-grad-start-light), var(--k4j-hero-grad-start-dark));
+    --k4j-hero-grad-mid: light-dark(var(--k4j-hero-grad-mid-light), var(--k4j-hero-grad-mid-dark));
+    --k4j-hero-grad-end: light-dark(var(--k4j-hero-grad-end-light), var(--k4j-hero-grad-end-dark));
+    --k4j-hero-border: light-dark(var(--k4j-hero-border-light), var(--k4j-hero-border-dark));
+    --k4j-hero-code-bg: light-dark(var(--k4j-hero-code-bg-light), var(--k4j-hero-code-bg-dark));
+    --k4j-hero-code-border: light-dark(var(--k4j-hero-code-border-light), var(--k4j-hero-code-border-dark));
+    --k4j-hero-version-text: light-dark(var(--k4j-hero-version-text-light), var(--k4j-hero-version-text-dark));
+    --k4j-success: light-dark(var(--k4j-success-light), var(--k4j-success-dark));
+    --k4j-warning-text: light-dark(var(--k4j-warning-text-light), var(--k4j-warning-text-dark));
+    --k4j-danger-text: light-dark(var(--k4j-danger-text-light), var(--k4j-danger-text-dark));
+    --k4j-badge-success-bg: light-dark(var(--k4j-badge-success-bg-light), var(--k4j-badge-success-bg-dark));
+    --k4j-badge-success-border: light-dark(var(--k4j-badge-success-border-light), var(--k4j-badge-success-border-dark));
+    --k4j-badge-success-text: light-dark(var(--k4j-badge-success-text-light), var(--k4j-badge-success-text-dark));
+    --k4j-badge-warning-bg: light-dark(var(--k4j-badge-warning-bg-light), var(--k4j-badge-warning-bg-dark));
+    --k4j-badge-warning-border: light-dark(var(--k4j-badge-warning-border-light), var(--k4j-badge-warning-border-dark));
+    --k4j-badge-warning-text: light-dark(var(--k4j-badge-warning-text-light), var(--k4j-badge-warning-text-dark));
+    --k4j-badge-info-bg: light-dark(var(--k4j-badge-info-bg-light), var(--k4j-badge-info-bg-dark));
+    --k4j-badge-info-border: light-dark(var(--k4j-badge-info-border-light), var(--k4j-badge-info-border-dark));
+    --k4j-badge-info-text: light-dark(var(--k4j-badge-info-text-light), var(--k4j-badge-info-text-dark));
+    --k4j-search-highlight-bg: light-dark(var(--k4j-search-highlight-bg-light), var(--k4j-search-highlight-bg-dark));
+    --k4j-search-highlight-text: light-dark(
+      var(--k4j-search-highlight-text-light),
+      var(--k4j-search-highlight-text-dark)
+    );
+    --k4j-code-bg: light-dark(var(--k4j-code-bg-light), var(--k4j-code-bg-dark));
+    --k4j-code-editor-bg: light-dark(var(--k4j-code-editor-bg-light), var(--k4j-code-editor-bg-dark));
+    --k4j-code-text: light-dark(var(--k4j-code-text-light), var(--k4j-code-text-dark));
+    --k4j-code-gutter-bg: light-dark(var(--k4j-code-gutter-bg-light), var(--k4j-code-gutter-bg-dark));
+    --k4j-code-gutter-text: light-dark(var(--k4j-code-gutter-text-light), var(--k4j-code-gutter-text-dark));
+    --k4j-code-active-line: light-dark(var(--k4j-code-active-line-light), var(--k4j-code-active-line-dark));
+    --k4j-code-hover-bg: light-dark(var(--k4j-code-hover-bg-light), var(--k4j-code-hover-bg-dark));
+    --k4j-code-hover-accent: light-dark(var(--k4j-code-hover-accent-light), var(--k4j-code-hover-accent-dark));
+    --k4j-code-hover-border: light-dark(var(--k4j-code-hover-border-light), var(--k4j-code-hover-border-dark));
+    --k4j-code-focus-ring: light-dark(var(--k4j-code-focus-ring-light), var(--k4j-code-focus-ring-dark));
+    --k4j-syn-meta: light-dark(var(--k4j-syn-meta-light), var(--k4j-syn-meta-dark));
+    --k4j-syn-keyword: light-dark(var(--k4j-syn-keyword-light), var(--k4j-syn-keyword-dark));
+    --k4j-syn-atom: light-dark(var(--k4j-syn-atom-light), var(--k4j-syn-atom-dark));
+    --k4j-syn-number: light-dark(var(--k4j-syn-number-light), var(--k4j-syn-number-dark));
+    --k4j-syn-string: light-dark(var(--k4j-syn-string-light), var(--k4j-syn-string-dark));
+    --k4j-syn-special: light-dark(var(--k4j-syn-special-light), var(--k4j-syn-special-dark));
+    --k4j-syn-def: light-dark(var(--k4j-syn-def-light), var(--k4j-syn-def-dark));
+    --k4j-syn-local: light-dark(var(--k4j-syn-local-light), var(--k4j-syn-local-dark));
+    --k4j-syn-type: light-dark(var(--k4j-syn-type-light), var(--k4j-syn-type-dark));
+    --k4j-syn-class: light-dark(var(--k4j-syn-class-light), var(--k4j-syn-class-dark));
+    --k4j-syn-property: light-dark(var(--k4j-syn-property-light), var(--k4j-syn-property-dark));
+    --k4j-syn-key: light-dark(var(--k4j-syn-key-light), var(--k4j-syn-key-dark));
+    --k4j-syn-comment: light-dark(var(--k4j-syn-comment-light), var(--k4j-syn-comment-dark));
+    --k4j-syn-invalid: light-dark(var(--k4j-syn-invalid-light), var(--k4j-syn-invalid-dark));
+    --k4j-hljs-addition-bg: light-dark(var(--k4j-hljs-addition-bg-light), var(--k4j-hljs-addition-bg-dark));
+    --k4j-hljs-addition-text: light-dark(var(--k4j-hljs-addition-text-light), var(--k4j-hljs-addition-text-dark));
+    --k4j-hljs-deletion-bg: light-dark(var(--k4j-hljs-deletion-bg-light), var(--k4j-hljs-deletion-bg-dark));
+    --k4j-hljs-deletion-text: light-dark(var(--k4j-hljs-deletion-text-light), var(--k4j-hljs-deletion-text-dark));
+    --k4j-method-default-bg: light-dark(var(--k4j-method-default-bg-light), var(--k4j-method-default-bg-dark));
+    --k4j-method-default-border: light-dark(
+      var(--k4j-method-default-border-light),
+      var(--k4j-method-default-border-dark)
+    );
+    --k4j-method-default-text: light-dark(var(--k4j-method-default-text-light), var(--k4j-method-default-text-dark));
+    --k4j-method-get-bg: light-dark(var(--k4j-method-get-bg-light), var(--k4j-method-get-bg-dark));
+    --k4j-method-get-border: light-dark(var(--k4j-method-get-border-light), var(--k4j-method-get-border-dark));
+    --k4j-method-get-text: light-dark(var(--k4j-method-get-text-light), var(--k4j-method-get-text-dark));
+    --k4j-method-post-bg: light-dark(var(--k4j-method-post-bg-light), var(--k4j-method-post-bg-dark));
+    --k4j-method-post-border: light-dark(var(--k4j-method-post-border-light), var(--k4j-method-post-border-dark));
+    --k4j-method-post-text: light-dark(var(--k4j-method-post-text-light), var(--k4j-method-post-text-dark));
+    --k4j-method-put-bg: light-dark(var(--k4j-method-put-bg-light), var(--k4j-method-put-bg-dark));
+    --k4j-method-put-border: light-dark(var(--k4j-method-put-border-light), var(--k4j-method-put-border-dark));
+    --k4j-method-put-text: light-dark(var(--k4j-method-put-text-light), var(--k4j-method-put-text-dark));
+    --k4j-method-delete-bg: light-dark(var(--k4j-method-delete-bg-light), var(--k4j-method-delete-bg-dark));
+    --k4j-method-delete-border: light-dark(var(--k4j-method-delete-border-light), var(--k4j-method-delete-border-dark));
+    --k4j-method-delete-text: light-dark(var(--k4j-method-delete-text-light), var(--k4j-method-delete-text-dark));
+    --k4j-method-patch-bg: light-dark(var(--k4j-method-patch-bg-light), var(--k4j-method-patch-bg-dark));
+    --k4j-method-patch-border: light-dark(var(--k4j-method-patch-border-light), var(--k4j-method-patch-border-dark));
+    --k4j-method-patch-text: light-dark(var(--k4j-method-patch-text-light), var(--k4j-method-patch-text-dark));
+    --k4j-method-head-bg: light-dark(var(--k4j-method-head-bg-light), var(--k4j-method-head-bg-dark));
+    --k4j-method-head-border: light-dark(var(--k4j-method-head-border-light), var(--k4j-method-head-border-dark));
+    --k4j-method-head-text: light-dark(var(--k4j-method-head-text-light), var(--k4j-method-head-text-dark));
+    --k4j-method-options-bg: light-dark(var(--k4j-method-options-bg-light), var(--k4j-method-options-bg-dark));
+    --k4j-method-options-border: light-dark(
+      var(--k4j-method-options-border-light),
+      var(--k4j-method-options-border-dark)
+    );
+    --k4j-method-options-text: light-dark(var(--k4j-method-options-text-light), var(--k4j-method-options-text-dark));
+    --k4j-method-trace-bg: light-dark(var(--k4j-method-trace-bg-light), var(--k4j-method-trace-bg-dark));
+    --k4j-method-trace-border: light-dark(var(--k4j-method-trace-border-light), var(--k4j-method-trace-border-dark));
+    --k4j-method-trace-text: light-dark(var(--k4j-method-trace-text-light), var(--k4j-method-trace-text-dark));
+    --k4j-method-query-bg: light-dark(var(--k4j-method-query-bg-light), var(--k4j-method-query-bg-dark));
+    --k4j-method-query-border: light-dark(var(--k4j-method-query-border-light), var(--k4j-method-query-border-dark));
+    --k4j-method-query-text: light-dark(var(--k4j-method-query-text-light), var(--k4j-method-query-text-dark));
+    --k4j-shadow-color: light-dark(var(--k4j-shadow-color-light), var(--k4j-shadow-color-dark));
+    --k4j-shadow-color-strong: light-dark(var(--k4j-shadow-color-strong-light), var(--k4j-shadow-color-strong-dark));
+    --k4j-scrollbar-track: light-dark(var(--k4j-scrollbar-track-light), var(--k4j-scrollbar-track-dark));
+    --k4j-scrollbar-thumb: light-dark(var(--k4j-scrollbar-thumb-light), var(--k4j-scrollbar-thumb-dark));
+  }
+}
+
+/* Highlight.js theme-aware overrides */
+.hljs {
+  color: var(--k4j-code-text);
+  background: var(--k4j-code-bg);
+}
+
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  color: var(--k4j-syn-keyword);
+}
+
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  color: var(--k4j-syn-def);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: var(--k4j-syn-atom);
+}
+
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  color: var(--k4j-syn-string);
+}
+
+.hljs-built_in,
+.hljs-symbol {
+  color: var(--k4j-syn-special);
+}
+
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  color: var(--k4j-syn-comment);
+}
+
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  color: var(--k4j-syn-key);
+}
+
+.hljs-subst {
+  color: var(--k4j-code-text);
+}
+
+.hljs-section {
+  color: var(--k4j-primary-text);
+  font-weight: bold;
+}
+
+.hljs-bullet {
+  color: var(--k4j-warning-text);
+}
+
+.hljs-emphasis {
+  color: var(--k4j-code-text);
+  font-style: italic;
+}
+
+.hljs-strong {
+  color: var(--k4j-code-text);
+  font-weight: bold;
+}
+
+.hljs-addition {
+  color: var(--k4j-hljs-addition-text);
+  background-color: var(--k4j-hljs-addition-bg);
+}
+
+.hljs-deletion {
+  color: var(--k4j-hljs-deletion-text);
+  background-color: var(--k4j-hljs-deletion-bg);
+}
+
+/* HTTP Method Badge semantic variants */
+.knife4j-method-badge-default {
+  background-color: var(--k4j-method-default-bg);
+  border-color: var(--k4j-method-default-border);
+  color: var(--k4j-method-default-text);
+}
+
+.knife4j-method-badge-get {
+  background-color: var(--k4j-method-get-bg);
+  border-color: var(--k4j-method-get-border);
+  color: var(--k4j-method-get-text);
+}
+
+.knife4j-method-badge-post {
+  background-color: var(--k4j-method-post-bg);
+  border-color: var(--k4j-method-post-border);
+  color: var(--k4j-method-post-text);
+}
+
+.knife4j-method-badge-put {
+  background-color: var(--k4j-method-put-bg);
+  border-color: var(--k4j-method-put-border);
+  color: var(--k4j-method-put-text);
+}
+
+.knife4j-method-badge-delete {
+  background-color: var(--k4j-method-delete-bg);
+  border-color: var(--k4j-method-delete-border);
+  color: var(--k4j-method-delete-text);
+}
+
+.knife4j-method-badge-patch {
+  background-color: var(--k4j-method-patch-bg);
+  border-color: var(--k4j-method-patch-border);
+  color: var(--k4j-method-patch-text);
+}
+
+.knife4j-method-badge-head {
+  background-color: var(--k4j-method-head-bg);
+  border-color: var(--k4j-method-head-border);
+  color: var(--k4j-method-head-text);
+}
+
+.knife4j-method-badge-options {
+  background-color: var(--k4j-method-options-bg);
+  border-color: var(--k4j-method-options-border);
+  color: var(--k4j-method-options-text);
+}
+
+.knife4j-method-badge-trace {
+  background-color: var(--k4j-method-trace-bg);
+  border-color: var(--k4j-method-trace-border);
+  color: var(--k4j-method-trace-text);
+}
+
+.knife4j-method-badge-query {
+  background-color: var(--k4j-method-query-bg);
+  border-color: var(--k4j-method-query-border);
+  color: var(--k4j-method-query-text);
+}
+
+/* Settings accent color swatch picker */
+.knife4j-theme-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.knife4j-theme-color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--k4j-border);
+  background: var(--k4j-bg-surface);
+  color: var(--k4j-text-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.knife4j-theme-color-option:hover {
+  border-color: var(--k4j-primary);
+  background: var(--k4j-bg-subtle);
+}
+
+.knife4j-theme-color-option[aria-checked='true'] {
+  border-color: var(--k4j-primary);
+  background: var(--k4j-primary-soft);
+  color: var(--k4j-primary-text);
+  font-weight: 600;
+}
+
+.knife4j-theme-color-option:focus-visible {
+  outline: 2px solid var(--k4j-primary);
+  outline-offset: 2px;
+}
+
+.knife4j-theme-color-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 9px;
+  flex: 0 0 auto;
+  forced-color-adjust: none;
+}
+
+/* History item hover without inline JS style mutation */
+.knife4j-history-item {
+  padding: 8px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--k4j-border-subtle);
+  background: transparent;
+}
+
+.knife4j-history-item:hover,
+.knife4j-history-item:focus-visible {
+  background: var(--k4j-bg-subtle);
+}
+
+@media (forced-colors: active) {
+  .knife4j-theme-color-option[aria-checked='true'] {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .knife4j-theme-color-option:focus-visible {
+    outline-color: Highlight;
+  }
+}

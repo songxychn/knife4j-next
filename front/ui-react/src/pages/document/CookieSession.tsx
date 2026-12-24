@@ -15,7 +15,7 @@ const DEFAULT_HTTP_REQUEST: GlobalParamHttpRequest = {
   headers: '{\n  "Content-Type": "application/json"\n}',
   body: '',
 };
-const SECTION_CARD_STYLE = { background: '#fafafa' };
+const SECTION_CARD_STYLE = { background: 'var(--k4j-bg-subtle)' };
 
 function optionalRequest(request: GlobalParamHttpRequest | undefined): GlobalParamHttpRequest | undefined {
   if (!request?.url.trim()) return undefined;

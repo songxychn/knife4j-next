@@ -6,13 +6,13 @@ import { xml } from '@codemirror/lang-xml';
 import {
   bracketMatching,
   syntaxHighlighting,
-  defaultHighlightStyle,
   indentOnInput,
   foldGutter,
   foldKeymap,
   unfoldAll,
 } from '@codemirror/language';
 import { history, defaultKeymap, historyKeymap } from '@codemirror/commands';
+import { knife4jHighlightStyle } from '../theme/codeMirrorTheme';
 
 export type CodeEditorLanguage = 'json' | 'xml' | 'text';
 
@@ -39,17 +39,18 @@ const baseTheme = EditorView.theme({
   '&': {
     fontSize: '13px',
     fontFamily: 'monospace',
-    border: '1px solid #d9d9d9',
+    border: '1px solid var(--k4j-border)',
     borderRadius: '6px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--k4j-code-editor-bg)',
+    color: 'var(--k4j-code-text)',
     height: 'var(--knife4j-code-editor-height, auto)',
     minHeight: 'var(--knife4j-code-editor-min-height, 120px)',
     maxHeight: 'var(--knife4j-code-editor-max-height, 400px)',
   },
   '&.cm-focused': {
     outline: 'none',
-    borderColor: '#4096ff',
-    boxShadow: '0 0 0 2px rgba(5,145,255,0.1)',
+    borderColor: 'var(--k4j-primary)',
+    boxShadow: '0 0 0 2px var(--k4j-code-focus-ring)',
   },
   '.cm-scroller': {
     overflow: 'auto',
@@ -58,11 +59,28 @@ const baseTheme = EditorView.theme({
   '.cm-content': {
     padding: '8px 4px',
     minHeight: '80px',
+    caretColor: 'var(--k4j-code-text)',
+  },
+  '.cm-cursor, .cm-dropCursor': {
+    borderLeftColor: 'var(--k4j-code-text)',
+  },
+  '.cm-activeLine': {
+    backgroundColor: 'var(--k4j-code-active-line)',
+  },
+  '.cm-activeLineGutter': {
+    backgroundColor: 'var(--k4j-code-active-line)',
   },
   '.cm-gutters': {
-    borderRight: '1px solid #f0f0f0',
-    backgroundColor: '#fafafa',
-    color: '#bbb',
+    borderRight: '1px solid var(--k4j-border-subtle)',
+    backgroundColor: 'var(--k4j-code-gutter-bg)',
+    color: 'var(--k4j-code-gutter-text)',
+  },
+  '.cm-foldPlaceholder': {
+    backgroundColor: 'var(--k4j-bg-muted)',
+    border: '1px solid var(--k4j-border)',
+    color: 'var(--k4j-text-secondary)',
+    borderRadius: '4px',
+    padding: '0 5px',
   },
 });
 
@@ -105,7 +123,7 @@ const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEd
         highlightActiveLine(),
         history(),
         indentOnInput(),
-        syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+        syntaxHighlighting(knife4jHighlightStyle, { fallback: true }),
         bracketMatching(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
         langExt,

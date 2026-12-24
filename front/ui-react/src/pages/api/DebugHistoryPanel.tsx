@@ -165,7 +165,7 @@ function BodyBlock({
             wordBreak: 'break-all',
             maxHeight: 240,
             overflow: 'auto',
-            background: '#f5f5f5',
+            background: 'var(--k4j-bg-muted)',
             padding: 10,
             paddingRight: canCopy ? 40 : 10,
             borderRadius: 4,
@@ -185,7 +185,7 @@ function BodyBlock({
                 position: 'absolute',
                 top: 4,
                 right: 4,
-                color: 'rgba(0,0,0,0.45)',
+                color: 'var(--k4j-text-tertiary)',
               }}
             />
           </Tooltip>
@@ -243,7 +243,7 @@ export default function DebugHistoryPanel({
     width: collapsed ? COLLAPSED_WIDTH : PANEL_WIDTH,
     minWidth: collapsed ? COLLAPSED_WIDTH : PANEL_WIDTH,
     boxSizing: 'border-box' as const,
-    borderLeft: '1px solid #f0f0f0',
+    borderLeft: '1px solid var(--k4j-border)',
     background: 'transparent',
     display: 'flex' as const,
     flexDirection: 'column' as const,
@@ -270,7 +270,7 @@ export default function DebugHistoryPanel({
             <Tag color={METHOD_COLORS[selected.method.toUpperCase()] ?? 'default'} style={{ margin: 0 }}>
               {selected.method}
             </Tag>
-            <Tag color={statusTagColor(selected)} style={{ margin: 0, color: '#434343' }}>
+            <Tag color={statusTagColor(selected)} style={{ margin: 0 }}>
               {statusLabel(selected, t)}
             </Tag>
             {selected.isSse && <Tag style={{ margin: 0 }}>SSE</Tag>}
@@ -329,7 +329,7 @@ export default function DebugHistoryPanel({
                 {t('apiDebug.history.field.url')}: {selected.resolvedUrl}
               </div>
               {selected.errorMessage && (
-                <div style={{ color: '#cf1322' }}>
+                <div style={{ color: 'var(--k4j-danger-text)' }}>
                   {t('apiDebug.history.field.error')}: {selected.errorMessage}
                 </div>
               )}
@@ -399,7 +399,7 @@ export default function DebugHistoryPanel({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '8px 10px',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid var(--k4j-border)',
             flex: '0 0 auto',
           }}
         >
@@ -438,7 +438,7 @@ export default function DebugHistoryPanel({
         <div
           style={{
             padding: '6px 10px',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid var(--k4j-border)',
             flex: '0 0 auto',
           }}
         >
@@ -475,23 +475,13 @@ export default function DebugHistoryPanel({
                 key={entry.id}
                 role="button"
                 tabIndex={0}
+                className="knife4j-history-item"
                 onClick={() => setSelectedId(entry.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     setSelectedId(entry.id);
                   }
-                }}
-                style={{
-                  padding: '8px 10px',
-                  cursor: 'pointer',
-                  borderBottom: '1px solid #f5f5f5',
-                }}
-                onMouseEnter={(event) => {
-                  event.currentTarget.style.background = '#fafafa';
-                }}
-                onMouseLeave={(event) => {
-                  event.currentTarget.style.background = 'transparent';
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
@@ -501,10 +491,7 @@ export default function DebugHistoryPanel({
                   >
                     {entry.method}
                   </Tag>
-                  <Tag
-                    color={statusTagColor(entry)}
-                    style={{ margin: 0, fontSize: 11, lineHeight: '18px', color: '#434343' }}
-                  >
+                  <Tag color={statusTagColor(entry)} style={{ margin: 0, fontSize: 11, lineHeight: '18px' }}>
                     {statusLabel(entry, t)}
                   </Tag>
                   {entry.isSse && <Tag style={{ margin: 0, fontSize: 11, lineHeight: '18px' }}>SSE</Tag>}

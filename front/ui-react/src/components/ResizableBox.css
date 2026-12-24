@@ -34,7 +34,7 @@
   width: 36px;
   height: 3px;
   border-radius: 999px;
-  background: #d9d9d9;
+  background: var(--k4j-border);
   transition:
     background 0.16s ease,
     width 0.16s ease;
@@ -43,12 +43,12 @@
 .knife4j-resizable-box-handle:hover::before,
 .knife4j-resizable-box-handle[data-dragging='true']::before,
 .knife4j-resizable-box-handle:focus-visible::before {
-  background: #1677ff;
+  background: var(--k4j-primary);
   width: 52px;
 }
 
 .knife4j-resizable-box-handle:focus-visible {
-  outline: 2px solid #1677ff;
+  outline: 2px solid var(--k4j-primary);
   outline-offset: -2px;
 }
 

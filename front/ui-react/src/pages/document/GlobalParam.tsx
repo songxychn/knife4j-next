@@ -50,7 +50,7 @@ const DEFAULT_VALUE_REQUEST: GlobalParamValueRequest = {
   jsonPath: '$.data.token',
   prefix: '',
 };
-const SECTION_CARD_STYLE = { background: '#fafafa' };
+const SECTION_CARD_STYLE = { background: 'var(--k4j-bg-subtle)' };
 
 type ParamFormValues = Omit<GlobalParamItem, 'id'>;
 

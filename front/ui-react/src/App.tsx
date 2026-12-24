@@ -1,6 +1,6 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, Suspense } from 'react';
-import { MenuFoldOutlined, MenuUnfoldOutlined, SettingOutlined } from '@ant-design/icons';
-import { Alert, Button, ConfigProvider, Dropdown, Drawer, Layout, MenuProps, Select } from 'antd';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense } from 'react';
+import { MenuFoldOutlined, MenuUnfoldOutlined, MoonOutlined, SettingOutlined, SunOutlined } from '@ant-design/icons';
+import { Alert, Button, ConfigProvider, Dropdown, Drawer, Layout, MenuProps, Select, Tooltip } from 'antd';
 import HttpMethodBadge from './components/HttpMethodBadge';
 import enUSLocale from 'antd/locale/en_US';
 import jaJPLocale from 'antd/locale/ja_JP';
@@ -16,7 +16,14 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { ApiChangeProvider } from './context/ApiChangeContext';
 import { SchemaEngineProvider } from './context/SchemaEngineContext';
 import { DEFAULT_LANGUAGE, normalizeSupportedLanguage, synchronizeI18nLanguage } from './locales/language';
-import type { SupportedLang } from './types/settings';
+import { DEFAULT_SETTINGS, type SupportedLang } from './types/settings';
+import {
+  buildAntdThemeConfig,
+  computeTwoStateToggleNextMode,
+  resolveColorScheme,
+  syncDocumentTheme,
+} from './theme/themeConfig';
+import { useSystemDarkScheme } from './theme/useSystemDarkScheme';
 import SidebarSearchMenu from './components/SidebarSearchMenu';
 import SettingsDrawer from './components/SettingsDrawer';
 import ResizableSeparator from './components/ResizableSeparator';
@@ -155,6 +162,26 @@ const AppInner: React.FC = () => {
   } = useGroup();
   const { t, i18n } = useTranslation();
   const { settings, setSetting } = useSettings();
+  const systemPrefersDark = useSystemDarkScheme();
+  const themeMode = settings.themeMode ?? DEFAULT_SETTINGS.themeMode;
+  const themeColor = settings.themeColor ?? DEFAULT_SETTINGS.themeColor;
+  const resolvedColorScheme = resolveColorScheme(themeMode, systemPrefersDark);
+  const antdThemeConfig = useMemo(
+    () => buildAntdThemeConfig(resolvedColorScheme, themeColor),
+    [resolvedColorScheme, themeColor],
+  );
+
+  useLayoutEffect(() => {
+    syncDocumentTheme(themeMode, themeColor);
+  }, [themeMode, themeColor]);
+
+  const handleToggleColorScheme = () => {
+    const nextMode = computeTwoStateToggleNextMode(themeMode, systemPrefersDark);
+    setSetting('themeMode', nextMode);
+  };
+  const themeToggleLabel = t(
+    resolvedColorScheme === 'dark' ? 'header.theme.switchToLight' : 'header.theme.switchToDark',
+  );
 
   /**
    * Initialize tab state from sessionStorage once on mount so that a page refresh keeps
@@ -558,50 +585,7 @@ const AppInner: React.FC = () => {
   );
 
   return (
-    <ConfigProvider
-      locale={antdLocaleMap[currentLang]}
-      theme={{
-        token: {
-          colorPrimary: '#2563eb',
-          colorInfo: '#2563eb',
-          colorText: '#0f172a',
-          colorTextSecondary: '#475569',
-          colorBorder: '#e2e8f0',
-          colorBorderSecondary: '#eef2f6',
-          borderRadius: 7,
-          fontFamily:
-            "-apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif",
-        },
-        components: {
-          Menu: {
-            itemBg: 'transparent',
-            subMenuItemBg: 'transparent',
-            itemColor: '#334155',
-            itemHoverBg: '#f1f5f9',
-            itemHoverColor: '#0f172a',
-            itemSelectedBg: '#bfdbfe',
-            itemSelectedColor: '#1e3a8a',
-            itemHeight: 36,
-            itemMarginBlock: 2,
-            itemMarginInline: 0,
-            itemBorderRadius: 6,
-          },
-          Tabs: {
-            itemSelectedColor: '#1d4ed8',
-            cardBg: 'transparent',
-          },
-          Table: {
-            headerBg: '#f8fafc',
-            headerColor: '#475569',
-            borderColor: '#eef2f6',
-            rowHoverBg: '#f8fafc',
-          },
-          Card: {
-            headerFontSizeSM: 13.5,
-          },
-        },
-      }}
-    >
+    <ConfigProvider locale={antdLocaleMap[currentLang]} theme={antdThemeConfig}>
       <Layout className="knife4j-app-layout" inert={settingsOpen || (compact && mobileMenuOpen)}>
         {compact ? (
           <Drawer
@@ -610,7 +594,7 @@ const AppInner: React.FC = () => {
             size={320}
             open={mobileMenuOpen}
             onClose={() => setMobileMenuOpen(false)}
-            styles={{ wrapper: { maxWidth: '100vw' }, body: { padding: 0, background: '#f8fafc' } }}
+            styles={{ wrapper: { maxWidth: '100vw' }, body: { padding: 0, background: 'var(--k4j-bg-sider)' } }}
           >
             {navigationContent}
           </Drawer>
@@ -671,6 +655,21 @@ const AppInner: React.FC = () => {
             />
             <span className="knife4j-header-title">{headerTitle}</span>
             <span className="knife4j-header-actions">
+              <Tooltip title={themeToggleLabel}>
+                <Button
+                  type="text"
+                  aria-label={themeToggleLabel}
+                  icon={
+                    resolvedColorScheme === 'dark' ? (
+                      <SunOutlined aria-hidden="true" />
+                    ) : (
+                      <MoonOutlined aria-hidden="true" />
+                    )
+                  }
+                  onClick={handleToggleColorScheme}
+                  style={{ fontSize: 15, width: 32, height: 32, borderRadius: 6 }}
+                />
+              </Tooltip>
               <Dropdown
                 menu={{
                   items: langMenuItems,

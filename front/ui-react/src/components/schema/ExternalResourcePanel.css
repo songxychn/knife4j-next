@@ -15,14 +15,14 @@
 }
 
 .knife4j-resource-passport {
-  background: #f6f8fb;
-  border-inline-start: 3px solid #1677ff;
+  background: var(--k4j-bg-subtle);
+  border-inline-start: 3px solid var(--k4j-primary);
   margin-block: 6px;
   padding: 10px 12px !important;
 }
 
 .knife4j-resource-passport-loaded {
-  border-inline-start-color: #389e0d;
+  border-inline-start-color: var(--k4j-success);
 }
 
 .knife4j-resource-passport .ant-checkbox-wrapper {

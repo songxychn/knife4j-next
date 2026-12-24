@@ -50,10 +50,10 @@ function changePill(status: ApiChangeStatus, label: string) {
         flex: '0 0 auto',
         marginLeft: 6,
         padding: '0 6px',
-        background: isAdded ? '#ecfdf5' : '#fffbeb',
-        border: `1px solid ${isAdded ? '#a7f3d0' : '#fde68a'}`,
+        background: isAdded ? 'var(--k4j-badge-success-bg)' : 'var(--k4j-badge-warning-bg)',
+        border: `1px solid ${isAdded ? 'var(--k4j-badge-success-border)' : 'var(--k4j-badge-warning-border)'}`,
         borderRadius: 999,
-        color: isAdded ? '#047857' : '#b45309',
+        color: isAdded ? 'var(--k4j-badge-success-text)' : 'var(--k4j-badge-warning-text)',
         fontSize: 10,
         fontWeight: 700,
         lineHeight: '16px',
@@ -128,7 +128,14 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
     return (
       <>
         {text.slice(0, index)}
-        <span style={{ backgroundColor: '#ffc069', color: '#000' }}>{text.slice(index, index + query.length)}</span>
+        <span
+          style={{
+            backgroundColor: 'var(--k4j-search-highlight-bg)',
+            color: 'var(--k4j-search-highlight-text)',
+          }}
+        >
+          {text.slice(index, index + query.length)}
+        </span>
         {text.slice(index + query.length)}
       </>
     );
@@ -426,7 +433,8 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
               alignItems: 'flex-start',
               gap: 6,
               padding: '6px 10px 0',
-              color: apiChanges.unavailableReason === 'preparing' ? '#475569' : '#b45309',
+              color:
+                apiChanges.unavailableReason === 'preparing' ? 'var(--k4j-text-secondary)' : 'var(--k4j-warning-text)',
               fontSize: 12,
               lineHeight: 1.4,
             }}
@@ -443,7 +451,7 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
             justifyContent: 'space-between',
             gap: 8,
             padding: '4px 10px 0',
-            color: '#475569',
+            color: 'var(--k4j-text-secondary)',
             fontSize: 12,
           }}
         >
@@ -453,7 +461,7 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
             size="small"
             icon={<CheckOutlined />}
             onClick={apiChanges.acknowledgeAll}
-            style={{ color: '#2563eb', paddingInline: 4, fontSize: 12, fontWeight: 600 }}
+            style={{ color: 'var(--k4j-primary-text)', paddingInline: 4, fontSize: 12, fontWeight: 600 }}
           >
             {t('sidebar.apiChange.markAllRead')}
           </Button>
@@ -465,7 +473,7 @@ const SidebarSearchMenu: React.FC<SidebarSearchMenuProps> = ({ selectedKey, onMe
             className="knife4j-sidebar-search"
             aria-label={t('sidebar.search.placeholder')}
             placeholder={t('sidebar.search.placeholder')}
-            prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+            prefix={<SearchOutlined style={{ color: 'var(--k4j-text-tertiary)' }} />}
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             allowClear

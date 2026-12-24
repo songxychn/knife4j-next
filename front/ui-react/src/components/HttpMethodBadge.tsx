@@ -94,20 +94,15 @@ export interface HttpMethodBadgeProps {
   style?: React.CSSProperties;
 }
 
+const KNOWN_METHOD_VARIANTS = new Set(['get', 'post', 'put', 'delete', 'patch', 'head', 'options', 'trace', 'query']);
+
 const HttpMethodBadge: React.FC<HttpMethodBadgeProps> = ({ method, size = 'md', preserveCase = false, style }) => {
-  const visual = getHttpMethodVisual(method);
+  const normalized = method.toLowerCase();
+  const variant = KNOWN_METHOD_VARIANTS.has(normalized) ? normalized : 'default';
   const label = preserveCase ? method : method.toUpperCase();
 
   return (
-    <span
-      className={`knife4j-method-badge knife4j-method-badge-${size}`}
-      style={{
-        backgroundColor: visual.bg,
-        borderColor: visual.border,
-        color: visual.text,
-        ...style,
-      }}
-    >
+    <span className={`knife4j-method-badge knife4j-method-badge-${size} knife4j-method-badge-${variant}`} style={style}>
       {label}
     </span>
   );

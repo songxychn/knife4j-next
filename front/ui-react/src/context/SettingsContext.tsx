@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import type { AppSettings } from '../types/settings';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_SETTINGS, type AppSettings } from '../types/settings';
 import { KNIFE4J_STORAGE_KEYS, getKnife4jStorageItem, setKnife4jStorageItem } from '../storage/knife4jStorage';
+import { readStoredColorScheme, readStoredThemeColor, syncThemeStorage } from '../theme/themeConfig';
 import {
   readSettingsOverrides,
   resolveAppSettings,
@@ -14,13 +15,29 @@ interface StoredSettings {
 }
 
 function loadOverrides(): SettingsOverrides {
+  let overrides: SettingsOverrides = {};
   try {
     const raw = getKnife4jStorageItem(localStorage, KNIFE4J_STORAGE_KEYS.settings);
-    if (!raw) return {};
-    return readSettingsOverrides(JSON.parse(raw) as unknown);
+    if (raw) {
+      overrides = readSettingsOverrides(JSON.parse(raw) as unknown);
+    }
   } catch {
-    return {};
+    overrides = {};
   }
+
+  if (overrides.themeMode === undefined) {
+    const storedScheme = readStoredColorScheme(localStorage);
+    if (storedScheme !== DEFAULT_SETTINGS.themeMode) {
+      overrides = { ...overrides, themeMode: storedScheme };
+    }
+  }
+  if (overrides.themeColor === undefined) {
+    const storedColor = readStoredThemeColor(localStorage);
+    if (storedColor !== DEFAULT_SETTINGS.themeColor) {
+      overrides = { ...overrides, themeColor: storedColor };
+    }
+  }
+  return overrides;
 }
 
 function saveOverrides(overrides: SettingsOverrides): boolean {
@@ -61,9 +78,24 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const settings = useMemo(() => resolveAppSettings(serverSettings, overrides), [serverSettings, overrides]);
 
   const setSetting = useCallback(<K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
-    const next: SettingsOverrides = { ...overridesRef.current, [key]: value };
+    const next: SettingsOverrides = { ...overridesRef.current };
+    if (
+      (key === 'themeMode' && value === DEFAULT_SETTINGS.themeMode) ||
+      (key === 'themeColor' && value === DEFAULT_SETTINGS.themeColor)
+    ) {
+      delete next[key];
+    } else {
+      next[key] = value;
+    }
     overridesRef.current = next;
     setOverridesState(next);
+    if (key === 'themeMode' || key === 'themeColor') {
+      syncThemeStorage(
+        localStorage,
+        next.themeMode ?? DEFAULT_SETTINGS.themeMode,
+        next.themeColor ?? DEFAULT_SETTINGS.themeColor,
+      );
+    }
     setPersistenceFailed(!saveOverrides(next));
   }, []);
 
@@ -71,7 +103,29 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const next: SettingsOverrides = {};
     overridesRef.current = next;
     setOverridesState(next);
+    syncThemeStorage(localStorage, DEFAULT_SETTINGS.themeMode, DEFAULT_SETTINGS.themeColor);
     setPersistenceFailed(!saveOverrides(next));
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key !== null &&
+        event.key !== KNIFE4J_STORAGE_KEYS.settings &&
+        event.key !== KNIFE4J_STORAGE_KEYS.colorScheme &&
+        event.key !== KNIFE4J_STORAGE_KEYS.themeColor
+      ) {
+        return;
+      }
+      const synced = loadOverrides();
+      if (!shallowEqualSettings(overridesRef.current, synced)) {
+        overridesRef.current = synced;
+        setOverridesState(synced);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const setServerSettings = useCallback((next: SettingsOverrides) => {

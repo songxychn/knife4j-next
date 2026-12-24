@@ -20,6 +20,29 @@ describe('stored settings language', () => {
   it('does not turn the legacy default language into an explicit override', () => {
     expect(readSettingsOverrides({ ...DEFAULT_SETTINGS, language: 'zh-CN' })).toEqual({});
   });
+
+  it('sanitizes stored themeMode and themeColor overrides', () => {
+    expect(
+      readSettingsOverrides({
+        version: SETTINGS_STORAGE_VERSION,
+        overrides: { themeMode: 'dark', themeColor: 'teal' },
+      }),
+    ).toEqual({ themeMode: 'dark', themeColor: 'teal' });
+
+    expect(
+      readSettingsOverrides({
+        version: SETTINGS_STORAGE_VERSION,
+        overrides: { themeMode: 'system', themeColor: 'blue' },
+      }),
+    ).toEqual({});
+
+    expect(
+      readSettingsOverrides({
+        version: SETTINGS_STORAGE_VERSION,
+        overrides: { themeMode: 'midnight', themeColor: 'neon' },
+      }),
+    ).toEqual({});
+  });
 });
 
 describe('effective settings resolution', () => {

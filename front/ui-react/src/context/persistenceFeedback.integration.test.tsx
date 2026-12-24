@@ -22,11 +22,13 @@ vi.mock('antd', async () => {
     Checkbox: Widget,
     Divider: Widget,
     Input: Widget,
+    Radio: { Group: Widget },
     Select: Widget,
     Space: Widget,
     Typography: { Text: Widget },
     message: { error: vi.fn() },
-    Modal: { error: vi.fn(), confirm: vi.fn() },
+    Modal: { error: vi.fn(), confirm: vi.fn(), useModal: () => [{ error: vi.fn(), confirm: vi.fn() }, null] },
+    theme: { defaultAlgorithm: () => ({}), darkAlgorithm: () => ({}) },
   };
 });
 import Settings from '../pages/document/Settings';
